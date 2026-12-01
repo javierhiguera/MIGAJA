@@ -455,7 +455,7 @@ function crearLineaVenta() {
   const campoKg=elemento("div","field");
   campoKg.appendChild(elemento("label","","Cantidad (kg)"));
   const inputKg=document.createElement("input");
-  inputKg.type="number";inputKg.min="0.001";inputKg.step="0.001";inputKg.placeholder="0,000";
+  inputKg.type="number";inputKg.min="0.5";inputKg.step="0.5";inputKg.placeholder="0,5";
   campoKg.appendChild(inputKg);
   const campoPrecio=elemento("div","field");
   campoPrecio.appendChild(elemento("label","","Precio/kg"));
@@ -472,11 +472,10 @@ function crearLineaVenta() {
       p.opciones.forEach(o=>{const op=elemento("option","",String(o));op.value=String(o);selectOpcion.appendChild(op);});
       selectOpcion.disabled=false;
     }
-    const esRellena=p&&String(p.nombre||"").toLowerCase().includes("rellena");
-    inputKg.min=esRellena?"0.5":"0.001";
-    inputKg.step=esRellena?"0.5":"0.001";
-    inputKg.placeholder=esRellena?"0,5":"0,000";
-    if(esRellena&&Number(inputKg.value)>0&&Number(inputKg.value)<0.5)inputKg.value="0.5";
+    inputKg.min="0.5";
+    inputKg.step="0.5";
+    inputKg.placeholder="0,5";
+    if(Number(inputKg.value)>0&&Math.round(Number(inputKg.value)*2)!==Number(inputKg.value)*2)inputKg.value="";
     precio.value=p?moneda(p.precio):"";
     calcularTotalVenta();
   });
@@ -508,7 +507,7 @@ function obtenerDetallesVenta() {
     const kg=Number(linea.querySelector('input[type="number"]').value||0);
     const opcion=linea.querySelectorAll("select")[1].value||null;
     if(!p)throw new Error("Seleccioná un producto en cada línea.");
-    if(!Number.isFinite(kg)||kg<=0)throw new Error(`Ingresá una cantidad válida de kilos para ${p.nombre}.`);
+    if(!Number.isFinite(kg)||kg<0.5||Math.round(kg*2)!==kg*2)throw new Error(`La cantidad de ${p.nombre} debe ser de medio kilo en medio kilo (0,5; 1; 1,5; 2 kg, etc.).`);
     if(Array.isArray(p.opciones)&&p.opciones.length&&!opcion)throw new Error(`Seleccioná una opción para ${p.nombre}.`);
     const precio=Number(p.precio);detalles.push({producto_id:String(p.id),producto_nombre:p.nombre,opcion,cantidad_kg:kg,precio_kg:precio,subtotal:Math.round(precio*kg*100)/100});
   });
@@ -563,11 +562,11 @@ function renderizarCierreLocal(fecha) {
   $("cierreTotal").textContent=moneda(total);$("cierreEfectivo").textContent=moneda(efectivo);$("cierreTransferencias").textContent=moneda(transferencias);$("cierreCantidad").textContent=ventas.length;
   const acumulado={};
   ventas.forEach(v=>(v.ventas_local_detalles||[]).forEach(d=>{const nombre=d.producto_nombre||"Producto";if(!acumulado[nombre])acumulado[nombre]={kg:0,importe:0};acumulado[nombre].kg+=Number(d.cantidad_kg||0);acumulado[nombre].importe+=Number(d.subtotal||0);}));
-  tablaResumen("cierreProductos",Object.entries(acumulado).map(([n,v])=>[n,`${v.kg.toFixed(3)} kg`,moneda(v.importe)]),["Producto","Kilos vendidos","Importe"]);
+  tablaResumen("cierreProductos",Object.entries(acumulado).map(([n,v])=>[n,`${v.kg.toLocaleString("es-AR",{minimumFractionDigits:1,maximumFractionDigits:1})} kg`,moneda(v.importe)]),["Producto","Kilos vendidos","Importe"]);
   const cont=$("historialVentas");cont.replaceChildren();
   if(!ventas.length){cont.appendChild(elemento("p","vacio","No hay ventas registradas para los filtros seleccionados."));return;}
   const tabla=document.createElement("table");const head=document.createElement("thead");const tr=document.createElement("tr");["Fecha","Productos","Medio de pago","Observaciones","Total"].forEach(t=>tr.appendChild(elemento("th","",t)));head.appendChild(tr);tabla.appendChild(head);const body=document.createElement("tbody");
-  ventas.forEach(v=>{const row=document.createElement("tr");const fechaHora=new Date(v.fecha).toLocaleString("es-AR");const prods=(v.ventas_local_detalles||[]).map(d=>`${d.producto_nombre}${d.opcion?` (${d.opcion})`:""} — ${Number(d.cantidad_kg).toFixed(3)} kg`).join("; ");[fechaHora,prods,v.medio_pago,v.observaciones||"—",moneda(v.total)].forEach(t=>row.appendChild(elemento("td","",String(t))));body.appendChild(row);});tabla.appendChild(body);cont.appendChild(tabla);
+  ventas.forEach(v=>{const row=document.createElement("tr");const fechaHora=new Date(v.fecha).toLocaleString("es-AR");const prods=(v.ventas_local_detalles||[]).map(d=>`${d.producto_nombre}${d.opcion?` (${d.opcion})`:""} — ${Number(d.cantidad_kg).toLocaleString("es-AR",{minimumFractionDigits:1,maximumFractionDigits:1})} kg`).join("; ");[fechaHora,prods,v.medio_pago,v.observaciones||"—",moneda(v.total)].forEach(t=>row.appendChild(elemento("td","",String(t))));body.appendChild(row);});tabla.appendChild(body);cont.appendChild(tabla);
   ventaExportarActual=ventas;
 }
 
