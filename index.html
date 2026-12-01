@@ -91,6 +91,7 @@
 </script>
 
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
@@ -103,6 +104,7 @@
   </a>
 
   <div class="acts">
+    <span id="openPill" class="pill" role="status"></span>
     <button id="cartBtn" class="ib" type="button" aria-label="Abrir carrito">
       <span id="ic"></span>
       <b id="cnt">0</b>
@@ -156,26 +158,12 @@
   </a>
 </footer>
 
-<nav class="bottom-nav">
-
-  <a href="#catalogo" class="bn-item on">
-    <svg viewBox="0 0 24 24">
-      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-      <polyline points="9 22 9 12 15 12 15 22"/>
-    </svg>
-    <span>Catálogo</span>
-  </a>
-
+<nav class="bottom-nav" hidden>
   <button id="barBtn" class="bn-item bn-cart" type="button">
-    <svg viewBox="0 0 24 24">
-      <circle cx="9" cy="20" r="1.5"/>
-      <circle cx="18" cy="20" r="1.5"/>
-      <path d="M2 3h3l2.5 12h11L21 7H6"/>
-    </svg>
-    <span id="barTxt">Carrito</span>
+    <span id="barTxt">Ver pedido</span>
+    <span id="barTot"></span>
     <b id="barCount" class="bn-badge">0</b>
   </button>
-
 </nav>
 
 <div id="ov" class="ov" hidden>
@@ -190,10 +178,6 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-<script>
-  document.getElementById('currentYear').textContent = new Date().getFullYear();
-</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
