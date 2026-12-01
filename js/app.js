@@ -485,12 +485,18 @@
   function renderBar() {
     var c = calcularTotales();
     var n = S.cart.length;
+    var kg = S.cart.reduce(function (a, l) { return a + l.n; }, 0);
 
     $("#cnt").textContent = n;
     $("#barCount").textContent = n;
-    $("#barTxt").textContent = n > 0 ? money(c.total) : "Carrito";
+    $("#barTxt").textContent = "Ver pedido · " + kg + " kg";
+    $("#barTot").textContent = money(c.total);
+    $(".bottom-nav").hidden = n === 0 || S.open;
 
-    $("#barBtn").style.opacity = (n === 0 || S.open) ? "0.5" : "1";
+    var abierto = horarioPedidosAbierto();
+    var pill = $("#openPill");
+    pill.textContent = abierto ? "Abierto ahora" : "Cerrado ahora";
+    pill.classList.toggle("off", !abierto);
   }
 
   function refrescar() {
@@ -1089,6 +1095,9 @@
   renderChips();
   renderInfo();
   refrescar();
+
+  // Actualiza "Abierto/Cerrado" aunque nadie toque nada.
+  setInterval(renderBar, 60000);
 
   // Carga inicial del catálogo desde Supabase.
   cargarProductos();
