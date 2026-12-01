@@ -472,6 +472,11 @@ function crearLineaVenta() {
       p.opciones.forEach(o=>{const op=elemento("option","",String(o));op.value=String(o);selectOpcion.appendChild(op);});
       selectOpcion.disabled=false;
     }
+    const esRellena=p&&String(p.nombre||"").toLowerCase().includes("rellena");
+    inputKg.min=esRellena?"0.5":"0.001";
+    inputKg.step=esRellena?"0.5":"0.001";
+    inputKg.placeholder=esRellena?"0,5":"0,000";
+    if(esRellena&&Number(inputKg.value)>0&&Number(inputKg.value)<0.5)inputKg.value="0.5";
     precio.value=p?moneda(p.precio):"";
     calcularTotalVenta();
   });
