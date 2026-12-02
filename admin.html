@@ -132,6 +132,7 @@ td button{margin:2px}
         <p class="muted">Panel integral de gestión y control</p>
       </div>
       <div class="top-actions no-print">
+        <a class="btn-secondary" href="caja.html" style="text-decoration:none;display:inline-block">Abrir caja</a>
         <button id="btnRefresh" class="btn-secondary" type="button">Actualizar</button>
         <button id="btnLogout" class="btn-danger" type="button">Cerrar sesión</button>
       </div>
@@ -150,7 +151,6 @@ td button{margin:2px}
     <button class="active" data-tab="pedidos" type="button">Pedidos</button>
     <button data-tab="productos" type="button">Productos</button>
     <button data-tab="reportes" type="button">Estadísticas y facturación</button>
-    <button data-tab="ventas-local" type="button">Ventas de local</button>
   </nav>
 
   <section id="panel-pedidos" class="panel active">
@@ -225,42 +225,6 @@ td button{margin:2px}
     </div>
   </section>
 
-
-  <section id="panel-ventas-local" class="panel">
-    <div class="card">
-      <h2>Registrar venta presencial</h2>
-      <p class="muted">Ventas realizadas directamente en el local. Se registran separadas de los pedidos de la app.</p>
-      <div id="lineasVenta"></div>
-      <div class="sale-actions no-print">
-        <button type="button" id="btnAgregarLinea" class="btn-secondary">+ Agregar producto</button>
-      </div>
-      <div class="form-grid" style="margin-top:14px">
-        <div class="field"><label for="ventaPago">Medio de pago</label><select id="ventaPago"><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option></select></div>
-        <div class="field"><label for="ventaObservaciones">Observaciones (opcional)</label><input id="ventaObservaciones" placeholder="Detalle de la venta"></div>
-      </div>
-      <div class="total" id="ventaTotal">Total: $0</div>
-      <div class="sale-actions no-print"><button type="button" id="btnGuardarVenta">Registrar venta</button></div>
-      <p id="errorVenta" class="error-msg"></p>
-    </div>
-    <div class="card">
-      <div class="topbar"><div><h2>Cierre diario</h2><p class="muted">Resumen de ventas presenciales por fecha y medio de pago.</p></div></div>
-      <div class="filters" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-        <div class="filter"><label for="fechaCierre">Fecha del cierre</label><input type="date" id="fechaCierre"></div>
-        <div class="filter"><label for="ventaHistPago">Filtrar medio de pago</label><select id="ventaHistPago"><option value="">Todos</option><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option></select></div>
-        <div class="filter"><label>&nbsp;</label><button type="button" id="btnActualizarVentas" class="btn-secondary">Actualizar historial</button></div>
-      </div>
-      <div class="sale-report">
-        <div class="stat"><span class="stat-label">Total del día</span><strong class="stat-value" id="cierreTotal">$0</strong></div>
-        <div class="stat"><span class="stat-label">Efectivo</span><strong class="stat-value" id="cierreEfectivo">$0</strong></div>
-        <div class="stat"><span class="stat-label">Transferencias</span><strong class="stat-value" id="cierreTransferencias">$0</strong></div>
-        <div class="stat"><span class="stat-label">Ventas registradas</span><strong class="stat-value" id="cierreCantidad">0</strong></div>
-      </div>
-      <div class="seccion"><h3>Kilos e importe por producto</h3><div id="cierreProductos" class="table-wrap"></div></div>
-      <div class="seccion"><h3>Historial de ventas</h3><div id="historialVentas" class="table-wrap mensaje">Seleccioná una fecha.</div></div>
-      <div class="sale-actions no-print"><button type="button" id="btnExportarVentas" class="btn-dark">Exportar ventas del día CSV</button><button type="button" id="btnImprimirCierre" class="btn-secondary">Imprimir cierre</button></div>
-    </div>
-  </section>
-
   <div class="footer-note">Administración Migaja · Panel privado</div>
 </div>
 
@@ -301,9 +265,6 @@ let pedidosFiltrados = [];
 let productosActuales = [];
 let productoEditando = null;
 let reporteActual = [];
-let ventasLocalActuales = [];
-let ventaExportarActual = [];
-let numeroLineaVenta = 0;
 
 const ESTADOS = ["pendiente","confirmado","en preparación","listo","entregado","cancelado"];
 
@@ -374,7 +335,7 @@ async function login(event) {
 }
 
 async function cargarTodo() {
-  await Promise.all([cargarPedidos(),cargarProductos(),cargarVentasLocal()]);
+  await Promise.all([cargarPedidos(),cargarProductos()]);
 }
 
 async function cargarPedidos() {
@@ -420,162 +381,11 @@ async function cargarProductos() {
     if (error) throw error;
     productosActuales = data || [];
     renderizarProductos();
-    if($("lineasVenta").children.length) { const seleccionados=[...document.querySelectorAll(".sale-line [data-producto]")].map(x=>x.value); $("lineasVenta").replaceChildren(); numeroLineaVenta=0; seleccionados.forEach(id=>{crearLineaVenta();const sel=$("lineasVenta").lastElementChild.querySelector("[data-producto]");sel.value=id;sel.dispatchEvent(new Event("change"));});if(!seleccionados.length)crearLineaVenta(); }
   } catch (error) {
     $("listaProductos").textContent = "Error al cargar productos: " + error.message;
   }
 }
 
-
-function fechaHoyLocal() {
-  const d=new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-}
-
-function crearLineaVenta() {
-  const contenedor=$("lineasVenta");
-  const linea=elemento("div","sale-line");
-  const idLinea=++numeroLineaVenta;
-  const campoProducto=elemento("div","field");
-  campoProducto.appendChild(elemento("label","","Producto"));
-  const selectProducto=document.createElement("select");
-  selectProducto.dataset.producto="";
-  const opcionesProductos=productosActuales.filter(p=>p.disponible!==false);
-  selectProducto.appendChild(elemento("option","","Seleccionar producto"));
-  opcionesProductos.forEach(p=>{
-    const opt=elemento("option","",`${p.nombre} · ${moneda(p.precio)}/kg`);
-    opt.value=p.id;selectProducto.appendChild(opt);
-  });
-  campoProducto.appendChild(selectProducto);
-  const campoOpcion=elemento("div","field");
-  campoOpcion.appendChild(elemento("label","","Opción"));
-  const selectOpcion=document.createElement("select");
-  selectOpcion.disabled=true;
-  campoOpcion.appendChild(selectOpcion);
-  const campoKg=elemento("div","field");
-  campoKg.appendChild(elemento("label","","Cantidad (kg)"));
-  const inputKg=document.createElement("input");
-  inputKg.type="number";inputKg.min="0.5";inputKg.step="0.5";inputKg.placeholder="0,5";
-  campoKg.appendChild(inputKg);
-  const campoPrecio=elemento("div","field");
-  campoPrecio.appendChild(elemento("label","","Precio/kg"));
-  const precio=document.createElement("input");precio.readOnly=true;precio.placeholder="$0";campoPrecio.appendChild(precio);
-  const campoSubtotal=elemento("div","sale-line-total");campoSubtotal.textContent="$0";
-  const quitar=document.createElement("button");quitar.type="button";quitar.className="btn-danger";quitar.textContent="Quitar";quitar.setAttribute("aria-label","Quitar línea de venta");
-  linea.append(campoProducto,campoOpcion,campoKg,campoPrecio,campoSubtotal,quitar);
-  linea.dataset.linea=String(idLinea);
-  selectProducto.addEventListener("change",()=>{
-    const p=productosActuales.find(x=>String(x.id)===selectProducto.value);
-    selectOpcion.replaceChildren();selectOpcion.disabled=true;
-    if(p&&Array.isArray(p.opciones)&&p.opciones.length){
-      selectOpcion.appendChild(elemento("option","","Seleccionar opción"));
-      p.opciones.forEach(o=>{const op=elemento("option","",String(o));op.value=String(o);selectOpcion.appendChild(op);});
-      selectOpcion.disabled=false;
-    }
-    inputKg.min="0.5";
-    inputKg.step="0.5";
-    inputKg.placeholder="0,5";
-    if(Number(inputKg.value)>0&&Math.round(Number(inputKg.value)*2)!==Number(inputKg.value)*2)inputKg.value="";
-    precio.value=p?moneda(p.precio):"";
-    calcularTotalVenta();
-  });
-  inputKg.addEventListener("input",calcularTotalVenta);
-  selectOpcion.addEventListener("change",calcularTotalVenta);
-  quitar.addEventListener("click",()=>{linea.remove();calcularTotalVenta();if(!contenedor.children.length)crearLineaVenta();});
-  contenedor.appendChild(linea);
-  calcularTotalVenta();
-}
-
-function calcularTotalVenta() {
-  let total=0;
-  document.querySelectorAll(".sale-line").forEach(linea=>{
-    const p=productosActuales.find(x=>String(x.id)===linea.querySelector('[data-producto]').value);
-    const kg=Number(linea.querySelector('input[type="number"]').value||0);
-    const subtotal=p&&kg>0?Number(p.precio)*kg:0;
-    total+=subtotal;
-    linea.querySelector(".sale-line-total").textContent=moneda(subtotal);
-  });
-  $("ventaTotal").textContent="Total: "+moneda(total);
-  return total;
-}
-
-function obtenerDetallesVenta() {
-  const detalles=[];
-  document.querySelectorAll(".sale-line").forEach(linea=>{
-    const productoId=linea.querySelector('[data-producto]').value;
-    const p=productosActuales.find(x=>String(x.id)===productoId);
-    const kg=Number(linea.querySelector('input[type="number"]').value||0);
-    const opcion=linea.querySelectorAll("select")[1].value||null;
-    if(!p)throw new Error("Seleccioná un producto en cada línea.");
-    if(!Number.isFinite(kg)||kg<0.5||Math.round(kg*2)!==kg*2)throw new Error(`La cantidad de ${p.nombre} debe ser de medio kilo en medio kilo (0,5; 1; 1,5; 2 kg, etc.).`);
-    if(Array.isArray(p.opciones)&&p.opciones.length&&!opcion)throw new Error(`Seleccioná una opción para ${p.nombre}.`);
-    const precio=Number(p.precio);detalles.push({producto_id:String(p.id),producto_nombre:p.nombre,opcion,cantidad_kg:kg,precio_kg:precio,subtotal:Math.round(precio*kg*100)/100});
-  });
-  return detalles;
-}
-
-async function guardarVentaLocal() {
-  const boton=$("btnGuardarVenta");boton.disabled=true;$ ("errorVenta").textContent="";
-  try {
-    const detalles=obtenerDetallesVenta();
-    if(!detalles.length)throw new Error("Agregá al menos un producto y una cantidad en kilos válida.");
-    const total=Math.round(detalles.reduce((s,d)=>s+d.subtotal,0)*100)/100;
-    const {data:userData,error:userError}=await supabaseAdmin.auth.getUser();
-    if(userError)throw userError;
-    if(!userData.user||userData.user.id!==ADMIN_UID)throw new Error("Sesión de administrador inválida.");
-    const {data:venta,error}=await supabaseAdmin.from("ventas_local").insert({medio_pago:$ ("ventaPago").value,total,observaciones:$ ("ventaObservaciones").value.trim()||null,created_by:userData.user.id}).select("id").single();
-    if(error)throw error;
-    const {error:detalleError}=await supabaseAdmin.from("ventas_local_detalles").insert(detalles.map(d=>({...d,venta_id:venta.id})));
-    if(detalleError){await supabaseAdmin.from("ventas_local").delete().eq("id",venta.id);throw detalleError;}
-    alert("Venta local registrada correctamente.");
-    $("ventaObservaciones").value="";$("lineasVenta").replaceChildren();numeroLineaVenta=0;crearLineaVenta();
-    await cargarVentasLocal();
-  }catch(error){$("errorVenta").textContent="No se pudo registrar la venta: "+error.message;}
-  finally{boton.disabled=false;}
-}
-
-function rangoFechaCierre(fecha) {
-  const desde=`${fecha}T00:00:00-03:00`;
-  const d=new Date(`${fecha}T12:00:00-03:00`);d.setDate(d.getDate()+1);
-  const hasta=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}T00:00:00-03:00`;
-  return {desde,hasta};
-}
-
-async function cargarVentasLocal() {
-  const fecha=$("fechaCierre").value||fechaHoyLocal();
-  const pago=$("ventaHistPago").value;
-  const {desde,hasta}=rangoFechaCierre(fecha);
-  $("historialVentas").textContent="Cargando ventas...";
-  try{
-    let consulta=supabaseAdmin.from("ventas_local").select("id,fecha,medio_pago,total,observaciones,ventas_local_detalles(id,producto_id,producto_nombre,opcion,cantidad_kg,precio_kg,subtotal)").gte("fecha",desde).lt("fecha",hasta).order("fecha",{ascending:false});
-    if(pago)consulta=consulta.eq("medio_pago",pago);
-    const {data,error}=await consulta;if(error)throw error;
-    ventasLocalActuales=data||[];renderizarCierreLocal(fecha);
-  }catch(error){$("historialVentas").textContent="Error al cargar ventas locales: "+error.message;}
-}
-
-function renderizarCierreLocal(fecha) {
-  const ventas=ventasLocalActuales;
-  const total=ventas.reduce((s,v)=>s+Number(v.total||0),0);
-  const efectivo=ventas.filter(v=>v.medio_pago==="Efectivo").reduce((s,v)=>s+Number(v.total||0),0);
-  const transferencias=ventas.filter(v=>v.medio_pago==="Transferencia").reduce((s,v)=>s+Number(v.total||0),0);
-  $("cierreTotal").textContent=moneda(total);$("cierreEfectivo").textContent=moneda(efectivo);$("cierreTransferencias").textContent=moneda(transferencias);$("cierreCantidad").textContent=ventas.length;
-  const acumulado={};
-  ventas.forEach(v=>(v.ventas_local_detalles||[]).forEach(d=>{const nombre=d.producto_nombre||"Producto";if(!acumulado[nombre])acumulado[nombre]={kg:0,importe:0};acumulado[nombre].kg+=Number(d.cantidad_kg||0);acumulado[nombre].importe+=Number(d.subtotal||0);}));
-  tablaResumen("cierreProductos",Object.entries(acumulado).map(([n,v])=>[n,`${v.kg.toLocaleString("es-AR",{minimumFractionDigits:1,maximumFractionDigits:1})} kg`,moneda(v.importe)]),["Producto","Kilos vendidos","Importe"]);
-  const cont=$("historialVentas");cont.replaceChildren();
-  if(!ventas.length){cont.appendChild(elemento("p","vacio","No hay ventas registradas para los filtros seleccionados."));return;}
-  const tabla=document.createElement("table");const head=document.createElement("thead");const tr=document.createElement("tr");["Fecha","Productos","Medio de pago","Observaciones","Total"].forEach(t=>tr.appendChild(elemento("th","",t)));head.appendChild(tr);tabla.appendChild(head);const body=document.createElement("tbody");
-  ventas.forEach(v=>{const row=document.createElement("tr");const fechaHora=new Date(v.fecha).toLocaleString("es-AR");const prods=(v.ventas_local_detalles||[]).map(d=>`${d.producto_nombre}${d.opcion?` (${d.opcion})`:""} — ${Number(d.cantidad_kg).toLocaleString("es-AR",{minimumFractionDigits:1,maximumFractionDigits:1})} kg`).join("; ");[fechaHora,prods,v.medio_pago,v.observaciones||"—",moneda(v.total)].forEach(t=>row.appendChild(elemento("td","",String(t))));body.appendChild(row);});tabla.appendChild(body);cont.appendChild(tabla);
-  ventaExportarActual=ventas;
-}
-
-function exportarVentasLocalCSV(){
-  if(!ventaExportarActual.length){alert("No hay ventas para exportar con los filtros actuales.");return;}
-  const filas=[["ID venta","Fecha","Medio de pago","Observaciones","Producto","Opción","Kg","Precio/kg","Subtotal","Total venta"]];
-  ventaExportarActual.forEach(v=>{(v.ventas_local_detalles||[]).forEach(d=>filas.push([v.id,v.fecha,v.medio_pago,v.observaciones,d.producto_nombre,d.opcion,d.cantidad_kg,d.precio_kg,d.subtotal,v.total]));});
-  const csv="\uFEFF"+filas.map(f=>f.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="migaja-ventas-local-"+fechaLocal(new Date())+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
 
 function llenarSelect(id,valores,inicial) {
   const select = $(id);
@@ -1125,7 +935,6 @@ function cambiarPanel(nombre) {
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===nombre));
   $("panel-"+nombre).classList.add("active");
   if (nombre==="reportes") generarReporte();
-  if (nombre==="ventas-local") { if(!$("lineasVenta").children.length)crearLineaVenta(); cargarVentasLocal(); }
 }
 
 document.querySelectorAll(".tabs button").forEach(b=>{
@@ -1146,13 +955,6 @@ $("btnCancelarProducto").addEventListener("click",cerrarModalProducto);
 $("btnGenerarReporte").addEventListener("click",generarReporte);
 $("btnExportarReporte").addEventListener("click",exportarReporteCSV);
 $("btnImprimirReporte").addEventListener("click",()=>window.print());
-$("btnAgregarLinea").addEventListener("click",crearLineaVenta);
-$("btnGuardarVenta").addEventListener("click",guardarVentaLocal);
-$("btnActualizarVentas").addEventListener("click",cargarVentasLocal);
-$("fechaCierre").addEventListener("change",cargarVentasLocal);
-$("ventaHistPago").addEventListener("change",cargarVentasLocal);
-$("btnExportarVentas").addEventListener("click",exportarVentasLocalCSV);
-$("btnImprimirCierre").addEventListener("click",()=>window.print());
 
 ["busqueda","fEstado","fModalidad","fPago","fDesde","fHasta"].forEach(id=>{
   $(id).addEventListener("input",renderizarPedidos);
@@ -1167,7 +969,6 @@ $("modalProducto").addEventListener("click",event=>{
   if (event.target===$("modalProducto")) cerrarModalProducto();
 });
 
-$("fechaCierre").value=fechaHoyLocal();
 
 async function iniciarPanel() {
   try {
