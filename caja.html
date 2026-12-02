@@ -28,6 +28,7 @@
       --font-body: 'Inclusive Sans', system-ui, sans-serif;
       --white: #1B2317;
       --card: #101010;
+      --panel: #191919;
       --input-bg: #F5F5F0;
       --input-text: #1B2317;
       --radius: 15px;
@@ -140,7 +141,7 @@
 
     .stat {
       padding: 14px;
-      background: #191919;
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
     }
@@ -179,22 +180,25 @@
       font-weight: 900;
       line-height: 1.1;
       letter-spacing: 0;
-      -webkit-text-stroke: .5px currentColor;
+      -webkit-text-stroke: .65px currentColor;
       paint-order: stroke fill;
     }
 
     h1 {
       font-size: clamp(2rem, 4vw, 2.8rem);
+      line-height: 1.05;
       margin-bottom: 8px;
     }
 
     h2 {
       font-size: clamp(1.45rem, 2.8vw, 1.9rem);
+      line-height: 1.1;
       margin-bottom: 15px;
     }
 
     h3 {
       font-size: clamp(1.15rem, 2vw, 1.4rem);
+      line-height: 1.15;
     }
 
     .field label {
@@ -231,7 +235,7 @@
     }
 
     td {
-      background: #101010;
+      background: var(--card);
     }
 
     .danger {
@@ -272,7 +276,7 @@
 
     .notice {
       padding: 12px;
-      background: #202020;
+      background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
@@ -356,6 +360,7 @@
       h3,
       .stat strong {
         color: #000;
+        -webkit-text-stroke: 0;
       }
 
       .muted,
