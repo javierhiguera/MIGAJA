@@ -217,8 +217,8 @@ svg {
 
 .hero h1 {
   margin: 0 0 16px;
-  font-family: var(--font-brand);
-  font-weight: 700;
+  font-family: 'Inclusive Sans', sans-serif;
+  font-weight: 850;
   font-size: clamp(32px, 6.5vw, 58px);
   line-height: 1.1;
   color: #FFFFFF;
