@@ -33,10 +33,6 @@
     x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
   };
 
-  /*
-   * Catálogo local de respaldo.
-   * El catálogo principal se carga desde Supabase.
-   */
   var catalogo = PRODUCTOS.slice();
 
   var supabase = null;
@@ -118,10 +114,6 @@
 
       var nuevos = resultado.data.map(normalizarProducto);
 
-      /*
-       * Orden fijo del catálogo:
-       * Clásica → Crispy → Semillas → Rellena
-       */
       var ordenProductos = [
         "clasica",
         "crispy",
@@ -414,12 +406,6 @@
       var fav = S.favs.indexOf(p.id) > -1;
       var currentFoto = p.foto;
 
-      /*
-       * Imagen dinámica para productos con fotos por opción.
-       * Rellena:
-       * Jamón y queso → rellena_jq.webp
-       * Espinaca y ricota → rellena_er.webp
-       */
       if (p.fotos_opciones) {
         var opSeleccionada =
           S.fotoOpcionSeleccionada[p.id] || p.opciones[0];
