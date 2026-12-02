@@ -1,9 +1,10 @@
+
 <!doctype html>
 <html lang="es-AR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2C3522">
+  <meta name="theme-color" content="#000000">
   <title>Caja | Migaja</title>
   <link rel="icon" href="assets/favicon/MIGAJA.png" type="image/png">
 
@@ -18,14 +19,18 @@
 
     :root {
       --primary: #D1E535;
-      --accent: #2C3522;
-      --surface: #D8C5E4;
-      --bg: #EDE6DC;
-      --text: #1B2317;
-      --muted: #4A5244;
-      --border: #D2CAB8;
-      --danger: #b83220;
+      --accent: #D1E535;
+      --surface: #191919;
+      --bg: #000000;
+      --text: #F5F5F0;
+      --muted: #B0B0A8;
+      --border: #353535;
+      --danger: #B83220;
       --font-body: 'Inclusive Sans', system-ui, sans-serif;
+      --white: #FFFFFF;
+      --card: #101010;
+      --input-bg: #F5F5F0;
+      --input-text: #1B2317;
     }
 
     * {
@@ -57,7 +62,7 @@
       border-radius: 10px;
       padding: 10px 14px;
       background: var(--primary);
-      color: var(--accent);
+      color: #171D0D;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
@@ -85,17 +90,17 @@
       width: 100%;
       min-width: 0;
       padding: 10px;
-      border: 1px solid var(--border);
+      border: 1px solid #555;
       border-radius: 9px;
-      background: #fff;
-      color: var(--text);
+      background: var(--input-bg);
+      color: var(--input-text);
     }
 
     input:focus,
     select:focus,
     textarea:focus {
-      outline: 2px solid rgba(44, 53, 34, .18);
-      border-color: var(--accent);
+      outline: 2px solid rgba(209, 229, 53, .35);
+      border-color: var(--primary);
     }
 
     textarea {
@@ -108,12 +113,12 @@
     }
 
     .card {
-      background: #fff;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 15px;
       padding: 18px;
       margin-bottom: 16px;
-      box-shadow: 0 4px 18px rgba(28, 35, 22, .07);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
     }
 
     .top,
@@ -146,7 +151,8 @@
 
     .stat strong {
       font-size: 1.35rem;
-      color: var(--accent);
+      color: var(--primary);
+      overflow-wrap: anywhere;
     }
 
     .muted {
@@ -154,7 +160,7 @@
     }
 
     .error {
-      color: var(--danger);
+      color: #FF786B;
       min-height: 1.2em;
     }
 
@@ -166,7 +172,7 @@
     h2,
     h3 {
       margin-top: 0;
-      color: var(--accent);
+      color: var(--primary);
     }
 
     h1 {
@@ -197,6 +203,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: .92rem;
+      color: var(--text);
     }
 
     th,
@@ -208,34 +215,41 @@
     }
 
     th {
-      background: var(--surface);
-      color: var(--accent);
+      background: #202020;
+      color: var(--primary);
+    }
+
+    td {
+      background: #101010;
     }
 
     .danger {
-      background: #f5e9e7;
-      color: #8d2418;
+      background: #351714;
+      color: #FF9388;
+      border-color: #642820;
     }
 
     .secondary {
-      background: var(--surface);
-      color: var(--accent);
+      background: #292929;
+      color: var(--text);
+      border-color: #414141;
     }
 
     .positive {
-      color: #286b31;
+      color: #A8E6A8;
     }
 
     .negative {
-      color: #a52c20;
+      color: #FF786B;
     }
 
     .tag {
       display: inline-block;
       padding: 4px 8px;
       border-radius: 20px;
-      background: var(--surface);
-      color: var(--accent);
+      background: #292929;
+      color: var(--primary);
+      border: 1px solid var(--border);
       font-size: .8rem;
     }
 
@@ -246,7 +260,7 @@
 
     .notice {
       padding: 12px;
-      background: var(--muted);
+      background: #202020;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
@@ -259,6 +273,22 @@
       gap: 8px;
       align-items: end;
       margin: 10px 0;
+      padding: 10px;
+      background: #171717;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .promo {
+      color: var(--text);
+    }
+
+    .promo input {
+      accent-color: var(--primary);
+    }
+
+    .actions {
+      gap: 8px;
     }
 
     @media (max-width: 650px) {
@@ -285,6 +315,44 @@
 
       .top {
         align-items: flex-start;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        color: #000;
+      }
+
+      .card {
+        background: #fff;
+        color: #000;
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+
+      h1,
+      h2,
+      h3,
+      .stat strong {
+        color: #000;
+      }
+
+      .muted,
+      .field label {
+        color: #444;
+      }
+
+      .no-print,
+      button {
+        display: none !important;
+      }
+
+      th,
+      td {
+        background: #fff;
+        color: #000;
+        border-color: #ccc;
       }
     }
   </style>
@@ -828,7 +896,7 @@
           <label>Producto</label>
           <select class="prod">
             ${catalogo.map(p => `
-              <option value="${p.id}">${p.nombre}</option>
+              <option value="${p.id}">${escapeHtml(p.nombre)}</option>
             `).join('')}
           </select>
         </div>
@@ -880,6 +948,8 @@
 
     function actualizarLinea(d) {
       const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
+
+      if (!p) return;
 
       d.querySelector('.opcion').innerHTML = p.opciones
         .map(o => `<option>${escapeHtml(o)}</option>`)
