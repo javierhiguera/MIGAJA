@@ -14,6 +14,7 @@
   font-weight: 100 900;
   font-display: swap;
 }
+
 @font-face {
   font-family: "Wangi";
   src: url("assets/fonts/Wangi.ttf") format("truetype");
@@ -26,12 +27,12 @@
   --accent: #2C3522;
   --surface: #D8C5E4;
   --bg: #000000;
-  --text: #FFFFFF;
-  --muted: #D2CAB8;
-  --border: #4A5244;
+  --text: #F5F5F0;
+  --muted: #B0B0A8;
+  --border: #353535;
   --danger: #B83220;
-  --white: #1B2317;
-  --input: #252D20;
+  --white: #101010;
+  --input: #191919;
   --radius: 15px;
   --shadow: 0 4px 18px rgba(0, 0, 0, .3);
 }
@@ -143,22 +144,28 @@ p {
 h1,
 h2,
 h3 {
-  font-family: "Wangi", "Inclusive Sans", sans-serif;
+  font-family: "Inclusive Sans", sans-serif;
+  font-weight: 900;
   color: var(--primary);
+  -webkit-text-stroke: .6px currentColor;
+  paint-order: stroke fill;
 }
 
 h1 {
-  font-size: 27px;
-  margin-bottom: 5px;
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.08;
+  margin-bottom: 8px;
 }
 
 h2 {
-  font-size: 20px;
+  font-size: clamp(23px, 3vw, 30px);
+  line-height: 1.12;
   margin-bottom: 15px;
 }
 
 h3 {
-  font-size: 16px;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.15;
 }
 
 .muted {
@@ -210,14 +217,15 @@ h3 {
 }
 
 .top-actions a.btn-secondary,
-.btn-secondary {
+.btn-secondary,
+.btn-blue {
   background: var(--surface);
   color: #1B2317;
 }
 
 .btn-dark {
   background: var(--accent);
-  color: var(--white);
+  color: #F5F5F0;
   border-color: var(--border);
 }
 
@@ -225,11 +233,6 @@ h3 {
   background: #4A211D;
   color: #FFD8D2;
   border-color: #8D4036;
-}
-
-.btn-blue {
-  background: var(--surface);
-  color: #1B2317;
 }
 
 .stats {
@@ -243,7 +246,7 @@ h3 {
   padding: 15px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--accent);
+  background: #191919;
   min-width: 0;
 }
 
@@ -616,6 +619,18 @@ td button {
 
   .card {
     padding: 14px;
+  }
+
+  h1 {
+    font-size: 30px;
+  }
+
+  h2 {
+    font-size: 23px;
+  }
+
+  h3 {
+    font-size: 19px;
   }
 
   .topbar {
