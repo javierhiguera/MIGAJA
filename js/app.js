@@ -449,6 +449,16 @@
           (off ? " disabled" : "") + ">+</button></div></div>";
       }).join("");
 
+      var kgProducto = p.opciones.reduce(function (a, op) {
+        var l = line("p", p.id, op);
+        return a + (l ? l.n : 0);
+      }, 0);
+
+      var subHtml = kgProducto > 0
+        ? '<div class="sub-line">' + kgProducto + " kg · " +
+          money(kgProducto * p.precio) + "</div>"
+        : "";
+
       return '<article class="card">' +
         foto(currentFoto, p.nombre) +
         '<div class="cb"><h3>' + esc(p.nombre) +
@@ -461,7 +471,7 @@
         " <small>" + esc(p.venta.etiqueta) + "</small></div>" +
         (off
           ? '<div class="tag">No disponible</div>'
-          : opts) +
+          : opts + subHtml) +
         "</div></article>";
     }).join("") : '<p class="tag">No encontramos ese producto.</p>';
   }
@@ -470,9 +480,8 @@
     var b = [
       ["Cómo comprar", "Elegí tus milanesas, armá el carrito, completá tus datos y confirmá. Se abrirá WhatsApp con el resumen de tu pedido para que puedas enviarlo."],
       ["Entregas y retiros", "Retiro sin cargo en <b>Av. Obispo Jorge Novak 2076</b>.<br><br>Envíos únicamente en <b>La Esmeralda, Villa Vatteone y San Jorge</b>, con un costo de <b>$1.500</b>."],
-      ["Medios de pago", "Aceptamos transferencia y efectivo.<br><br><b>Alias:</b> migaja.com.ar<br><b>Titular:</b> Pedro Javier Higuera Marin."],
-      ["Horarios para realizar pedidos", "<b>Lunes a viernes:</b> 10:00 a 14:00 y 17:00 a 20:00 hs.<br><b>Sábados:</b> 10:00 a 14:00 hs.<br><b>Domingos:</b> Cerrado."],
-      ["Horarios de entrega y retiro", "<b>Lunes a viernes:</b> 10:00 a 14:00 y 17:00 a 20:00 hs.<br><b>Sábados:</b> 10:00 a 14:00 hs.<br><b>Domingos:</b> Cerrado."],
+      ["Medios de pago", "Aceptamos transferencia y efectivo.<br><br><b>Alias:</b> migaja.com.ar<br><b>Titular:</b> Pedro Javier Higuera Marin.<br><button type='button' class='copy-btn' data-a='copy'>Copiar alias</button>"],
+      ["Horarios de pedidos, entregas y retiros", "<span class='hrow' data-d='1,2,3,4,5'><b>Lunes a viernes:</b> 10:00 a 14:00 y 17:00 a 20:00 hs.</span><span class='hrow' data-d='6'><b>Sábados:</b> 10:00 a 14:00 hs.</span><span class='hrow' data-d='0'><b>Domingos:</b> Cerrado.</span>"],
       ["Conservación", "Mantené las milanesas refrigeradas hasta el momento de prepararlas. Cocinalas completamente antes de consumirlas."],
       ["Contacto", "Para consultas o pedidos, comunicate con nosotros por WhatsApp.<br><br><a href='https://wa.me/" + CONFIG.whatsapp + "' target='_blank'><b>WhatsApp:</b> " + CONFIG.telefono + "</a>"]
     ];
@@ -482,21 +491,91 @@
     }).join("");
   }
 
+  function ahoraAR() {
+    var cfg = CONFIG.orderHours || {};
+
+    var parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: cfg.timezone || "America/Argentina/Buenos_Aires",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(new Date());
+
+    var v = {};
+
+    parts.forEach(function (p) {
+      v[p.type] = p.value;
+    });
+
+    var days = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+    return {
+      day: days[v.weekday],
+      min: Number(v.hour) * 60 + Number(v.minute)
+    };
+  }
+
+  function proximaApertura() {
+    var cfg = CONFIG.orderHours;
+    if (!cfg || !cfg.days) return "";
+
+    var now = ahoraAR();
+    var nombres = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+    for (var k = 0; k <= 7; k++) {
+      var d = (now.day + k) % 7;
+      var slots = cfg.days[d] || [];
+
+      for (var i = 0; i < slots.length; i++) {
+        var from = Number(slots[i].from.slice(0, 2)) * 60 +
+          Number(slots[i].from.slice(3, 5));
+
+        if (k > 0 || from > now.min) {
+          var cuando = k === 0 ? "hoy" : k === 1 ? "mañana" : "el " + nombres[d];
+          return cuando + " " + slots[i].from;
+        }
+      }
+    }
+
+    return "";
+  }
+
+  function marcarHoy() {
+    var hoy = String(ahoraAR().day);
+
+    document.querySelectorAll(".hrow").forEach(function (el) {
+      el.classList.toggle(
+        "hoy",
+        el.getAttribute("data-d").split(",").indexOf(hoy) > -1
+      );
+    });
+  }
+
   function renderBar() {
     var c = calcularTotales();
     var n = S.cart.length;
     var kg = S.cart.reduce(function (a, l) { return a + l.n; }, 0);
+    var abierto = horarioPedidosAbierto();
+    var prox = abierto ? "" : proximaApertura();
 
     $("#cnt").textContent = n;
     $("#barCount").textContent = n;
-    $("#barTxt").textContent = "Ver pedido · " + kg + " kg";
+    $("#barTxt").innerHTML = esc("Ver pedido · " + kg + " kg") +
+      (abierto
+        ? ""
+        : '<small class="bn-sub">Cerrado ahora' +
+          (prox ? " · abrimos " + esc(prox) : "") + "</small>");
     $("#barTot").textContent = money(c.total);
     $(".bottom-nav").hidden = n === 0 || S.open;
 
-    var abierto = horarioPedidosAbierto();
     var pill = $("#openPill");
-    pill.textContent = abierto ? "Abierto ahora" : "Cerrado ahora";
+    pill.textContent = abierto
+      ? "Abierto ahora"
+      : "Cerrado ahora" + (prox ? " · abrimos " + prox : "");
     pill.classList.toggle("off", !abierto);
+
+    marcarHoy();
   }
 
   function refrescar() {
@@ -1036,6 +1115,17 @@
       S.error = "";
       S.step = 0;
       abrir(false);
+
+    } else if (a === "copy") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(CONFIG.alias).then(function () {
+          toast("Alias copiado");
+        }, function () {
+          toast("Alias: " + CONFIG.alias);
+        });
+      } else {
+        toast("Alias: " + CONFIG.alias);
+      }
     }
   });
 
@@ -1096,10 +1186,8 @@
   renderInfo();
   refrescar();
 
-  // Actualiza "Abierto/Cerrado" aunque nadie toque nada.
   setInterval(renderBar, 60000);
 
-  // Carga inicial del catálogo desde Supabase.
   cargarProductos();
 
 })();
