@@ -1,3 +1,4 @@
+
 @font-face {
   font-family: 'Wangi';
   src: url('../assets/fonts/Wangi.ttf') format('truetype');
@@ -217,7 +218,7 @@ svg {
 
 .hero h1 {
   margin: 0 0 16px;
-  font-family: var(--font-body);
+  font-family: var(--font-brand);
   font-weight: 700;
   font-size: clamp(32px, 6.5vw, 58px);
   line-height: 1.1;
@@ -310,7 +311,7 @@ main {
 
 .sec h2 {
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-brand);
   font-weight: 700;
   font-size: 26px;
   text-transform: uppercase;
@@ -428,7 +429,7 @@ input::placeholder {
 
 .cb h3 {
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-brand);
   font-weight: 700;
   font-size: 20px;
   display: flex;
@@ -552,7 +553,7 @@ input::placeholder {
 
 .info h3 {
   margin: 0 0 8px;
-  font-family: var(--font-body);
+  font-family: var(--font-brand);
   font-weight: 700;
   font-size: 18px;
   color: var(--accent);
@@ -567,12 +568,6 @@ input::placeholder {
 
 .info p b {
   color: var(--text);
-}
-
-.info a {
-  color: var(--accent);
-  font-weight: bold;
-  text-decoration: underline;
 }
 
 .bottom-nav {
@@ -683,7 +678,7 @@ input::placeholder {
 
 .ph h2 {
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-brand);
   font-weight: 700;
   font-size: 24px;
   color: var(--text);
