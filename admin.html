@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -8,108 +9,541 @@
 <link rel="icon" href="assets/favicon/MIGAJA.png" type="image/png">
 
 <style>
-:root {
-  --primary:#D1E535;--accent:#2C3522;--bg:#f4f5f1;
-  --surface:#fff;--text:#30352c;--muted:#777d70;
-  --border:#e5e8df;--danger:#b83220;
+@font-face {
+  font-family: "Inclusive Sans";
+  src: url("assets/fonts/InclusiveSans-VariableFont_wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
 }
+@font-face {
+  font-family: "Wangi";
+  src: url("assets/fonts/Wangi.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --primary:#D1E535;
+  --accent:#2C3522;
+  --bg:#EDE6DC;
+  --surface:#D8C5E4;
+  --text:#1B2317;
+  --muted:#4A5244;
+  --border:#D2CAB8;
+  --danger:#B83220;
+  --white:#fff;
+  --radius:14px;
+  --shadow:0 4px 18px rgba(25,35,15,.06);
+}
+
 *{box-sizing:border-box}
-body{margin:0;padding:22px 14px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+
+body{
+  margin:0;
+  padding:22px 14px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Inclusive Sans",sans-serif;
+  font-size:15px;
+}
+
 button,input,select,textarea{font:inherit}
-button{border:0;border-radius:9px;padding:10px 14px;background:var(--primary);color:var(--accent);font-weight:700;cursor:pointer}
-button:hover{opacity:.88}
-button:disabled{opacity:.5;cursor:wait}
-input,select,textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--text)}
-textarea{min-height:85px;resize:vertical}
-.container{max-width:1300px;margin:auto}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:20px;margin-bottom:17px;box-shadow:0 4px 18px rgba(25,35,15,.05)}
+
+button,
+.top-actions a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  border:1px solid transparent;
+  border-radius:9px;
+  padding:10px 14px;
+  background:var(--primary);
+  color:var(--accent);
+  font-weight:800;
+  text-decoration:none;
+  cursor:pointer;
+  transition:opacity .2s,transform .2s,background .2s;
+}
+
+button:hover,
+.top-actions a:hover{
+  opacity:.86;
+}
+
+button:active,
+.top-actions a:active{
+  transform:translateY(1px);
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:wait;
+}
+
+input,select,textarea{
+  width:100%;
+  min-width:0;
+  padding:10px 11px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--white);
+  color:var(--text);
+  outline:none;
+}
+
+input:focus,select:focus,textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 2px rgba(44,53,34,.1);
+}
+
+textarea{
+  min-height:85px;
+  resize:vertical;
+}
+
+.container{
+  max-width:1300px;
+  margin:auto;
+}
+
+.card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px;
+  margin-bottom:17px;
+  box-shadow:var(--shadow);
+}
+
 h1,h2,h3,p{margin-top:0}
-h1{font-size:25px;color:var(--accent);margin-bottom:5px}
-h2{font-size:18px;color:var(--accent);margin-bottom:15px}
-h3{font-size:15px;color:var(--accent)}
-.muted{font-size:13px;color:var(--muted)}
-#login{max-width:430px;margin:90px auto;text-align:center}
+
+h1,h2,h3{
+  font-family:"Wangi","Inclusive Sans",sans-serif;
+  color:var(--accent);
+}
+
+h1{
+  font-size:27px;
+  margin-bottom:5px;
+}
+
+h2{
+  font-size:20px;
+  margin-bottom:15px;
+}
+
+h3{
+  font-size:16px;
+}
+
+.muted{
+  font-size:13px;
+  color:var(--muted);
+}
+
+#login{
+  max-width:430px;
+  margin:90px auto;
+  text-align:center;
+}
+
 #login input{margin:7px 0}
 #login button{width:100%;margin-top:8px}
 #app{display:none}
-.error-msg{color:var(--danger);font-size:13px;font-weight:700}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-.top-actions,.toolbar,.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn-secondary{background:#edf0e7;color:var(--accent)}
-.btn-dark{background:var(--accent);color:white}
-.btn-danger{background:#f5e9e7;color:#9c3024}
-.btn-blue{background:#e8eff7;color:#24466c}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
-.stat{padding:15px;border:1px solid var(--border);border-radius:11px;background:#fbfcf9;min-width:0}
-.stat-label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}
-.stat-value{display:block;font-size:21px;font-weight:800;color:var(--accent);overflow-wrap:anywhere}
-.stat-detail{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+
+.error-msg{
+  color:var(--danger);
+  font-size:13px;
+  font-weight:800;
+}
+
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+
+.top-actions,.toolbar,.tabs,.actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+.top-actions a.btn-secondary,
+.btn-secondary{
+  background:#EDF0E7;
+  color:var(--accent);
+}
+
+.btn-dark{
+  background:var(--accent);
+  color:var(--white);
+}
+
+.btn-danger{
+  background:#F5E9E7;
+  color:#9C3024;
+}
+
+.btn-blue{
+  background:#E8EFF7;
+  color:#24466C;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-top:20px;
+}
+
+.stat{
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:#FBFCF9;
+  min-width:0;
+}
+
+.stat-label{
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:7px;
+}
+
+.stat-value{
+  display:block;
+  font-size:21px;
+  font-weight:900;
+  color:var(--accent);
+  overflow-wrap:anywhere;
+}
+
+.stat-detail{
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+  margin-top:4px;
+}
+
 .tabs{margin:0 0 16px}
-.tabs button{background:#e9ecdf}
-.tabs button.active{background:var(--accent);color:#fff}
+.tabs button{background:#E9ECDF}
+.tabs button.active{background:var(--accent);color:var(--white)}
+
 .panel{display:none}
 .panel.active{display:block}
-.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:15px}
-.filter label,.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:5px}
+
+.filters{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:10px;
+  margin-top:15px;
+}
+
+.filter label,.field label{
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  font-weight:800;
+  margin-bottom:5px;
+}
+
 .toolbar{margin-top:14px}
 .toolbar input{flex:1;min-width:220px}
-.results-line{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:15px 0}
-.pedido,.producto-card{border:1px solid var(--border);border-radius:12px;padding:17px;margin:12px 0;background:#fff;break-inside:avoid}
-.pedido-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid var(--border)}
-.cliente-nombre{font-size:17px;font-weight:800;color:var(--accent)}
-.pedido-id{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-top:5px}
-.fecha{font-size:12px;color:var(--muted);margin-top:5px}
-.estado{display:inline-block;padding:6px 10px;border-radius:20px;background:#edf0e7;font-size:11px;font-weight:800}
-.grid-datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:15px 0}
+
+.results-line{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:13px;
+  margin:15px 0;
+}
+
+.pedido,.producto-card{
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:17px;
+  margin:12px 0;
+  background:var(--white);
+  break-inside:avoid;
+}
+
+.pedido-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  flex-wrap:wrap;
+  padding-bottom:13px;
+  border-bottom:1px solid var(--border);
+}
+
+.cliente-nombre{
+  font-size:17px;
+  font-weight:900;
+  color:var(--accent);
+}
+
+.pedido-id{
+  font-size:11px;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+  margin-top:5px;
+}
+
+.fecha{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.estado{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:20px;
+  background:#EDF0E7;
+  font-size:11px;
+  font-weight:900;
+}
+
+.grid-datos{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  padding:15px 0;
+}
+
 .dato{min-width:0}
-.dato small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
-.dato strong{display:block;font-size:13px;overflow-wrap:anywhere}
-.seccion{border-top:1px solid var(--border);padding-top:13px;margin-top:6px}
-.observaciones{padding:11px;background:#fafbf8;border-radius:8px;font-size:13px;white-space:pre-wrap}
-.producto-linea{padding:11px;margin:7px 0;border-radius:8px;background:#f7f8f3;font-size:13px}
-.producto-info{color:#68705f;line-height:1.7;margin-top:4px}
-.total{text-align:right;font-size:20px;font-weight:850;color:var(--accent);margin-top:15px}
-.actions{justify-content:flex-end;margin-top:13px}
-.actions button{font-size:12px;padding:9px 11px}
-.status-select{max-width:190px;padding:7px;font-size:12px}
-.vacio,.mensaje{padding:30px 10px;text-align:center;color:var(--muted);font-size:14px}
-.status-summary{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-.status-chip{padding:7px 10px;background:#f3f5ed;border:1px solid var(--border);border-radius:8px;font-size:12px}
+
+.dato small{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  margin-bottom:4px;
+}
+
+.dato strong{
+  display:block;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+.seccion{
+  border-top:1px solid var(--border);
+  padding-top:13px;
+  margin-top:6px;
+}
+
+.observaciones{
+  padding:11px;
+  background:#FAFBF8;
+  border-radius:8px;
+  font-size:13px;
+  white-space:pre-wrap;
+}
+
+.producto-linea{
+  padding:11px;
+  margin:7px 0;
+  border-radius:8px;
+  background:#F7F8F3;
+  font-size:13px;
+}
+
+.producto-info{
+  color:#68705F;
+  line-height:1.7;
+  margin-top:4px;
+}
+
+.total{
+  text-align:right;
+  font-size:20px;
+  font-weight:900;
+  color:var(--accent);
+  margin-top:15px;
+}
+
+.actions{
+  justify-content:flex-end;
+  margin-top:13px;
+}
+
+.actions button{
+  font-size:12px;
+  padding:9px 11px;
+}
+
+.status-select{
+  max-width:190px;
+  padding:7px;
+  font-size:12px;
+}
+
+.vacio,.mensaje{
+  padding:30px 10px;
+  text-align:center;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.status-summary{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:13px;
+}
+
+.status-chip{
+  padding:7px 10px;
+  background:#F3F5ED;
+  border:1px solid var(--border);
+  border-radius:8px;
+  font-size:12px;
+}
+
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border);vertical-align:middle}
-th{background:#f7f8f3;color:var(--accent)}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+
+th,td{
+  text-align:left;
+  padding:11px;
+  border-bottom:1px solid var(--border);
+  vertical-align:middle;
+}
+
+th{
+  background:#F7F8F3;
+  color:var(--accent);
+}
+
 td button{margin:2px}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
 .field{min-width:0}
 .field.full{grid-column:1/-1}
-.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:20;padding:15px;overflow:auto}
-.modal{max-width:650px;margin:35px auto;background:white;border-radius:14px;padding:20px}
-.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
-.footer-note{text-align:center;color:var(--muted);font-size:11px;padding:8px}
-.sale-line{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr auto auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--border);border-radius:10px;margin:8px 0}
-.sale-line .field{min-width:0}.sale-line-total{font-weight:800;color:var(--accent);padding:10px 0}.sale-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
-.sale-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.sale-report{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
-@media(max-width:850px){.sale-summary,.sale-report{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.sale-line{grid-template-columns:1fr 1fr}.sale-line .field:first-child{grid-column:1/-1}.sale-line .field:nth-child(2){grid-column:1/-1}.sale-line-total{grid-column:1}.sale-line button{grid-column:2}.sale-actions button{flex:1}}
-@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){
- body{padding:10px 8px}.card{padding:14px}.topbar{align-items:flex-start}
- .top-actions{width:100%}.top-actions button{flex:1}
- .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
- .grid-datos{grid-template-columns:repeat(2,minmax(0,1fr))}
- .toolbar button{width:100%}.stats{gap:8px}.stat{padding:11px}
- .stat-value{font-size:17px}.pedido{padding:13px}
- .actions button{flex:1}.form-grid{grid-template-columns:1fr}
- .field.full{grid-column:auto}
+
+.modal-backdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.52);
+  z-index:100;
+  padding:15px;
+  overflow:auto;
 }
+
+.modal{
+  max-width:650px;
+  margin:35px auto;
+  background:var(--white);
+  border-radius:14px;
+  padding:20px;
+  box-shadow:0 15px 50px rgba(0,0,0,.2);
+}
+
+.modal-small{max-width:430px}
+
+.modal-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:16px;
+  flex-wrap:wrap;
+}
+
+.footer-note{
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:8px;
+}
+
+.sale-line{
+  display:grid;
+  grid-template-columns:2fr 1.2fr 1fr 1fr auto auto;
+  gap:8px;
+  align-items:end;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin:8px 0;
+}
+
+.sale-line .field{min-width:0}
+.sale-line-total{
+  font-weight:900;
+  color:var(--accent);
+  padding:10px 0;
+}
+
+.sale-summary,.sale-report{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin:14px 0;
+}
+
+@media(max-width:850px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sale-summary,.sale-report{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:600px){
+  body{padding:10px 8px}
+  .card{padding:14px}
+  .topbar{align-items:flex-start}
+  .top-actions{width:100%}
+  .top-actions>*{flex:1}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-datos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .toolbar input{min-width:100%}
+  .toolbar button{width:100%}
+  .stats{gap:8px}
+  .stat{padding:11px}
+  .stat-value{font-size:17px}
+  .pedido{padding:13px}
+  .actions button{flex:1}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .sale-line{grid-template-columns:1fr 1fr}
+  .sale-line .field:first-child,
+  .sale-line .field:nth-child(2){grid-column:1/-1}
+  .sale-line-total{grid-column:1}
+  .sale-line button{grid-column:2}
+  .sale-actions button{flex:1}
+  .modal{margin:15px auto;padding:16px}
+}
+
 @media print{
- body{background:#fff;padding:0}.no-print,#login,.actions,.tabs{display:none!important}
- #app{display:block!important}.panel{display:block!important}
- .card{box-shadow:none;border:0;padding:0}.pedido{border:1px solid #ccc}
+  body{background:#fff;padding:0}
+  .no-print,#login,.actions,.tabs{display:none!important}
+  #app{display:block!important}
+  .panel{display:block!important}
+  .card{box-shadow:none;border:0;padding:0}
+  .pedido{border:1px solid #ccc}
 }
 </style>
 </head>
+
 <body>
 
 <div id="login" class="card">
@@ -139,10 +573,26 @@ td button{margin:2px}
     </div>
 
     <div class="stats">
-      <div class="stat"><span class="stat-label">Pedidos registrados</span><strong class="stat-value" id="statPedidos">0</strong><span class="stat-detail">Todos los pedidos</span></div>
-      <div class="stat"><span class="stat-label">Facturación no cancelada</span><strong class="stat-value" id="statFacturacion">$0</strong><span class="stat-detail">Excluye pedidos cancelados</span></div>
-      <div class="stat"><span class="stat-label">Promedio por pedido</span><strong class="stat-value" id="statPromedio">$0</strong><span class="stat-detail">Pedidos no cancelados</span></div>
-      <div class="stat"><span class="stat-label">Pendientes</span><strong class="stat-value" id="statPendientes">0</strong><span class="stat-detail">Requieren gestión</span></div>
+      <div class="stat">
+        <span class="stat-label">Pedidos registrados</span>
+        <strong class="stat-value" id="statPedidos">0</strong>
+        <span class="stat-detail">Todos los pedidos</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Facturación no cancelada</span>
+        <strong class="stat-value" id="statFacturacion">$0</strong>
+        <span class="stat-detail">Excluye pedidos cancelados</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Promedio por pedido</span>
+        <strong class="stat-value" id="statPromedio">$0</strong>
+        <span class="stat-detail">Pedidos no cancelados</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Pendientes</span>
+        <strong class="stat-value" id="statPendientes">0</strong>
+        <span class="stat-detail">Requieren gestión</span>
+      </div>
     </div>
     <div id="resumenEstados" class="status-summary"></div>
   </section>
@@ -171,7 +621,10 @@ td button{margin:2px}
       </div>
     </div>
     <div class="card">
-      <div class="results-line"><strong>Pedidos</strong><span id="contadorResultados">Cargando...</span></div>
+      <div class="results-line">
+        <strong>Pedidos</strong>
+        <span id="contadorResultados">Cargando...</span>
+      </div>
       <div id="lista" class="mensaje">Cargando pedidos...</div>
     </div>
   </section>
@@ -179,7 +632,10 @@ td button{margin:2px}
   <section id="panel-productos" class="panel">
     <div class="card">
       <div class="topbar">
-        <div><h2>Gestión de productos</h2><p class="muted">Administrá catálogo, precios, opciones y disponibilidad.</p></div>
+        <div>
+          <h2>Gestión de productos</h2>
+          <p class="muted">Administrá catálogo, precios, opciones y disponibilidad.</p>
+        </div>
         <button id="btnNuevoProducto" type="button">+ Nuevo producto</button>
       </div>
       <div class="toolbar no-print">
@@ -197,7 +653,14 @@ td button{margin:2px}
       <div class="filters">
         <div class="filter"><label for="reporteDesde">Desde</label><input type="date" id="reporteDesde"></div>
         <div class="filter"><label for="reporteHasta">Hasta</label><input type="date" id="reporteHasta"></div>
-        <div class="filter"><label for="reportePago">Medio de pago</label><select id="reportePago"><option value="">Todos</option><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option></select></div>
+        <div class="filter">
+          <label for="reportePago">Medio de pago</label>
+          <select id="reportePago">
+            <option value="">Todos</option>
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+        </div>
       </div>
       <div class="toolbar no-print">
         <button id="btnGenerarReporte" type="button">Generar reporte</button>
@@ -228,7 +691,7 @@ td button{margin:2px}
   <div class="footer-note">Administración Migaja · Panel privado</div>
 </div>
 
-<div id="modalProducto" class="modal-backdrop">
+<div id="modalProducto" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloModalProducto">
   <div class="modal">
     <h2 id="tituloModalProducto">Nuevo producto</h2>
     <form id="formProducto">
@@ -251,6 +714,17 @@ td button{margin:2px}
   </div>
 </div>
 
+<div id="modalConfirmacion" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloConfirmacion">
+  <div class="modal modal-small">
+    <h2 id="tituloConfirmacion">Confirmar acción</h2>
+    <p id="textoConfirmacion" class="muted"></p>
+    <div class="modal-actions">
+      <button type="button" id="btnCancelarConfirmacion" class="btn-secondary">Cancelar</button>
+      <button type="button" id="btnAceptarConfirmacion" class="btn-danger">Confirmar</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script>
@@ -265,88 +739,98 @@ let pedidosFiltrados = [];
 let productosActuales = [];
 let productoEditando = null;
 let reporteActual = [];
+let accionConfirmada = null;
 
 const ESTADOS = ["pendiente","confirmado","en preparación","listo","entregado","cancelado"];
 
 const moneda = valor => new Intl.NumberFormat("es-AR", {
-  style:"currency",currency:"ARS",maximumFractionDigits:2
+  style:"currency",
+  currency:"ARS",
+  maximumFractionDigits:2
 }).format(Number(valor || 0));
 
-function elemento(tag, clase, contenido) {
-  const el = document.createElement(tag);
-  if (clase) el.className = clase;
-  if (contenido !== undefined) el.textContent = contenido;
+function elemento(tag,clase,contenido) {
+  const el=document.createElement(tag);
+  if(clase) el.className=clase;
+  if(contenido!==undefined) el.textContent=contenido;
   return el;
 }
 
 function mostrarLogin(mensaje="") {
-  $("app").style.display = "none";
-  $("login").style.display = "block";
-  $("error").textContent = mensaje;
+  $("app").style.display="none";
+  $("login").style.display="block";
+  $("error").textContent=mensaje;
 }
 
 function mostrarPanel() {
-  $("login").style.display = "none";
-  $("app").style.display = "block";
-  $("error").textContent = "";
+  $("login").style.display="none";
+  $("app").style.display="block";
+  $("error").textContent="";
 }
 
 async function verificarAdministrador() {
-  const {data,error} = await supabaseAdmin.auth.getSession();
-  if (error || !data.session) {
+  const {data,error}=await supabaseAdmin.auth.getSession();
+
+  if(error||!data.session) {
     mostrarLogin();
     return false;
   }
-  if (data.session.user.id !== ADMIN_UID) {
+
+  if(data.session.user.id!==ADMIN_UID) {
     await supabaseAdmin.auth.signOut();
     mostrarLogin("Usuario sin autorización.");
     return false;
   }
+
   return true;
 }
 
 async function login(event) {
   event.preventDefault();
-  const btn = $("btnLogin");
-  btn.disabled = true;
-  btn.textContent = "Ingresando...";
-  $("error").textContent = "";
+
+  const btn=$("btnLogin");
+  btn.disabled=true;
+  btn.textContent="Ingresando...";
+  $("error").textContent="";
 
   try {
-    const {data,error} = await supabaseAdmin.auth.signInWithPassword({
+    const {data,error}=await supabaseAdmin.auth.signInWithPassword({
       email:$("email").value.trim(),
       password:$("pass").value
     });
-    if (error) throw error;
-    if (!data.user || data.user.id !== ADMIN_UID) {
+
+    if(error) throw error;
+
+    if(!data.user||data.user.id!==ADMIN_UID) {
       await supabaseAdmin.auth.signOut();
       throw new Error("Usuario sin autorización.");
     }
-    $("pass").value = "";
+
+    $("pass").value="";
     mostrarPanel();
     await cargarTodo();
-  } catch (error) {
-    mostrarLogin(error.message === "Usuario sin autorización."
-      ? error.message : "Correo o contraseña incorrectos.");
+  } catch(error) {
+    mostrarLogin(error.message==="Usuario sin autorización."
+      ?error.message
+      :"Correo o contraseña incorrectos.");
   } finally {
-    btn.disabled = false;
-    btn.textContent = "Entrar";
+    btn.disabled=false;
+    btn.textContent="Entrar";
   }
 }
 
 async function cargarTodo() {
+  if(!await verificarAdministrador()) return;
   await Promise.all([cargarPedidos(),cargarProductos()]);
 }
 
 async function cargarPedidos() {
-  $("btnRefresh").disabled = true;
-  $("btnRefresh").textContent = "Actualizando...";
-  $("lista").textContent = "Cargando pedidos...";
+  $("btnRefresh").disabled=true;
+  $("btnRefresh").textContent="Actualizando...";
+  $("lista").textContent="Cargando pedidos...";
 
   try {
-    if (!await verificarAdministrador()) return;
-
-    const {data,error} = await supabaseAdmin
+    const {data,error}=await supabaseAdmin
       .from("pedidos")
       .select(`
         id,created_at,cliente_nombre,cliente_telefono,metodo_pago,
@@ -358,48 +842,54 @@ async function cargarPedidos() {
       `)
       .order("created_at",{ascending:false});
 
-    if (error) throw error;
-    pedidosActuales = data || [];
+    if(error) throw error;
+
+    pedidosActuales=data||[];
     actualizarFiltros();
     renderizarPedidos();
     generarReporte();
-  } catch (error) {
-    $("lista").textContent = "Error al cargar pedidos: " + error.message;
+  } catch(error) {
+    $("lista").textContent="Error al cargar pedidos: "+error.message;
   } finally {
-    $("btnRefresh").disabled = false;
-    $("btnRefresh").textContent = "Actualizar";
+    $("btnRefresh").disabled=false;
+    $("btnRefresh").textContent="Actualizar";
   }
 }
 
 async function cargarProductos() {
-  $("listaProductos").textContent = "Cargando productos...";
+  $("listaProductos").textContent="Cargando productos...";
+
   try {
-    const {data,error} = await supabaseAdmin
+    const {data,error}=await supabaseAdmin
       .from("productos")
       .select("id,categoria,nombre,descripcion,precio,foto,opciones,disponible,created_at")
       .order("id");
-    if (error) throw error;
-    productosActuales = data || [];
+
+    if(error) throw error;
+
+    productosActuales=data||[];
     renderizarProductos();
-  } catch (error) {
-    $("listaProductos").textContent = "Error al cargar productos: " + error.message;
+  } catch(error) {
+    $("listaProductos").textContent="Error al cargar productos: "+error.message;
   }
 }
 
-
 function llenarSelect(id,valores,inicial) {
-  const select = $(id);
-  const actual = select.value;
+  const select=$(id);
+  const actual=select.value;
   select.replaceChildren();
-  const first = elemento("option","",inicial);
-  first.value = "";
+
+  const first=elemento("option","",inicial);
+  first.value="";
   select.appendChild(first);
-  valores.forEach(v => {
-    const op = elemento("option","",v);
-    op.value = v;
+
+  valores.forEach(v=>{
+    const op=elemento("option","",v);
+    op.value=v;
     select.appendChild(op);
   });
-  if (valores.includes(actual)) select.value = actual;
+
+  if(valores.includes(actual)) select.value=actual;
 }
 
 function actualizarFiltros() {
@@ -409,58 +899,70 @@ function actualizarFiltros() {
 }
 
 function fechaLocal(fecha) {
-  if (!fecha) return "";
-  const d = new Date(fecha);
-  if (Number.isNaN(d.getTime())) return "";
+  if(!fecha) return "";
+
+  const d=new Date(fecha);
+  if(Number.isNaN(d.getTime())) return "";
+
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
 function filtrarPedidos() {
-  const termino = $("busqueda").value.trim().toLowerCase();
-  const estado = $("fEstado").value;
-  const modalidad = $("fModalidad").value;
-  const pago = $("fPago").value;
-  const desde = $("fDesde").value;
-  const hasta = $("fHasta").value;
+  const termino=$("busqueda").value.trim().toLowerCase();
+  const estado=$("fEstado").value;
+  const modalidad=$("fModalidad").value;
+  const pago=$("fPago").value;
+  const desde=$("fDesde").value;
+  const hasta=$("fHasta").value;
 
-  return pedidosActuales.filter(p => {
-    const coincideTexto = [p.id,p.cliente_nombre,p.cliente_telefono]
+  return pedidosActuales.filter(p=>{
+    const coincideTexto=[p.id,p.cliente_nombre,p.cliente_telefono]
       .some(v=>String(v||"").toLowerCase().includes(termino));
-    const fecha = fechaLocal(p.created_at);
-    return coincideTexto &&
-      (!estado || p.estado===estado) &&
-      (!modalidad || p.modalidad===modalidad) &&
-      (!pago || p.metodo_pago===pago) &&
-      (!desde || (fecha && fecha>=desde)) &&
-      (!hasta || (fecha && fecha<=hasta));
+
+    const fecha=fechaLocal(p.created_at);
+
+    return coincideTexto&&
+      (!estado||p.estado===estado)&&
+      (!modalidad||p.modalidad===modalidad)&&
+      (!pago||p.metodo_pago===pago)&&
+      (!desde||(fecha&&fecha>=desde))&&
+      (!hasta||(fecha&&fecha<=hasta));
   });
 }
 
 function actualizarEstadisticas() {
-  const validos = pedidosActuales.filter(p=>p.estado!=="cancelado");
-  const facturacion = validos.reduce((s,p)=>s+Number(p.total||0),0);
-  $("statPedidos").textContent = pedidosActuales.length;
-  $("statFacturacion").textContent = moneda(facturacion);
-  $("statPromedio").textContent = moneda(validos.length?facturacion/validos.length:0);
-  $("statPendientes").textContent = pedidosActuales.filter(p=>p.estado==="pendiente").length;
+  const validos=pedidosActuales.filter(p=>p.estado!=="cancelado");
+  const facturacion=validos.reduce((s,p)=>s+Number(p.total||0),0);
 
-  const conteo = {};
+  $("statPedidos").textContent=pedidosActuales.length;
+  $("statFacturacion").textContent=moneda(facturacion);
+  $("statPromedio").textContent=moneda(validos.length?facturacion/validos.length:0);
+  $("statPendientes").textContent=pedidosActuales.filter(p=>p.estado==="pendiente").length;
+
+  const conteo={};
+
   pedidosActuales.forEach(p=>{
     const estado=p.estado||"Sin estado";
     conteo[estado]=(conteo[estado]||0)+1;
   });
+
   $("resumenEstados").replaceChildren();
+
   Object.entries(conteo).forEach(([estado,cantidad])=>{
-    $("resumenEstados").appendChild(elemento("span","status-chip",`${estado}: ${cantidad}`));
+    $("resumenEstados").appendChild(
+      elemento("span","status-chip",`${estado}: ${cantidad}`)
+    );
   });
 }
 
 function dato(contenedor,titulo,valor) {
   const bloque=elemento("div","dato");
+
   bloque.append(
     elemento("small","",titulo),
     elemento("strong","",valor==null||valor===""?"No informado":String(valor))
   );
+
   contenedor.appendChild(bloque);
 }
 
@@ -468,37 +970,51 @@ function crearTarjetaPedido(p) {
   const tarjeta=elemento("article","pedido");
   const header=elemento("div","pedido-header");
   const identificacion=elemento("div");
+
   identificacion.append(
     elemento("div","cliente-nombre",p.cliente_nombre||"Cliente sin nombre"),
     elemento("div","pedido-id","ID: "+p.id)
   );
 
   const estadoFecha=elemento("div");
-  const fecha=p.created_at?new Date(p.created_at).toLocaleString("es-AR"):"Fecha no disponible";
+  const fecha=p.created_at
+    ?new Date(p.created_at).toLocaleString("es-AR")
+    :"Fecha no disponible";
+
   estadoFecha.append(
     elemento("div","estado",p.estado||"Sin estado"),
     elemento("div","fecha",fecha)
   );
+
   header.append(identificacion,estadoFecha);
   tarjeta.appendChild(header);
 
   const datos=elemento("div","grid-datos");
+
   dato(datos,"Teléfono",p.cliente_telefono);
   dato(datos,"Modalidad",p.modalidad);
   dato(datos,"Medio de pago",p.metodo_pago);
   dato(datos,"Dirección",p.direccion);
   dato(datos,"Zona",p.zona);
   dato(datos,"Costo de envío",moneda(p.costo_envio));
+
   tarjeta.appendChild(datos);
 
   const obs=elemento("div","seccion");
-  obs.append(elemento("h3","","Observaciones"),elemento("div","observaciones",p.observaciones||"Sin observaciones."));
+
+  obs.append(
+    elemento("h3","","Observaciones"),
+    elemento("div","observaciones",p.observaciones||"Sin observaciones.")
+  );
+
   tarjeta.appendChild(obs);
 
   const detalles=elemento("div","seccion");
   detalles.appendChild(elemento("h3","","Detalle de productos"));
+
   (p.pedido_detalles||[]).forEach(d=>{
     const linea=elemento("div","producto-linea");
+
     linea.append(
       elemento("strong","",d.producto_nombre||d.producto_id||"Producto"),
       elemento("div","producto-info",[
@@ -508,21 +1024,26 @@ function crearTarjetaPedido(p) {
         "Subtotal: "+moneda(d.subtotal)
       ].join(" | "))
     );
+
     detalles.appendChild(linea);
   });
-  if (!(p.pedido_detalles||[]).length) detalles.appendChild(elemento("p","muted","Sin detalles registrados."));
-  tarjeta.appendChild(detalles);
 
+  if(!(p.pedido_detalles||[]).length) {
+    detalles.appendChild(elemento("p","muted","Sin detalles registrados."));
+  }
+
+  tarjeta.appendChild(detalles);
   tarjeta.appendChild(elemento("div","total","Total del pedido: "+moneda(p.total)));
 
   const acciones=elemento("div","actions no-print");
-
   const select=elemento("select","status-select");
+
   ESTADOS.forEach(estado=>{
     const op=elemento("option","",estado);
     op.value=estado;
     select.appendChild(op);
   });
+
   select.value=ESTADOS.includes(p.estado)?p.estado:"pendiente";
   select.setAttribute("aria-label","Cambiar estado del pedido");
 
@@ -536,10 +1057,15 @@ function crearTarjetaPedido(p) {
 
   const eliminar=elemento("button","btn-danger","Eliminar");
   eliminar.type="button";
-  eliminar.addEventListener("click",()=>eliminarPedido(p));
+  eliminar.addEventListener("click",()=>confirmarEliminacion(
+    "Eliminar pedido",
+    `¿Eliminar definitivamente el pedido de ${p.cliente_nombre||"este cliente"}? Esta acción no se puede deshacer.`,
+    ()=>eliminarPedido(p)
+  ));
 
   const copiar=elemento("button","btn-secondary","Copiar ID");
   copiar.type="button";
+
   copiar.addEventListener("click",async()=>{
     try {
       await navigator.clipboard.writeText(String(p.id));
@@ -552,15 +1078,23 @@ function crearTarjetaPedido(p) {
 
   acciones.append(select,guardarEstado,editar,eliminar,copiar);
   tarjeta.appendChild(acciones);
+
   return tarjeta;
 }
 
 async function cambiarEstado(id,estado,boton) {
-  if (!ESTADOS.includes(estado)) return;
+  if(!ESTADOS.includes(estado)) return;
+
   boton.disabled=true;
+
   try {
-    const {error}=await supabaseAdmin.from("pedidos").update({estado}).eq("id",id);
-    if (error) throw error;
+    const {error}=await supabaseAdmin
+      .from("pedidos")
+      .update({estado})
+      .eq("id",id);
+
+    if(error) throw error;
+
     await cargarPedidos();
   } catch(error) {
     alert("No se pudo actualizar el estado: "+error.message);
@@ -571,40 +1105,53 @@ async function cambiarEstado(id,estado,boton) {
 
 async function editarPedido(p) {
   const nombre=prompt("Nombre del cliente:",p.cliente_nombre||"");
-  if (nombre===null) return;
+  if(nombre===null) return;
+
   const telefono=prompt("Teléfono:",p.cliente_telefono||"");
-  if (telefono===null) return;
+  if(telefono===null) return;
+
   const modalidad=prompt("Modalidad (Envío o Retiro):",p.modalidad||"Retiro");
-  if (modalidad===null) return;
+  if(modalidad===null) return;
+
   const pago=prompt("Medio de pago (Efectivo o Transferencia):",p.metodo_pago||"");
-  if (pago===null) return;
+  if(pago===null) return;
+
   const direccion=prompt("Dirección:",p.direccion||"");
-  if (direccion===null) return;
+  if(direccion===null) return;
+
   const zona=prompt("Zona:",p.zona||"");
-  if (zona===null) return;
+  if(zona===null) return;
+
   const envio=prompt("Costo de envío:",String(p.costo_envio||0));
-  if (envio===null) return;
+  if(envio===null) return;
+
   const observaciones=prompt("Observaciones:",p.observaciones||"");
-  if (observaciones===null) return;
+  if(observaciones===null) return;
 
   const costo=Number(envio);
-  if (!nombre.trim()||!telefono.trim()||!Number.isFinite(costo)||costo<0) {
+
+  if(!nombre.trim()||!telefono.trim()||!Number.isFinite(costo)||costo<0) {
     alert("Datos inválidos. Revisá nombre, teléfono y costo de envío.");
     return;
   }
 
   try {
-    const {error}=await supabaseAdmin.from("pedidos").update({
-      cliente_nombre:nombre.trim(),
-      cliente_telefono:telefono.trim(),
-      modalidad:modalidad.trim(),
-      metodo_pago:pago.trim(),
-      direccion:direccion.trim()||null,
-      zona:zona.trim()||null,
-      costo_envio:costo,
-      observaciones:observaciones.trim()||null
-    }).eq("id",p.id);
-    if (error) throw error;
+    const {error}=await supabaseAdmin
+      .from("pedidos")
+      .update({
+        cliente_nombre:nombre.trim(),
+        cliente_telefono:telefono.trim(),
+        modalidad:modalidad.trim(),
+        metodo_pago:pago.trim(),
+        direccion:direccion.trim()||null,
+        zona:zona.trim()||null,
+        costo_envio:costo,
+        observaciones:observaciones.trim()||null
+      })
+      .eq("id",p.id);
+
+    if(error) throw error;
+
     await cargarPedidos();
     alert("Datos del pedido actualizados.");
   } catch(error) {
@@ -612,13 +1159,55 @@ async function editarPedido(p) {
   }
 }
 
-async function eliminarPedido(p) {
-  if (!confirm(`¿Eliminar definitivamente el pedido de ${p.cliente_nombre}?\n\nEsta acción no se puede deshacer.`)) return;
-  if (prompt("Para confirmar, ingresá ELIMINAR:")!=="ELIMINAR") return;
+function abrirConfirmacion(titulo,texto,accion) {
+  $("tituloConfirmacion").textContent=titulo;
+  $("textoConfirmacion").textContent=texto;
+  accionConfirmada=accion;
+  $("modalConfirmacion").style.display="block";
+}
+
+function cerrarConfirmacion() {
+  $("modalConfirmacion").style.display="none";
+  accionConfirmada=null;
+}
+
+function confirmarEliminacion(titulo,texto,accion) {
+  abrirConfirmacion(titulo,texto,accion);
+}
+
+$("btnCancelarConfirmacion").addEventListener("click",cerrarConfirmacion);
+
+$("btnAceptarConfirmacion").addEventListener("click",async()=>{
+  if(!accionConfirmada) return;
+
+  const btn=$("btnAceptarConfirmacion");
+  const accion=accionConfirmada;
+
+  btn.disabled=true;
+  btn.textContent="Procesando...";
 
   try {
-    const {error}=await supabaseAdmin.from("pedidos").delete().eq("id",p.id);
-    if (error) throw error;
+    cerrarConfirmacion();
+    await accion();
+  } finally {
+    btn.disabled=false;
+    btn.textContent="Confirmar";
+  }
+});
+
+$("modalConfirmacion").addEventListener("click",event=>{
+  if(event.target===$("modalConfirmacion")) cerrarConfirmacion();
+});
+
+async function eliminarPedido(p) {
+  try {
+    const {error}=await supabaseAdmin
+      .from("pedidos")
+      .delete()
+      .eq("id",p.id);
+
+    if(error) throw error;
+
     await cargarPedidos();
     alert("Pedido eliminado.");
   } catch(error) {
@@ -629,28 +1218,41 @@ async function eliminarPedido(p) {
 function renderizarPedidos() {
   pedidosFiltrados=filtrarPedidos();
   actualizarEstadisticas();
-  $("contadorResultados").textContent=`${pedidosFiltrados.length} de ${pedidosActuales.length} pedidos`;
+
+  $("contadorResultados").textContent=
+    `${pedidosFiltrados.length} de ${pedidosActuales.length} pedidos`;
+
   $("lista").replaceChildren();
 
-  if (!pedidosFiltrados.length) {
-    $("lista").appendChild(elemento("div","vacio",pedidosActuales.length
-      ?"No se encontraron pedidos con esos filtros."
-      :"Todavía no hay pedidos registrados."));
+  if(!pedidosFiltrados.length) {
+    $("lista").appendChild(elemento(
+      "div",
+      "vacio",
+      pedidosActuales.length
+        ?"No se encontraron pedidos con esos filtros."
+        :"Todavía no hay pedidos registrados."
+    ));
     return;
   }
-  pedidosFiltrados.forEach(p=>$("lista").appendChild(crearTarjetaPedido(p)));
+
+  pedidosFiltrados.forEach(p=>{
+    $("lista").appendChild(crearTarjetaPedido(p));
+  });
 }
 
 function renderizarProductos() {
   const termino=$("buscarProducto").value.trim().toLowerCase();
+
   const productos=productosActuales.filter(p=>
-    [p.id,p.nombre,p.categoria].some(v=>String(v||"").toLowerCase().includes(termino))
+    [p.id,p.nombre,p.categoria].some(v=>
+      String(v||"").toLowerCase().includes(termino)
+    )
   );
 
   const contenedor=$("listaProductos");
   contenedor.replaceChildren();
 
-  if (!productos.length) {
+  if(!productos.length) {
     contenedor.appendChild(elemento("div","vacio","No hay productos para mostrar."));
     return;
   }
@@ -658,41 +1260,58 @@ function renderizarProductos() {
   const tabla=document.createElement("table");
   const thead=document.createElement("thead");
   const tr=document.createElement("tr");
-  ["Producto","Categoría","Precio/kg","Disponibilidad","Acciones"].forEach(t=>tr.appendChild(elemento("th","",t)));
+
+  ["Producto","Categoría","Precio/kg","Disponibilidad","Acciones"].forEach(t=>{
+    tr.appendChild(elemento("th","",t));
+  });
+
   thead.appendChild(tr);
   tabla.appendChild(thead);
 
   const tbody=document.createElement("tbody");
+
   productos.forEach(p=>{
     const fila=document.createElement("tr");
+
     fila.appendChild(elemento("td","",p.nombre+" ("+p.id+")"));
     fila.appendChild(elemento("td","",p.categoria));
     fila.appendChild(elemento("td","",moneda(p.precio)));
     fila.appendChild(elemento("td","",p.disponible?"Disponible":"No disponible"));
 
     const td=document.createElement("td");
+
     const editar=elemento("button","btn-secondary","Editar");
     editar.type="button";
     editar.addEventListener("click",()=>abrirProducto(p));
 
-    const toggle=elemento("button",p.disponible?"btn-blue":"btn-secondary",p.disponible?"Desactivar":"Activar");
+    const toggle=elemento(
+      "button",
+      p.disponible?"btn-blue":"btn-secondary",
+      p.disponible?"Desactivar":"Activar"
+    );
     toggle.type="button";
     toggle.addEventListener("click",()=>cambiarDisponibilidad(p));
 
     const borrar=elemento("button","btn-danger","Eliminar");
     borrar.type="button";
-    borrar.addEventListener("click",()=>eliminarProducto(p));
+    borrar.addEventListener("click",()=>confirmarEliminacion(
+      "Eliminar producto",
+      `¿Eliminar el producto ${p.nombre}? Esta acción no se puede deshacer.`,
+      ()=>eliminarProducto(p)
+    ));
 
     td.append(editar,toggle,borrar);
     fila.appendChild(td);
     tbody.appendChild(fila);
   });
+
   tabla.appendChild(tbody);
   contenedor.appendChild(tabla);
 }
 
 function abrirProducto(p=null) {
   productoEditando=p;
+
   $("tituloModalProducto").textContent=p?"Editar producto":"Nuevo producto";
   $("prodId").value=p?.id||"";
   $("prodId").disabled=!!p;
@@ -716,6 +1335,7 @@ function cerrarModalProducto() {
 
 async function guardarProducto(event) {
   event.preventDefault();
+
   const btn=$("btnGuardarProducto");
   btn.disabled=true;
   $("errorProducto").textContent="";
@@ -725,6 +1345,7 @@ async function guardarProducto(event) {
     const nombre=$("prodNombre").value.trim();
     const categoria=$("prodCategoria").value.trim();
     const precio=Number($("prodPrecio").value);
+
     let opciones;
 
     try {
@@ -733,13 +1354,31 @@ async function guardarProducto(event) {
       throw new Error("Las opciones deben tener formato JSON válido.");
     }
 
-    if (!/^[a-z0-9_-]+$/.test(id)) throw new Error("El ID solo puede contener letras minúsculas, números, guion y guion bajo.");
-    if (!nombre||!categoria) throw new Error("Nombre y categoría son obligatorios.");
-    if (!Number.isFinite(precio)||precio<0) throw new Error("Precio inválido.");
-    if (!Array.isArray(opciones)) throw new Error("Las opciones deben ser un array JSON.");
+    if(!/^[a-z0-9_-]+$/.test(id)) {
+      throw new Error("El ID solo puede contener letras minúsculas, números, guion y guion bajo.");
+    }
+
+    if(!nombre||!categoria) {
+      throw new Error("Nombre y categoría son obligatorios.");
+    }
+
+    if(!Number.isFinite(precio)||precio<0) {
+      throw new Error("Precio inválido.");
+    }
+
+    if(!Array.isArray(opciones)) {
+      throw new Error("Las opciones deben ser un array JSON.");
+    }
+
+    if(!opciones.every(op=>typeof op==="string")) {
+      throw new Error("Cada opción debe ser un texto.");
+    }
 
     const registro={
-      id,nombre,categoria,precio,
+      id,
+      nombre,
+      categoria,
+      precio,
       descripcion:$("prodDescripcion").value.trim()||null,
       foto:$("prodFoto").value.trim()||null,
       opciones,
@@ -751,7 +1390,8 @@ async function guardarProducto(event) {
       :supabaseAdmin.from("productos").insert(registro);
 
     const {error}=await consulta;
-    if (error) throw error;
+
+    if(error) throw error;
 
     cerrarModalProducto();
     await cargarProductos();
@@ -765,10 +1405,17 @@ async function guardarProducto(event) {
 
 async function cambiarDisponibilidad(p) {
   const nuevo=!p.disponible;
-  if (!confirm(`${nuevo?"¿Activar":"¿Desactivar"} ${p.nombre}?`)) return;
+
+  if(!confirm(`${nuevo?"¿Activar":"¿Desactivar"} ${p.nombre}?`)) return;
+
   try {
-    const {error}=await supabaseAdmin.from("productos").update({disponible:nuevo}).eq("id",p.id);
-    if (error) throw error;
+    const {error}=await supabaseAdmin
+      .from("productos")
+      .update({disponible:nuevo})
+      .eq("id",p.id);
+
+    if(error) throw error;
+
     await cargarProductos();
   } catch(error) {
     alert("No se pudo cambiar la disponibilidad: "+error.message);
@@ -776,11 +1423,14 @@ async function cambiarDisponibilidad(p) {
 }
 
 async function eliminarProducto(p) {
-  if (!confirm(`¿Eliminar el producto ${p.nombre}?\nEsta acción no se puede deshacer.`)) return;
-  if (prompt("Para confirmar, ingresá ELIMINAR:")!=="ELIMINAR") return;
   try {
-    const {error}=await supabaseAdmin.from("productos").delete().eq("id",p.id);
-    if (error) throw error;
+    const {error}=await supabaseAdmin
+      .from("productos")
+      .delete()
+      .eq("id",p.id);
+
+    if(error) throw error;
+
     await cargarProductos();
     alert("Producto eliminado.");
   } catch(error) {
@@ -795,9 +1445,10 @@ function pedidosParaReporte() {
 
   return pedidosActuales.filter(p=>{
     const fecha=fechaLocal(p.created_at);
-    return p.estado!=="cancelado" &&
-      (!desde||(fecha&&fecha>=desde)) &&
-      (!hasta||(fecha&&fecha<=hasta)) &&
+
+    return p.estado!=="cancelado"&&
+      (!desde||(fecha&&fecha>=desde))&&
+      (!hasta||(fecha&&fecha<=hasta))&&
       (!pago||p.metodo_pago===pago);
   });
 }
@@ -805,28 +1456,36 @@ function pedidosParaReporte() {
 function tablaResumen(contenedorId,filas,columnas) {
   const contenedor=$(contenedorId);
   contenedor.replaceChildren();
-  if (!filas.length) {
+
+  if(!filas.length) {
     contenedor.appendChild(elemento("p","muted","Sin datos para el período seleccionado."));
     return;
   }
+
   const tabla=document.createElement("table");
   const head=document.createElement("thead");
   const tr=document.createElement("tr");
+
   columnas.forEach(c=>tr.appendChild(elemento("th","",c)));
+
   head.appendChild(tr);
   tabla.appendChild(head);
+
   const body=document.createElement("tbody");
+
   filas.forEach(f=>{
     const row=document.createElement("tr");
     f.forEach(v=>row.appendChild(elemento("td","",String(v))));
     body.appendChild(row);
   });
+
   tabla.appendChild(body);
   contenedor.appendChild(tabla);
 }
 
 function generarReporte() {
   reporteActual=pedidosParaReporte();
+
   const total=reporteActual.reduce((s,p)=>s+Number(p.total||0),0);
   const envios=reporteActual.reduce((s,p)=>s+Number(p.costo_envio||0),0);
 
@@ -848,41 +1507,74 @@ function generarReporte() {
 
     (p.pedido_detalles||[]).forEach(d=>{
       const nombre=d.producto_nombre||d.producto_id||"Producto";
-      if (!porProducto[nombre]) porProducto[nombre]={cantidad:0,ventas:0};
+
+      if(!porProducto[nombre]) {
+        porProducto[nombre]={cantidad:0,ventas:0};
+      }
+
       porProducto[nombre].cantidad+=Number(d.cantidad||0);
       porProducto[nombre].ventas+=Number(d.subtotal||0);
     });
   });
 
-  tablaResumen("ventasProductos",
-    Object.entries(porProducto).map(([nombre,v])=>[nombre,v.cantidad+" kg",moneda(v.ventas)]),
-    ["Producto","Cantidad vendida","Importe"]);
-  tablaResumen("ventasPagos",
-    Object.entries(porPago).map(([pago,importe])=>[pago,moneda(importe)]),
-    ["Medio de pago","Importe"]);
+  tablaResumen(
+    "ventasProductos",
+    Object.entries(porProducto).map(([nombre,v])=>[
+      nombre,
+      v.cantidad+" kg",
+      moneda(v.ventas)
+    ]),
+    ["Producto","Cantidad vendida","Importe"]
+  );
+
+  tablaResumen(
+    "ventasPagos",
+    Object.entries(porPago).map(([pago,importe])=>[
+      pago,
+      moneda(importe)
+    ]),
+    ["Medio de pago","Importe"]
+  );
+
   $("ventasEstados").replaceChildren();
+
   Object.entries(porEstado).forEach(([estado,cantidad])=>{
-    $("ventasEstados").appendChild(elemento("span","status-chip",`${estado}: ${cantidad}`));
+    $("ventasEstados").appendChild(
+      elemento("span","status-chip",`${estado}: ${cantidad}`)
+    );
   });
 }
 
 function exportarCSV(pedidos,nombre) {
-  if (!pedidos.length) {
+  if(!pedidos.length) {
     alert("No hay datos para exportar.");
     return;
   }
-  const filas=[["ID","Fecha","Cliente","Telefono","Estado","Modalidad","Pago","Direccion","Zona","Costo envio","Observaciones","Producto","Opcion","Cantidad kg","Precio unitario","Subtotal","Total pedido"]];
+
+  const filas=[[
+    "ID","Fecha","Cliente","Telefono","Estado","Modalidad","Pago",
+    "Direccion","Zona","Costo envio","Observaciones","Producto",
+    "Opcion","Cantidad kg","Precio unitario","Subtotal","Total pedido"
+  ]];
 
   pedidos.forEach(p=>{
     const detalles=p.pedido_detalles||[];
-    if (!detalles.length) {
-      filas.push([p.id,p.created_at,p.cliente_nombre,p.cliente_telefono,p.estado,p.modalidad,p.metodo_pago,p.direccion,p.zona,p.costo_envio,p.observaciones,"","","","","",p.total]);
+
+    if(!detalles.length) {
+      filas.push([
+        p.id,p.created_at,p.cliente_nombre,p.cliente_telefono,p.estado,
+        p.modalidad,p.metodo_pago,p.direccion,p.zona,p.costo_envio,
+        p.observaciones,"","","","","",p.total
+      ]);
     } else {
-      detalles.forEach(d=>filas.push([
-        p.id,p.created_at,p.cliente_nombre,p.cliente_telefono,p.estado,p.modalidad,
-        p.metodo_pago,p.direccion,p.zona,p.costo_envio,p.observaciones,
-        d.producto_nombre,d.opcion,d.cantidad,d.precio_unitario,d.subtotal,p.total
-      ]));
+      detalles.forEach(d=>{
+        filas.push([
+          p.id,p.created_at,p.cliente_nombre,p.cliente_telefono,p.estado,
+          p.modalidad,p.metodo_pago,p.direccion,p.zona,p.costo_envio,
+          p.observaciones,d.producto_nombre,d.opcion,d.cantidad,
+          d.precio_unitario,d.subtotal,p.total
+        ]);
+      });
     }
   });
 
@@ -891,37 +1583,48 @@ function exportarCSV(pedidos,nombre) {
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
+
   a.href=url;
   a.download=nombre+"-"+fechaLocal(new Date())+".csv";
+
   document.body.appendChild(a);
   a.click();
   a.remove();
+
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 function exportarReporteCSV() {
-  if (!reporteActual.length) {
+  if(!reporteActual.length) {
     alert("No hay pedidos en el período seleccionado.");
     return;
   }
+
   exportarCSV(reporteActual,"migaja-reporte");
 }
 
 function limpiarFiltros() {
-  ["busqueda","fEstado","fModalidad","fPago","fDesde","fHasta"].forEach(id=>$(id).value="");
+  ["busqueda","fEstado","fModalidad","fPago","fDesde","fHasta"]
+    .forEach(id=>$(id).value="");
+
   renderizarPedidos();
 }
 
 async function cerrarSesion() {
   $("btnLogout").disabled=true;
+
   try {
     const {error}=await supabaseAdmin.auth.signOut();
-    if (error) throw error;
+
+    if(error) throw error;
+
     pedidosActuales=[];
     pedidosFiltrados=[];
     productosActuales=[];
+
     $("lista").replaceChildren();
     $("listaProductos").replaceChildren();
+
     mostrarLogin("Sesión cerrada.");
   } catch(error) {
     alert("No se pudo cerrar la sesión: "+error.message);
@@ -932,9 +1635,14 @@ async function cerrarSesion() {
 
 function cambiarPanel(nombre) {
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===nombre));
+
+  document.querySelectorAll(".tabs button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.tab===nombre);
+  });
+
   $("panel-"+nombre).classList.add("active");
-  if (nombre==="reportes") generarReporte();
+
+  if(nombre==="reportes") generarReporte();
 }
 
 document.querySelectorAll(".tabs button").forEach(b=>{
@@ -944,7 +1652,11 @@ document.querySelectorAll(".tabs button").forEach(b=>{
 $("loginForm").addEventListener("submit",login);
 $("btnRefresh").addEventListener("click",cargarTodo);
 $("btnLogout").addEventListener("click",cerrarSesion);
-$("btnExportar").addEventListener("click",()=>exportarCSV(pedidosFiltrados,"migaja-pedidos"));
+
+$("btnExportar").addEventListener("click",()=>{
+  exportarCSV(pedidosFiltrados,"migaja-pedidos");
+});
+
 $("btnImprimir").addEventListener("click",()=>window.print());
 $("btnLimpiar").addEventListener("click",limpiarFiltros);
 $("btnNuevoProducto").addEventListener("click",()=>abrirProducto());
@@ -966,13 +1678,12 @@ $("btnImprimirReporte").addEventListener("click",()=>window.print());
 });
 
 $("modalProducto").addEventListener("click",event=>{
-  if (event.target===$("modalProducto")) cerrarModalProducto();
+  if(event.target===$("modalProducto")) cerrarModalProducto();
 });
-
 
 async function iniciarPanel() {
   try {
-    if (await verificarAdministrador()) {
+    if(await verificarAdministrador()) {
       mostrarPanel();
       await cargarTodo();
     }
@@ -983,5 +1694,6 @@ async function iniciarPanel() {
 
 iniciarPanel();
 </script>
+
 </body>
 </html>
