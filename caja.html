@@ -18,18 +18,20 @@
 
     :root {
       --primary: #D1E535;
-      --accent: #D1E535;
-      --surface: #191919;
+      --accent: #2C3522;
+      --surface: #D8C5E4;
       --bg: #000000;
-      --text: #F5F5F0;
-      --muted: #B0B0A8;
-      --border: #353535;
+      --text: #FFFFFF;
+      --muted: #D2CAB8;
+      --border: #4A5244;
       --danger: #B83220;
       --font-body: 'Inclusive Sans', system-ui, sans-serif;
-      --white: #FFFFFF;
+      --white: #1B2317;
       --card: #101010;
       --input-bg: #F5F5F0;
       --input-text: #1B2317;
+      --radius: 15px;
+      --shadow: 0 4px 18px rgba(0, 0, 0, .3);
     }
 
     * {
@@ -61,8 +63,8 @@
       border-radius: 10px;
       padding: 10px 14px;
       background: var(--primary);
-      color: #171D0D;
-      font-weight: 700;
+      color: var(--accent);
+      font-weight: 800;
       text-decoration: none;
       cursor: pointer;
       transition: background .2s, opacity .2s, transform .15s;
@@ -114,10 +116,10 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 15px;
+      border-radius: var(--radius);
       padding: 18px;
       margin-bottom: 16px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
+      box-shadow: var(--shadow);
     }
 
     .top,
@@ -138,7 +140,7 @@
 
     .stat {
       padding: 14px;
-      background: var(--surface);
+      background: #191919;
       border: 1px solid var(--border);
       border-radius: 10px;
     }
@@ -152,6 +154,7 @@
       font-size: 1.35rem;
       color: var(--primary);
       overflow-wrap: anywhere;
+      font-weight: 900;
     }
 
     .muted {
@@ -172,24 +175,32 @@
     h3 {
       margin-top: 0;
       color: var(--primary);
+      font-family: var(--font-body);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 0;
+      -webkit-text-stroke: .5px currentColor;
+      paint-order: stroke fill;
     }
 
     h1 {
-      font-size: 25px;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      margin-bottom: 8px;
     }
 
     h2 {
-      font-size: 19px;
+      font-size: clamp(1.45rem, 2.8vw, 1.9rem);
+      margin-bottom: 15px;
     }
 
     h3 {
-      font-size: 16px;
+      font-size: clamp(1.15rem, 2vw, 1.4rem);
     }
 
     .field label {
       display: block;
       font-size: .88rem;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--muted);
       margin-bottom: 5px;
     }
@@ -216,6 +227,7 @@
     th {
       background: #202020;
       color: var(--primary);
+      font-weight: 900;
     }
 
     td {
@@ -229,9 +241,9 @@
     }
 
     .secondary {
-      background: #292929;
-      color: var(--text);
-      border-color: #414141;
+      background: var(--surface);
+      color: var(--white);
+      border-color: var(--surface);
     }
 
     .positive {
@@ -246,10 +258,11 @@
       display: inline-block;
       padding: 4px 8px;
       border-radius: 20px;
-      background: #292929;
-      color: var(--primary);
-      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--white);
+      border: 1px solid var(--surface);
       font-size: .8rem;
+      font-weight: 700;
     }
 
     .login {
@@ -314,6 +327,14 @@
 
       .top {
         align-items: flex-start;
+      }
+
+      h1 {
+        font-size: clamp(1.8rem, 8vw, 2.3rem);
+      }
+
+      h2 {
+        font-size: clamp(1.35rem, 6vw, 1.65rem);
       }
     }
 
