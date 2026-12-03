@@ -285,7 +285,7 @@
 
     .linea {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr auto;
       gap: 8px;
       align-items: end;
       margin: 10px 0;
@@ -293,6 +293,13 @@
       background: #171717;
       border: 1px solid var(--border);
       border-radius: 10px;
+    }
+
+    .linea .producto { min-width: 150px; }
+    .linea .importe { font-weight: 800; }
+    .linea input:disabled, .linea select:disabled {
+      opacity: .7;
+      cursor: not-allowed;
     }
 
     .promo {
@@ -320,7 +327,8 @@
         grid-template-columns: 1fr 1fr;
       }
 
-      .linea .producto {
+      .linea .producto,
+      .linea .quitar {
         grid-column: 1 / -1;
       }
 
@@ -449,7 +457,7 @@
 
         <section class="card">
           <h2>Registrar venta presencial</h2>
-          <p class="muted">Cantidades en incrementos de 0,5 kg. La promoción es exclusiva del local.</p>
+          <p class="muted">Registrá el peso real o ingresá directamente el importe cobrado. La promoción es exclusiva del local.</p>
 
           <div id="lineas"></div>
 
@@ -739,7 +747,7 @@
         const [v, m] = await Promise.all([
           db
             .from('ventas_local')
-            .select('id,fecha,medio_pago,total,observaciones,ventas_local_detalles(producto_nombre,opcion,cantidad_kg,subtotal)')
+            .select('id,fecha,medio_pago,total,observaciones,ventas_local_detalles(producto_nombre,opcion,cantidad_kg,subtotal,modalidad_precio)')
             .eq('caja_id', caja.id)
             .order('fecha', { ascending: false }),
 
@@ -836,10 +844,13 @@
                   </td>
                   <td>
                     ${(v.ventas_local_detalles || []).map(d => `
-                      ${escapeHtml(d.producto_nombre)}
-                      ${escapeHtml(d.opcion || '')}
-                      · ${Number(d.cantidad_kg).toLocaleString('es-AR')} kg
-                    `).join('<br>')}
+                      <div>
+                        ${escapeHtml(d.producto_nombre)} ${escapeHtml(d.opcion || '')}
+                        · ${d.cantidad_kg == null ? 'Peso no informado' : Number(d.cantidad_kg).toLocaleString('es-AR') + ' kg'}
+                        · ${d.modalidad_precio === 'promocion' ? 'Promo Clásicas x2' : d.modalidad_precio === 'manual' ? 'Importe manual' : 'Por peso'}
+                        · ${money(d.subtotal)}
+                      </div>
+                    `).join('')}
                   </td>
                   <td>${escapeHtml(v.medio_pago)}</td>
                   <td>${money(v.total)}</td>
@@ -915,13 +926,12 @@
       const d = document.createElement('div');
       d.className = 'linea';
       d.dataset.n = nLinea;
-
       d.innerHTML = `
         <div class="field producto">
           <label>Producto</label>
           <select class="prod">
             ${catalogo.map(p => `
-              <option value="${p.id}">${escapeHtml(p.nombre)}</option>
+              <option value="${escapeHtml(p.id)}">${escapeHtml(p.nombre)}</option>
             `).join('')}
           </select>
         </div>
@@ -932,62 +942,114 @@
         </div>
 
         <div class="field">
-          <label>Kilos</label>
-          <input class="kg" type="number" min="0.5" step="0.5" value="0.5">
+          <label>Modalidad</label>
+          <select class="modalidad">
+            <option value="peso">Por peso</option>
+            <option value="manual">Importe manual</option>
+            <option value="promocion">Clásicas x2</option>
+          </select>
         </div>
 
         <div class="field">
-          <label>Precio/kg</label>
+          <label>Peso (kg)</label>
+          <input class="kg" type="number" min="0.001" step="0.001" value="0.5" placeholder="Opcional">
+        </div>
+
+        <div class="field">
+          <label>Precio ref./kg</label>
           <input class="precio" type="number" readonly>
         </div>
 
-        <button class="danger quitar" type="button">Quitar</button>
+        <div class="field">
+          <label>Importe cobrado ($)</label>
+          <input class="importe" type="number" min="0.01" step="0.01" placeholder="Importe final">
+        </div>
 
-        <label class="promo" style="grid-column: 1 / -1; font-size: .85rem">
-          <input type="checkbox" class="promoCheck" style="width: auto">
-          Aplicar promoción local: 2 kg de Clásica por $12.000
-        </label>
+        <button class="danger quitar" type="button">Quitar</button>
       `;
 
       $('lineas').append(d);
 
-      d.querySelector('.prod').onchange = () => actualizarLinea(d);
-      d.querySelector('.kg').oninput = calcular;
-
-      d.querySelector('.promoCheck').onchange = () => {
-        if (d.querySelector('.promoCheck').checked) {
-          d.querySelector('.prod').value = 'clasica';
-          d.querySelector('.kg').value = '2';
-        }
-
-        actualizarLinea(d);
+      d.querySelector('.prod').onchange = () => actualizarLinea(d, true);
+      d.querySelector('.modalidad').onchange = () => cambiarModalidad(d);
+      d.querySelector('.kg').oninput = () => {
+        if (d.querySelector('.modalidad').value === 'peso') actualizarImportePorPeso(d);
+        calcular();
       };
-
+      d.querySelector('.importe').oninput = calcular;
       d.querySelector('.quitar').onclick = () => {
         d.remove();
         calcular();
       };
 
-      actualizarLinea(d);
+      actualizarLinea(d, true);
     }
 
-    function actualizarLinea(d) {
-      const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
+    function cambiarModalidad(d) {
+      const modalidad = d.querySelector('.modalidad').value;
+      const producto = d.querySelector('.prod');
+      const kg = d.querySelector('.kg');
+      const importe = d.querySelector('.importe');
 
+      if (modalidad === 'promocion') {
+        producto.value = 'clasica';
+        kg.value = '2';
+        kg.disabled = true;
+        producto.disabled = true;
+        d.querySelector('.precio').value = 6000;
+        importe.value = 12000;
+        importe.readOnly = true;
+      } else {
+        producto.disabled = false;
+        kg.disabled = false;
+        importe.readOnly = false;
+        if (modalidad === 'peso') {
+          if (!kg.value) kg.value = '0.5';
+          actualizarImportePorPeso(d);
+        } else {
+          importe.value = '';
+        }
+      }
+
+      actualizarOpciones(d);
+      calcular();
+    }
+
+    function actualizarOpciones(d) {
+      const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
+      if (!p) return;
+      const opcion = d.querySelector('.opcion');
+      const actual = opcion.value;
+      opcion.innerHTML = p.opciones.map(o =>
+        `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`
+      ).join('');
+      if (p.opciones.includes(actual)) opcion.value = actual;
+    }
+
+    function actualizarImportePorPeso(d) {
+      const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
+      const kg = Number(d.querySelector('.kg').value);
+      if (!p || !Number.isFinite(kg) || kg <= 0) {
+        d.querySelector('.importe').value = '';
+        return;
+      }
+      d.querySelector('.importe').value = (kg * p.precio).toFixed(2).replace(/\.00$/, '');
+    }
+
+    function actualizarLinea(d, recalcularImporte = false) {
+      const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
       if (!p) return;
 
-      d.querySelector('.opcion').innerHTML = p.opciones
-        .map(o => `<option>${escapeHtml(o)}</option>`)
-        .join('');
-
+      actualizarOpciones(d);
       d.querySelector('.precio').value = p.precio;
 
-      const promo = d.querySelector('.promoCheck');
+      const modalidad = d.querySelector('.modalidad').value;
+      if (modalidad === 'promocion' && p.id !== 'clasica') {
+        d.querySelector('.modalidad').value = 'peso';
+      }
 
-      promo.parentElement.classList.toggle('hidden', p.id !== 'clasica');
-
-      if (p.id !== 'clasica') {
-        promo.checked = false;
+      if (d.querySelector('.modalidad').value === 'peso' && recalcularImporte) {
+        actualizarImportePorPeso(d);
       }
 
       calcular();
@@ -997,34 +1059,38 @@
       const arr = [];
 
       for (const d of $('lineas').children) {
+        const modalidad = d.querySelector('.modalidad').value;
         const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
-        const kg = Number(d.querySelector('.kg').value);
-        const promo = d.querySelector('.promoCheck').checked;
+        const kgRaw = d.querySelector('.kg').value.trim();
+        const kg = kgRaw === '' ? null : Number(kgRaw);
+        const importe = Number(d.querySelector('.importe').value);
 
-        if (!p || !Number.isFinite(kg) || kg < .5 || Math.round(kg * 2) !== kg * 2) {
-          throw Error('Cada producto debe tener al menos 0,5 kg y avanzar de a 0,5 kg.');
+        if (!p) throw Error('Seleccioná un producto válido.');
+        if (!Number.isFinite(importe) || importe <= 0) {
+          throw Error('Ingresá un importe cobrado mayor que cero en cada línea.');
         }
-
-        if (promo && (p.id !== 'clasica' || kg !== 2)) {
-          throw Error('La promoción requiere exactamente 2 kg de Clásica.');
+        if (kg !== null && (!Number.isFinite(kg) || kg <= 0)) {
+          throw Error('El peso debe ser mayor que cero o quedar vacío.');
         }
-
-        const precio = promo ? 6000 : p.precio;
+        if (modalidad === 'peso' && (kg === null || kg <= 0)) {
+          throw Error('La modalidad por peso requiere informar los kilos.');
+        }
+        if (modalidad === 'promocion' && (p.id !== 'clasica' || kg !== 2 || importe !== 12000)) {
+          throw Error('La promoción requiere Clásica, 2 kg e importe fijo de $12.000.');
+        }
 
         arr.push({
           producto_id: p.id,
-          producto_nombre: promo ? 'Clásica (promoción local 2 kg)' : p.nombre,
-          opcion: promo ? 'Promoción local 2 kg' : d.querySelector('.opcion').value,
-          cantidad_kg: kg,
-          precio_kg: precio,
-          subtotal: kg * precio
+          producto_nombre: modalidad === 'promocion' ? 'Clásica (promoción local 2 kg)' : p.nombre,
+          opcion: d.querySelector('.opcion').value,
+          cantidad_kg: modalidad === 'promocion' ? 2 : kg,
+          precio_kg: modalidad === 'promocion' ? 6000 : (modalidad === 'peso' ? p.precio : (kg === null ? null : p.precio)),
+          subtotal: importe,
+          modalidad_precio: modalidad
         });
       }
 
-      if (!arr.length) {
-        throw Error('Agregá al menos un producto.');
-      }
-
+      if (!arr.length) throw Error('Agregá al menos un producto.');
       return arr;
     }
 
@@ -1077,8 +1143,12 @@
         }
 
         for (const d of $('lineas').children) {
+          d.querySelector('.modalidad').value = 'peso';
+          d.querySelector('.prod').disabled = false;
+          d.querySelector('.kg').disabled = false;
           d.querySelector('.kg').value = '.5';
-          d.querySelector('.promoCheck').checked = false;
+          d.querySelector('.importe').readOnly = false;
+          actualizarLinea(d, true);
         }
 
         $('obsVenta').value = '';
