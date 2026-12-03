@@ -1,1326 +1,1877 @@
 <!doctype html>
 <html lang="es-AR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <title>Caja | Migaja</title>
-  <link rel="icon" href="assets/favicon/MIGAJA.png" type="image/png">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#000000">
 
-  <style>
-    @font-face {
-      font-family: 'Inclusive Sans';
-      src: url('assets/fonts/InclusiveSans-VariableFont_wght.ttf') format('truetype');
-      font-weight: 100 900;
-      font-style: normal;
-      font-display: swap;
-    }
+    <title>Caja | Migaja</title>
 
-    :root {
-      --primary: #D1E535;
-      --accent: #2C3522;
-      --surface: #D8C5E4;
-      --bg: #000000;
-      --text: #FFFFFF;
-      --muted: #D2CAB8;
-      --border: #4A5244;
-      --danger: #B83220;
-      --font-body: 'Inclusive Sans', system-ui, sans-serif;
-      --white: #1B2317;
-      --card: #101010;
-      --panel: #191919;
-      --input-bg: #F5F5F0;
-      --input-text: #1B2317;
-      --radius: 15px;
-      --shadow: 0 4px 18px rgba(0, 0, 0, .3);
-    }
+    <link rel="icon" href="assets/favicon/MIGAJA.png" type="image/png">
 
-    * {
-      box-sizing: border-box;
-    }
+    <style>
+        @font-face {
+            font-family: 'Inclusive Sans';
+            src: url('assets/fonts/InclusiveSans-VariableFont_wght.ttf') format('truetype');
+            font-weight: 100 900;
+            font-display: swap;
+        }
 
-    body {
-      margin: 0;
-      padding: 20px 14px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-size: 16px;
-    }
+        :root {
+            --primary: #D1E535;
+            --accent: #2C3522;
+            --surface: #D8C5E4;
+            --bg: #000;
+            --text: #fff;
+            --muted: #D2CAB8;
+            --border: #4A5244;
+            --danger: #B83220;
+            --font: 'Inclusive Sans', system-ui, sans-serif;
+            --card: #101010;
+            --panel: #191919;
+            --input-bg: #F5F5F0;
+            --input-text: #1B2317;
+            --radius: 15px;
+        }
 
-    button,
-    input,
-    select,
-    textarea {
-      font: inherit;
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    button,
-    .link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 10px 14px;
-      background: var(--primary);
-      color: var(--accent);
-      font-weight: 800;
-      text-decoration: none;
-      cursor: pointer;
-      transition: background .2s, opacity .2s, transform .15s;
-    }
+        body {
+            margin: 0;
+            padding: 20px 14px;
+            background: var(--bg);
+            color: var(--text);
+            font: 16px var(--font);
+        }
 
-    button:hover,
-    .link:hover {
-      opacity: .88;
-    }
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
 
-    button:active,
-    .link:active {
-      transform: scale(.98);
-    }
+        button,
+        .link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 10px 14px;
+            background: var(--primary);
+            color: var(--accent);
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
 
-    button:disabled {
-      opacity: .5;
-      cursor: wait;
-    }
+        button:hover,
+        .link:hover {
+            opacity: .88;
+        }
 
-    input,
-    select,
-    textarea {
-      width: 100%;
-      min-width: 0;
-      padding: 10px;
-      border: 1px solid #555;
-      border-radius: 9px;
-      background: var(--input-bg);
-      color: var(--input-text);
-    }
+        button:disabled {
+            opacity: .5;
+            cursor: wait;
+        }
 
-    input:focus,
-    select:focus,
-    textarea:focus {
-      outline: 2px solid rgba(209, 229, 53, .35);
-      border-color: var(--primary);
-    }
+        input,
+        select,
+        textarea {
+            width: 100%;
+            min-width: 0;
+            padding: 10px;
+            border: 1px solid #555;
+            border-radius: 9px;
+            background: var(--input-bg);
+            color: var(--input-text);
+        }
 
-    textarea {
-      min-height: 70px;
-    }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid #D1E53555;
+            border-color: var(--primary);
+        }
 
-    .container {
-      max-width: 1150px;
-      margin: auto;
-    }
+        textarea {
+            min-height: 70px;
+        }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-    }
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
 
-    .top,
-    .row,
-    .actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 18px #0005;
+        }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-    }
+        .top,
+        .row,
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
 
-    .stat {
-      padding: 14px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+        }
 
-    .stat small {
-      display: block;
-      color: var(--muted);
-    }
+        .stat {
+            padding: 14px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            min-width: 0;
+        }
 
-    .stat strong {
-      font-size: 1.35rem;
-      color: var(--primary);
-      overflow-wrap: anywhere;
-      font-weight: 900;
-    }
+        .stat small {
+            display: block;
+            color: var(--muted);
+        }
 
-    .muted {
-      color: var(--muted);
-    }
+        .stat strong {
+            display: block;
+            font-size: 1.35rem;
+            color: var(--primary);
+            overflow-wrap: anywhere;
+            font-weight: 900;
+            margin-top: 4px;
+        }
 
-    .error {
-      color: #FF786B;
-      min-height: 1.2em;
-    }
+        .muted {
+            color: var(--muted);
+        }
 
-    .hidden {
-      display: none !important;
-    }
+        .error {
+            color: #FF786B;
+            min-height: 1.2em;
+        }
 
-    h1,
-    h2,
-    h3 {
-      margin-top: 0;
-      color: var(--primary);
-      font-family: var(--font-body);
-      font-weight: 900;
-      line-height: 1.1;
-      letter-spacing: 0;
-      -webkit-text-stroke: .65px currentColor;
-      paint-order: stroke fill;
-    }
+        .hidden {
+            display: none !important;
+        }
 
-    h1 {
-      font-size: clamp(2rem, 4vw, 2.8rem);
-      line-height: 1.05;
-      margin-bottom: 8px;
-    }
+        h1,
+        h2,
+        h3 {
+            margin-top: 0;
+            color: var(--primary);
+            font-weight: 900;
+            line-height: 1.1;
+        }
 
-    h2 {
-      font-size: clamp(1.45rem, 2.8vw, 1.9rem);
-      line-height: 1.1;
-      margin-bottom: 15px;
-    }
+        h1 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            margin-bottom: 8px;
+        }
 
-    h3 {
-      font-size: clamp(1.15rem, 2vw, 1.4rem);
-      line-height: 1.15;
-    }
+        h2 {
+            font-size: clamp(1.4rem, 2.8vw, 1.85rem);
+            margin-bottom: 15px;
+        }
 
-    .field label {
-      display: block;
-      font-size: .88rem;
-      font-weight: 800;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
+        h3 {
+            font-size: 1.15rem;
+        }
 
-    .table-wrap {
-      overflow-x: auto;
-    }
+        .field label {
+            display: block;
+            font-size: .88rem;
+            font-weight: 800;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: .92rem;
-      color: var(--text);
-    }
+        .table-wrap {
+            overflow-x: auto;
+        }
 
-    th,
-    td {
-      text-align: left;
-      padding: 9px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .92rem;
+        }
 
-    th {
-      background: #202020;
-      color: var(--primary);
-      font-weight: 900;
-    }
+        th,
+        td {
+            text-align: left;
+            padding: 9px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
 
-    td {
-      background: var(--card);
-    }
+        th {
+            background: #202020;
+            color: var(--primary);
+        }
 
-    .danger {
-      background: #351714;
-      color: #FF9388;
-      border-color: #642820;
-    }
+        td {
+            background: var(--card);
+        }
 
-    .secondary {
-      background: var(--surface);
-      color: var(--white);
-      border-color: var(--surface);
-    }
+        .danger {
+            background: #351714;
+            color: #FF9388;
+            border-color: #642820;
+        }
 
-    .positive {
-      color: #A8E6A8;
-    }
+        .secondary {
+            background: var(--surface);
+            color: #1B2317;
+            border-color: var(--surface);
+        }
 
-    .negative {
-      color: #FF786B;
-    }
+        .positive {
+            color: #A8E6A8;
+        }
 
-    .tag {
-      display: inline-block;
-      padding: 4px 8px;
-      border-radius: 20px;
-      background: var(--surface);
-      color: var(--white);
-      border: 1px solid var(--surface);
-      font-size: .8rem;
-      font-weight: 700;
-    }
+        .negative {
+            color: #FF786B;
+        }
 
-    .login {
-      max-width: 420px;
-      margin: 8vh auto;
-    }
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 20px;
+            background: var(--surface);
+            color: #1B2317;
+            font-size: .8rem;
+            font-weight: 700;
+        }
 
-    .notice {
-      padding: 12px;
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      margin: 10px 0;
-    }
+        .login {
+            max-width: 420px;
+            margin: 8vh auto;
+        }
 
-    .linea {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr auto;
-      gap: 8px;
-      align-items: end;
-      margin: 10px 0;
-      padding: 10px;
-      background: #171717;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
+        .notice {
+            padding: 12px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            margin: 10px 0;
+        }
 
-    .linea .producto { min-width: 150px; }
-    .linea .importe { font-weight: 800; }
-    .linea input:disabled, .linea select:disabled {
-      opacity: .7;
-      cursor: not-allowed;
-    }
+        .linea {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr auto;
+            gap: 8px;
+            align-items: end;
+            margin: 10px 0;
+            padding: 10px;
+            background: #171717;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
 
-    .promo {
-      color: var(--text);
-    }
+        .linea .producto {
+            min-width: 130px;
+        }
 
-    .promo input {
-      accent-color: var(--primary);
-    }
+        .linea .importe {
+            font-weight: 800;
+        }
 
-    .actions {
-      gap: 8px;
-    }
+        .linea input:disabled,
+        .linea select:disabled {
+            opacity: .7;
+            cursor: not-allowed;
+        }
 
-    @media (max-width: 650px) {
-      body {
-        padding: 10px 8px;
-      }
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
 
-      .card {
-        padding: 14px;
-      }
+        .tabs button {
+            background: #242424;
+            color: var(--text);
+            border-color: var(--border);
+        }
 
-      .linea {
-        grid-template-columns: 1fr 1fr;
-      }
+        .tabs button.active {
+            background: var(--primary);
+            color: var(--accent);
+            border-color: var(--primary);
+        }
 
-      .linea .producto,
-      .linea .quitar {
-        grid-column: 1 / -1;
-      }
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+            gap: 10px;
+            align-items: end;
+        }
 
-      .actions button,
-      .actions .link {
-        flex: 1;
-      }
+        .chart {
+            display: flex;
+            align-items: end;
+            gap: 8px;
+            height: 220px;
+            padding: 15px 8px 28px;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
 
-      .top {
-        align-items: flex-start;
-      }
+        .bar-col {
+            height: 100%;
+            min-width: 35px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: end;
+            align-items: center;
+            gap: 5px;
+        }
 
-      h1 {
-        font-size: clamp(1.8rem, 8vw, 2.3rem);
-      }
+        .bar {
+            width: min(34px, 80%);
+            min-height: 2px;
+            background: var(--primary);
+            border-radius: 5px 5px 0 0;
+        }
 
-      h2 {
-        font-size: clamp(1.35rem, 6vw, 1.65rem);
-      }
-    }
+        .bar-label {
+            font-size: .72rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
 
-    @media print {
-      body {
-        background: #fff;
-        color: #000;
-      }
+        .bar-value {
+            font-size: .7rem;
+            color: var(--text);
+            white-space: nowrap;
+        }
 
-      .card {
-        background: #fff;
-        color: #000;
-        box-shadow: none;
-        border: 1px solid #ccc;
-      }
+        .meter {
+            height: 9px;
+            background: #333;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 6px 0 12px;
+        }
 
-      h1,
-      h2,
-      h3,
-      .stat strong {
-        color: #000;
-        -webkit-text-stroke: 0;
-      }
+        .meter span {
+            display: block;
+            height: 100%;
+            background: var(--primary);
+        }
 
-      .muted,
-      .field label {
-        color: #444;
-      }
+        .empty {
+            padding: 18px;
+            color: var(--muted);
+            text-align: center;
+        }
 
-      .no-print,
-      button {
-        display: none !important;
-      }
+        .subhead {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
 
-      th,
-      td {
-        background: #fff;
-        color: #000;
-        border-color: #ccc;
-      }
-    }
-  </style>
+        @media (max-width: 750px) {
+            body {
+                padding: 10px 8px;
+            }
+
+            .card {
+                padding: 14px;
+            }
+
+            .linea {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .linea .producto,
+            .linea .quitar {
+                grid-column: 1 / -1;
+            }
+
+            .actions button,
+            .actions .link {
+                flex: 1;
+            }
+
+            .top {
+                align-items: flex-start;
+            }
+
+            .chart {
+                gap: 4px;
+            }
+
+            .bar-col {
+                min-width: 30px;
+            }
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                color: #000;
+            }
+
+            .card {
+                background: #fff;
+                color: #000;
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+
+            h1,
+            h2,
+            h3,
+            .stat strong {
+                color: #000;
+            }
+
+            .muted,
+            .field label {
+                color: #444;
+            }
+
+            .no-print,
+            button,
+            .tabs {
+                display: none !important;
+            }
+
+            th,
+            td {
+                background: #fff;
+                color: #000;
+                border-color: #ccc;
+            }
+        }
+    </style>
 </head>
 
 <body>
-  <main class="container">
+    <main class="container">
 
-    <section id="login" class="card login">
-      <h1>Caja Migaja</h1>
-      <p class="muted">Ingresá con el usuario administrador.</p>
+        <section id="login" class="card login">
+            <h1>Caja Migaja</h1>
+            <p class="muted">Ingresá con el usuario administrador.</p>
 
-      <form id="loginForm">
-        <div class="field">
-          <label>Correo</label>
-          <input id="email" type="email" autocomplete="username" required>
-        </div>
+            <form id="loginForm">
+                <div class="field">
+                    <label for="email">Correo</label>
+                    <input id="email" type="email" autocomplete="username" required>
+                </div>
 
-        <div class="field" style="margin-top: 10px">
-          <label>Contraseña</label>
-          <input id="pass" type="password" autocomplete="current-password" required>
-        </div>
+                <div class="field" style="margin-top:10px">
+                    <label for="pass">Contraseña</label>
+                    <input id="pass" type="password" autocomplete="current-password" required>
+                </div>
 
-        <button style="margin-top: 14px; width: 100%">Ingresar</button>
-      </form>
+                <button style="margin-top:14px;width:100%">Ingresar</button>
+            </form>
 
-      <p id="loginError" class="error"></p>
-    </section>
-
-    <div id="app" class="hidden">
-
-      <header class="card top">
-        <div>
-          <h1>Caja diaria</h1>
-          <p class="muted">Ventas presenciales y movimientos de efectivo/transferencias.</p>
-        </div>
-
-        <div class="actions">
-          <a class="link" href="admin.html">Administración</a>
-          <button id="refresh" class="secondary">Actualizar</button>
-          <button id="logout" class="danger">Cerrar sesión</button>
-        </div>
-      </header>
-
-      <section class="card">
-        <div class="top">
-          <h2>Jornada</h2>
-
-          <div class="field">
-            <label for="fecha">Fecha operativa</label>
-            <input type="date" id="fecha">
-          </div>
-        </div>
-
-        <div id="estadoCaja" class="notice">Cargando caja...</div>
-        <div id="resumen" class="grid"></div>
-
-        <div id="apertura" class="actions hidden" style="margin-top: 14px">
-          <div class="field" style="flex: 1; min-width: 200px">
-            <label for="fondo">Fondo inicial en efectivo ($)</label>
-            <input id="fondo" type="number" min="0" step="0.01" value="0">
-          </div>
-
-          <button id="abrir">Abrir caja</button>
-        </div>
-      </section>
-
-      <section id="operativa" class="hidden">
-
-        <section class="card">
-          <h2>Registrar venta presencial</h2>
-          <p class="muted">Registrá el peso real o ingresá directamente el importe cobrado. La promoción es exclusiva del local.</p>
-
-          <div id="lineas"></div>
-
-          <div class="actions">
-            <button id="addLinea" class="secondary">+ Agregar producto</button>
-            <div id="totalVenta">
-              <strong>Total: $0</strong>
-            </div>
-          </div>
-
-          <div class="grid" style="margin-top: 12px">
-            <div class="field">
-              <label for="pagoVenta">Medio de pago</label>
-              <select id="pagoVenta">
-                <option>Efectivo</option>
-                <option>Transferencia</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="obsVenta">Observaciones</label>
-              <input id="obsVenta" placeholder="Opcional">
-            </div>
-          </div>
-
-          <p id="ventaError" class="error"></p>
-          <button id="guardarVenta">Registrar venta</button>
+            <p id="loginError" class="error"></p>
         </section>
 
-        <section class="card">
-          <h2>Registrar movimiento</h2>
+        <div id="app" class="hidden">
 
-          <div class="grid">
-            <div class="field">
-              <label for="tipoMov">Tipo</label>
-              <select id="tipoMov">
-                <option value="egreso">Egreso</option>
-                <option value="ingreso">Ingreso</option>
-                <option value="retiro">Retiro de efectivo</option>
-              </select>
+            <header class="card top">
+                <div>
+                    <h1>Caja Migaja</h1>
+                    <p class="muted">Gestión de ventas presenciales, efectivo y estadísticas.</p>
+                </div>
+
+                <div class="actions no-print">
+                    <a class="link" href="admin.html">Administración</a>
+                    <button id="refresh" class="secondary">Actualizar</button>
+                    <button id="logout" class="danger">Cerrar sesión</button>
+                </div>
+            </header>
+
+            <nav class="tabs no-print">
+                <button id="tabCaja" class="active" type="button">Caja diaria</button>
+                <button id="tabStats" type="button">Estadísticas</button>
+            </nav>
+
+            <div id="vistaCaja">
+
+                <section class="card">
+                    <div class="top">
+                        <h2>Jornada</h2>
+
+                        <div class="field">
+                            <label for="fecha">Fecha operativa</label>
+                            <input type="date" id="fecha">
+                        </div>
+                    </div>
+
+                    <div id="estadoCaja" class="notice">Cargando caja...</div>
+                    <div id="resumen" class="grid"></div>
+
+                    <div id="apertura" class="actions hidden" style="margin-top:14px">
+                        <div class="field" style="flex:1;min-width:200px">
+                            <label for="fondo">Fondo inicial en efectivo ($)</label>
+                            <input id="fondo" type="number" min="0" step=".01" value="0">
+                        </div>
+
+                        <button id="abrir">Abrir caja</button>
+                    </div>
+                </section>
+
+                <section id="operativa" class="hidden">
+
+                    <section class="card">
+                        <h2>Registrar venta presencial</h2>
+                        <p class="muted">Registrá el peso real. La promoción es exclusiva del local.</p>
+
+                        <div id="lineas"></div>
+
+                        <div class="actions">
+                            <button id="addLinea" class="secondary" type="button">+ Agregar producto</button>
+                            <div id="totalVenta">
+                                <strong>Total: $0</strong>
+                            </div>
+                        </div>
+
+                        <div class="grid" style="margin-top:12px">
+                            <div class="field">
+                                <label for="pagoVenta">Medio de pago</label>
+                                <select id="pagoVenta">
+                                    <option>Efectivo</option>
+                                    <option>Transferencia</option>
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="obsVenta">Observaciones</label>
+                                <input id="obsVenta" placeholder="Opcional">
+                            </div>
+                        </div>
+
+                        <p id="ventaError" class="error"></p>
+                        <button id="guardarVenta">Registrar venta</button>
+                    </section>
+
+                    <section class="card">
+                        <h2>Registrar movimiento</h2>
+
+                        <div class="grid">
+                            <div class="field">
+                                <label for="tipoMov">Tipo</label>
+                                <select id="tipoMov">
+                                    <option value="egreso">Egreso</option>
+                                    <option value="ingreso">Ingreso</option>
+                                    <option value="retiro">Retiro de efectivo</option>
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="conceptoMov">Concepto</label>
+                                <input id="conceptoMov" placeholder="Ej. Compra de inventario">
+                            </div>
+
+                            <div class="field">
+                                <label for="categoriaMov">Categoría</label>
+                                <input id="categoriaMov" placeholder="Ej. Inventario">
+                            </div>
+
+                            <div class="field">
+                                <label for="importeMov">Importe ($)</label>
+                                <input id="importeMov" type="number" min=".01" step=".01">
+                            </div>
+
+                            <div class="field">
+                                <label for="pagoMov">Medio de pago</label>
+                                <select id="pagoMov">
+                                    <option>Efectivo</option>
+                                    <option>Transferencia</option>
+                                </select>
+                            </div>
+
+                            <div class="field">
+                                <label for="obsMov">Observaciones</label>
+                                <input id="obsMov">
+                            </div>
+                        </div>
+
+                        <p id="movError" class="error"></p>
+                        <button id="guardarMov">Guardar movimiento</button>
+                    </section>
+
+                    <section class="card">
+                        <h2>Movimientos del día</h2>
+                        <div id="movimientos" class="table-wrap"></div>
+                    </section>
+
+                    <section class="card">
+                        <h2>Cierre de caja</h2>
+
+                        <div class="grid">
+                            <div class="field">
+                                <label for="contado">Efectivo contado al cierre ($)</label>
+                                <input id="contado" type="number" min="0" step=".01">
+                            </div>
+
+                            <div class="field">
+                                <label for="obsCierre">Observaciones de cierre</label>
+                                <input id="obsCierre">
+                            </div>
+                        </div>
+
+                        <p class="muted">
+                            Efectivo esperado = fondo inicial + ventas en efectivo + ingresos en efectivo − egresos y retiros en efectivo.
+                        </p>
+
+                        <p id="cierreError" class="error"></p>
+                        <button id="cerrarCaja" class="danger">Cerrar caja del día</button>
+                    </section>
+
+                </section>
+
+                <section class="card">
+                    <div class="top">
+                        <h2>Historial de ventas del día</h2>
+                        <span id="cantVentas" class="tag">0 ventas</span>
+                    </div>
+
+                    <div id="ventas" class="table-wrap"></div>
+                </section>
+
             </div>
 
-            <div class="field">
-              <label for="conceptoMov">Concepto</label>
-              <input id="conceptoMov" placeholder="Ej. Compra de inventario" required>
+            <div id="vistaStats" class="hidden">
+
+                <section class="card">
+                    <div class="subhead">
+                        <div>
+                            <h2>Estadísticas de ventas</h2>
+                            <p class="muted">Análisis de ventas presenciales registradas en caja.</p>
+                        </div>
+
+                        <button id="exportCsv" class="secondary no-print">Exportar CSV</button>
+                    </div>
+
+                    <div class="filters no-print" style="margin:14px 0">
+                        <div class="field">
+                            <label for="preset">Período</label>
+                            <select id="preset">
+                                <option value="today">Hoy</option>
+                                <option value="7">Últimos 7 días</option>
+                                <option value="30" selected>Últimos 30 días</option>
+                                <option value="month">Mes actual</option>
+                                <option value="prevmonth">Mes anterior</option>
+                                <option value="custom">Personalizado</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="desde">Desde</label>
+                            <input id="desde" type="date">
+                        </div>
+
+                        <div class="field">
+                            <label for="hasta">Hasta</label>
+                            <input id="hasta" type="date">
+                        </div>
+
+                        <button id="applyStats">Aplicar filtros</button>
+                    </div>
+
+                    <div id="statsStatus" class="muted">Seleccioná un período.</div>
+                    <div id="statsKpis" class="grid" style="margin-top:12px"></div>
+                </section>
+
+                <section class="card">
+                    <h2>Facturación diaria</h2>
+                    <div id="dailyChart" class="chart"></div>
+                </section>
+
+                <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))">
+
+                    <section class="card">
+                        <h2>Medios de pago</h2>
+                        <div id="paymentStats"></div>
+                    </section>
+
+                    <section class="card">
+                        <h2>Productos vendidos</h2>
+                        <div id="productStats"></div>
+                    </section>
+
+                    <section class="card">
+                        <h2>Variantes</h2>
+                        <div id="variantStats"></div>
+                    </section>
+
+                    <section class="card">
+                        <h2>Egresos por categoría</h2>
+                        <div id="expenseStats"></div>
+                    </section>
+
+                </div>
+
+                <section class="card">
+                    <h2>Detalle de ventas del período</h2>
+                    <div id="statsSalesTable" class="table-wrap"></div>
+                </section>
+
+                <section class="card">
+                    <h2>Movimientos del período</h2>
+                    <div id="statsMovTable" class="table-wrap"></div>
+                </section>
+
             </div>
-
-            <div class="field">
-              <label for="categoriaMov">Categoría</label>
-              <input id="categoriaMov" placeholder="Ej. Inventario">
-            </div>
-
-            <div class="field">
-              <label for="importeMov">Importe ($)</label>
-              <input id="importeMov" type="number" min="0.01" step="0.01">
-            </div>
-
-            <div class="field">
-              <label for="pagoMov">Medio de pago</label>
-              <select id="pagoMov">
-                <option>Efectivo</option>
-                <option>Transferencia</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="obsMov">Observaciones</label>
-              <input id="obsMov">
-            </div>
-          </div>
-
-          <p id="movError" class="error"></p>
-          <button id="guardarMov">Guardar movimiento</button>
-        </section>
-
-        <section class="card">
-          <h2>Movimientos del día</h2>
-          <div id="movimientos" class="table-wrap"></div>
-        </section>
-
-        <section class="card">
-          <h2>Cierre de caja</h2>
-
-          <div class="grid">
-            <div class="field">
-              <label for="contado">Efectivo contado al cierre ($)</label>
-              <input id="contado" type="number" min="0" step="0.01">
-            </div>
-
-            <div class="field">
-              <label for="obsCierre">Observaciones de cierre</label>
-              <input id="obsCierre">
-            </div>
-          </div>
-
-          <p class="muted">
-            El efectivo esperado se calcula con fondo inicial + ventas en efectivo
-            + ingresos en efectivo − egresos/retiros en efectivo.
-          </p>
-
-          <p id="cierreError" class="error"></p>
-          <button id="cerrarCaja" class="danger">Cerrar caja del día</button>
-        </section>
-
-      </section>
-
-      <section class="card">
-        <div class="top">
-          <h2>Historial de ventas</h2>
-          <span id="cantVentas" class="tag">0 ventas</span>
         </div>
+    </main>
 
-        <div id="ventas" class="table-wrap"></div>
-      </section>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
 
-    </div>
-  </main>
+    <script>
+        'use strict';
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js"></script>
+        const ADMIN_UID = '6ba26374-49c7-4a46-8fa4-cb90a68acb25';
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  <script>
-    'use strict';
+        const $ = id => document.getElementById(id);
 
-    const ADMIN_UID = '6ba26374-49c7-4a46-8fa4-cb90a68acb25';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const money = n => new Intl.NumberFormat('es-AR', {
+            style: 'currency',
+            currency: 'ARS',
+            maximumFractionDigits: 2
+        }).format(Number(n || 0));
 
-    const $ = id => document.getElementById(id);
+        const num = n => Number(n || 0);
 
-    const money = n => new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'ARS',
-      maximumFractionDigits: 2
-    }).format(Number(n || 0));
+        let caja = null,
+            ventas = [],
+            movs = [],
+            nLinea = 0,
+            catalogo = [],
+            statsSales = [],
+            statsDetails = [],
+            statsMovs = [];
 
-    let caja = null;
-    let ventas = [];
-    let movs = [];
-    let nLinea = 0;
-    let catalogo = [];
-
-    function hoy() {
-      const d = new Date();
-      return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 10);
-    }
-
-    function rango(d) {
-      return {
-        desde: d + 'T00:00:00-03:00',
-        hasta: new Date(
-          new Date(d + 'T00:00:00-03:00').getTime() + 86400000
-        ).toISOString()
-      };
-    }
-
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[c]));
-    }
-
-    async function auth() {
-      const { data, error } = await db.auth.getSession();
-
-      if (error || !data.session) {
-        $('login').classList.remove('hidden');
-        $('app').classList.add('hidden');
-        return false;
-      }
-
-      if (data.session.user.id !== ADMIN_UID) {
-        await db.auth.signOut();
-        throw Error('Usuario sin autorización.');
-      }
-
-      return true;
-    }
-
-    async function iniciar() {
-      if (await auth()) {
-        $('login').classList.add('hidden');
-        $('app').classList.remove('hidden');
-        await cargar();
-      }
-    }
-
-    $('loginForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      $('loginError').textContent = '';
-
-      const { data, error } = await db.auth.signInWithPassword({
-        email: $('email').value.trim(),
-        password: $('pass').value
-      });
-
-      if (error) {
-        $('loginError').textContent = 'Credenciales incorrectas.';
-        return;
-      }
-
-      if (data.user.id !== ADMIN_UID) {
-        await db.auth.signOut();
-        $('loginError').textContent = 'Usuario sin autorización.';
-        return;
-      }
-
-      await iniciar();
-    });
-
-    $('logout').onclick = async () => {
-      await db.auth.signOut();
-      location.reload();
-    };
-
-    $('refresh').onclick = cargar;
-    $('fecha').value = hoy();
-    $('fecha').onchange = cargar;
-
-    async function cargar() {
-      try {
-        if (!await auth()) return;
-
-        const pc = await db
-          .from('productos')
-          .select('id,nombre,precio,opciones,opciones_disponibilidad,disponible')
-          .eq('disponible', true)
-          .order('id');
-
-        if (pc.error) throw pc.error;
-
-        catalogo = (pc.data || []).map(p => {
-          const opciones = Array.isArray(p.opciones) && p.opciones.length
-            ? p.opciones
-            : ['Única'];
-          const disponibilidad = p.opciones_disponibilidad || {};
-          return {
-            id: p.id,
-            nombre: p.nombre,
-            precio: Number(p.precio),
-            opciones: opciones.filter(op => disponibilidad[op] !== false)
-          };
-        }).filter(p => p.opciones.length > 0);
-
-        const f = $('fecha').value || hoy();
-
-        const q = await db
-          .from('caja_diaria')
-          .select('*')
-          .eq('fecha', f)
-          .maybeSingle();
-
-        if (q.error) throw q.error;
-
-        caja = q.data;
-
-        if (!caja) {
-          $('estadoCaja').textContent = 'No hay una caja creada para esta fecha.';
-
-          const prev = await db
-            .from('caja_diaria')
-            .select('efectivo_contado,efectivo_esperado')
-            .lt('fecha', f)
-            .order('fecha', { ascending: false })
-            .limit(1)
-            .maybeSingle();
-
-          if (prev.error) throw prev.error;
-
-          $('fondo').value = prev.data
-            ? (prev.data.efectivo_contado ?? prev.data.efectivo_esperado ?? 0)
-            : 0;
-
-          $('apertura').classList.remove('hidden');
-          $('operativa').classList.add('hidden');
-          $('resumen').replaceChildren();
-          $('ventas').textContent = 'Sin ventas';
-          $('movimientos').textContent = 'Sin movimientos';
-
-          return;
+        function hoy() {
+            const d = new Date();
+            return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
         }
 
-        $('apertura').classList.add('hidden');
-        $('estadoCaja').innerHTML = `Caja <b>${escapeHtml(caja.estado)}</b> · ${f}`;
-
-        const [v, m] = await Promise.all([
-          db
-            .from('ventas_local')
-            .select('id,fecha,medio_pago,total,observaciones,ventas_local_detalles(producto_nombre,opcion,cantidad_kg,subtotal,modalidad_precio)')
-            .eq('caja_id', caja.id)
-            .order('fecha', { ascending: false }),
-
-          db
-            .from('caja_movimientos')
-            .select('*')
-            .eq('caja_id', caja.id)
-            .order('created_at', { ascending: false })
-        ]);
-
-        if (v.error) throw v.error;
-        if (m.error) throw m.error;
-
-        ventas = v.data || [];
-        movs = m.data || [];
-
-        render();
-
-        const abierta = caja.estado === 'abierta';
-
-        $('operativa').classList.toggle('hidden', !abierta);
-
-        if (abierta && !$('lineas').children.length) {
-          addLinea();
+        function escapeHtml(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[c]));
         }
 
-      } catch (e) {
-        $('estadoCaja').textContent = 'Error: ' + e.message;
-      }
-    }
+        function localStart(d) {
+            return d + 'T00:00:00-03:00';
+        }
 
-    function render() {
-      const efectivo = ventas
-        .filter(v => v.medio_pago === 'Efectivo')
-        .reduce((s, v) => s + Number(v.total), 0);
+        function nextDay(d) {
+            const x = new Date(localStart(d));
+            x.setDate(x.getDate() + 1);
+            return x.toISOString();
+        }
 
-      const transf = ventas
-        .filter(v => v.medio_pago === 'Transferencia')
-        .reduce((s, v) => s + Number(v.total), 0);
+        async function auth() {
+            const { data, error } = await db.auth.getSession();
 
-      const egresos = movs
-        .filter(m => m.tipo === 'egreso' || m.tipo === 'retiro')
-        .reduce((s, m) => s + Number(m.importe), 0);
+            if (error || !data.session) {
+                $('login').classList.remove('hidden');
+                $('app').classList.add('hidden');
+                return false;
+            }
 
-      const ingresos = movs
-        .filter(m => m.tipo === 'ingreso')
-        .reduce((s, m) => s + Number(m.importe), 0);
+            if (data.session.user.id !== ADMIN_UID) {
+                await db.auth.signOut();
+                throw Error('Usuario sin autorización.');
+            }
 
-      const efMov = movs
-        .filter(m => m.medio_pago === 'Efectivo')
-        .reduce((s, m) => s + (m.tipo === 'ingreso' ? 1 : -1) * Number(m.importe), 0);
+            return true;
+        }
 
-      const esperado = Number(caja.fondo_inicial || 0) + efectivo + efMov;
+        async function iniciar() {
+            if (await auth()) {
+                $('login').classList.add('hidden');
+                $('app').classList.remove('hidden');
+                await cargar();
+            }
+        }
 
-      const total = ventas.reduce((s, v) => s + Number(v.total), 0);
+        $('loginForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            $('loginError').textContent = '';
 
-      $('resumen').innerHTML = [
-        ['Fondo inicial', money(caja.fondo_inicial)],
-        ['Ventas del día', money(total)],
-        ['Ventas en efectivo', money(efectivo)],
-        ['Ventas por transferencia', money(transf)],
-        ['Egresos + retiros', money(egresos)],
-        ['Efectivo esperado', money(esperado)],
-        ['Efectivo contado', caja.efectivo_contado == null ? '—' : money(caja.efectivo_contado)],
-        ['Diferencia', caja.diferencia == null ? '—' : money(caja.diferencia)]
-      ].map(x => `
-        <div class="stat">
-          <small>${x[0]}</small>
-          <strong>${x[1]}</strong>
-        </div>
-      `).join('');
+            const { data, error } = await db.auth.signInWithPassword({
+                email: $('email').value.trim(),
+                password: $('pass').value
+            });
 
-      $('contado').value = caja.efectivo_contado ?? '';
+            if (error) {
+                $('loginError').textContent = 'Credenciales incorrectas.';
+                return;
+            }
 
-      $('ventas').innerHTML = ventas.length
-        ? `
-          <table>
-            <thead>
-              <tr>
-                <th>Hora</th>
-                <th>Detalle</th>
-                <th>Pago</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${ventas.map(v => `
-                <tr>
-                  <td>
-                    ${new Date(v.fecha).toLocaleTimeString('es-AR', {
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
-                  </td>
-                  <td>
-                    ${(v.ventas_local_detalles || []).map(d => `
-                      <div>
-                        ${escapeHtml(d.producto_nombre)} ${escapeHtml(d.opcion || '')}
-                        · ${d.cantidad_kg == null ? 'Peso no informado' : Number(d.cantidad_kg).toLocaleString('es-AR') + ' kg'}
-                        · ${d.modalidad_precio === 'promocion' ? 'Promo Clásicas x2' : d.modalidad_precio === 'manual' ? 'Importe manual' : 'Por peso'}
-                        · ${money(d.subtotal)}
-                      </div>
-                    `).join('')}
-                  </td>
-                  <td>${escapeHtml(v.medio_pago)}</td>
-                  <td>${money(v.total)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        `
-        : 'Sin ventas registradas.';
+            if (data.user.id !== ADMIN_UID) {
+                await db.auth.signOut();
+                $('loginError').textContent = 'Usuario sin autorización.';
+                return;
+            }
 
-      $('cantVentas').textContent = ventas.length + ' ventas';
-
-      $('movimientos').innerHTML = movs.length
-        ? `
-          <table>
-            <thead>
-              <tr>
-                <th>Tipo</th>
-                <th>Concepto</th>
-                <th>Categoría</th>
-                <th>Medio</th>
-                <th>Importe</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${movs.map(m => `
-                <tr>
-                  <td>${escapeHtml(m.tipo)}</td>
-                  <td>${escapeHtml(m.concepto)}</td>
-                  <td>${escapeHtml(m.categoria || '—')}</td>
-                  <td>${escapeHtml(m.medio_pago)}</td>
-                  <td>${money(m.importe)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        `
-        : 'Sin movimientos.';
-    }
-
-    $('abrir').onclick = async () => {
-      const fondo = Number($('fondo').value);
-
-      if (!Number.isFinite(fondo) || fondo < 0) {
-        return alert('Ingresá un fondo inicial válido.');
-      }
-
-      const { error } = await db
-        .from('caja_diaria')
-        .insert({
-          fecha: $('fecha').value,
-          fondo_inicial: fondo,
-          efectivo_esperado: fondo,
-          total_ventas: 0,
-          ventas_efectivo: 0,
-          ventas_transferencia: 0,
-          total_egresos: 0,
-          estado: 'abierta',
-          created_by: ADMIN_UID
+            await iniciar();
         });
 
-      if (error) {
-        alert(error.message);
-        return;
-      }
+        $('logout').onclick = async () => {
+            await db.auth.signOut();
+            location.reload();
+        };
 
-      await cargar();
-    };
+        $('refresh').onclick = cargar;
 
-    function addLinea() {
-      nLinea++;
+        $('fecha').value = hoy();
+        $('fecha').onchange = cargar;
 
-      const d = document.createElement('div');
-      d.className = 'linea';
-      d.dataset.n = nLinea;
-      d.innerHTML = `
-        <div class="field producto">
-          <label>Producto</label>
-          <select class="prod">
-            ${catalogo.map(p => `
-              <option value="${escapeHtml(p.id)}">${escapeHtml(p.nombre)}</option>
-            `).join('')}
-          </select>
-        </div>
+        $('tabCaja').onclick = () => cambiarVista('caja');
+        $('tabStats').onclick = () => cambiarVista('stats');
 
-        <div class="field">
-          <label>Opción</label>
-          <select class="opcion"></select>
-        </div>
+        function cambiarVista(v) {
+            const s = v === 'stats';
 
-        <div class="field">
-          <label>Modalidad</label>
-          <select class="modalidad">
-            <option value="peso">Por peso</option>
-            <option value="manual">Importe manual</option>
-            <option value="promocion">Clásicas x2</option>
-          </select>
-        </div>
+            $('vistaCaja').classList.toggle('hidden', s);
+            $('vistaStats').classList.toggle('hidden', !s);
+            $('tabCaja').classList.toggle('active', !s);
+            $('tabStats').classList.toggle('active', s);
 
-        <div class="field">
-          <label>Peso (kg)</label>
-          <input class="kg" type="number" min="0.5" step="0.5" value="0.5" required>
-        </div>
-
-        <div class="field">
-          <label>Precio ref./kg</label>
-          <input class="precio" type="number" readonly>
-        </div>
-
-        <div class="field">
-          <label>Importe cobrado ($)</label>
-          <input class="importe" type="number" min="0.01" step="0.01" placeholder="Importe final">
-        </div>
-
-        <button class="danger quitar" type="button">Quitar</button>
-      `;
-
-      $('lineas').append(d);
-
-      d.querySelector('.prod').onchange = () => actualizarLinea(d, true);
-      d.querySelector('.modalidad').onchange = () => cambiarModalidad(d);
-      d.querySelector('.kg').oninput = () => {
-        if (['peso', 'manual'].includes(d.querySelector('.modalidad').value)) actualizarImportePorPeso(d);
-        calcular();
-      };
-      d.querySelector('.importe').oninput = calcular;
-      d.querySelector('.quitar').onclick = () => {
-        d.remove();
-        calcular();
-      };
-
-      actualizarLinea(d, true);
-    }
-
-    function cambiarModalidad(d) {
-      const modalidad = d.querySelector('.modalidad').value;
-      const producto = d.querySelector('.prod');
-      const kg = d.querySelector('.kg');
-      const importe = d.querySelector('.importe');
-
-      if (modalidad === 'promocion') {
-        const clasica = catalogo.find(p => p.id === 'clasica' && p.opciones.length);
-        if (!clasica) {
-          d.querySelector('.modalidad').value = 'peso';
-          alert('No hay variantes de Clásica disponibles para la promoción.');
-          return;
-        }
-        producto.value = 'clasica';
-        kg.value = '2';
-        kg.disabled = true;
-        producto.disabled = true;
-        kg.step = '1';
-        kg.required = true;
-        d.querySelector('.precio').value = 6000;
-        importe.value = 12000;
-        importe.readOnly = true;
-      } else {
-        producto.disabled = false;
-        kg.disabled = false;
-        kg.required = true;
-        importe.readOnly = true;
-        if (modalidad === 'peso') {
-          kg.min = '0.5';
-          kg.step = '0.5';
-          if (!kg.value || Number(kg.value) < 0.5) kg.value = '0.5';
-          actualizarImportePorPeso(d);
-        } else {
-          kg.min = '0.001';
-          kg.step = 'any';
-          kg.value = '';
-          importe.value = '';
-          importe.placeholder = 'Se calcula según el peso';
-        }
-      }
-
-      actualizarOpciones(d);
-      calcular();
-    }
-
-    function actualizarOpciones(d) {
-      const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
-      if (!p) return;
-      const opcion = d.querySelector('.opcion');
-      const actual = opcion.value;
-      opcion.innerHTML = p.opciones.map(o =>
-        `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`
-      ).join('');
-      if (p.opciones.includes(actual)) opcion.value = actual;
-    }
-
-    function actualizarImportePorPeso(d) {
-      const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
-      const kg = Number(d.querySelector('.kg').value);
-      if (!p || !Number.isFinite(kg) || kg <= 0) {
-        d.querySelector('.importe').value = '';
-        return;
-      }
-      d.querySelector('.importe').value = (kg * p.precio).toFixed(2).replace(/\.00$/, '');
-    }
-
-    function actualizarLinea(d, recalcularImporte = false) {
-      const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
-      if (!p) return;
-
-      actualizarOpciones(d);
-      d.querySelector('.precio').value = p.precio;
-
-      const modalidad = d.querySelector('.modalidad').value;
-      if (modalidad === 'promocion' && p.id !== 'clasica') {
-        d.querySelector('.modalidad').value = 'peso';
-      }
-
-      if (['peso', 'manual'].includes(d.querySelector('.modalidad').value) && recalcularImporte) {
-        actualizarImportePorPeso(d);
-      }
-
-      calcular();
-    }
-
-    function lineasValidas() {
-      const arr = [];
-
-      for (const d of $('lineas').children) {
-        const modalidad = d.querySelector('.modalidad').value;
-        const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
-        const kgRaw = d.querySelector('.kg').value.trim();
-        const kg = kgRaw === '' ? null : Number(kgRaw);
-        const importe = Number(d.querySelector('.importe').value);
-
-        if (!p) throw Error('Seleccioná un producto válido.');
-        if (!Number.isFinite(importe) || importe <= 0) {
-          throw Error('Ingresá un importe cobrado mayor que cero en cada línea.');
-        }
-        if (kg !== null && (!Number.isFinite(kg) || kg <= 0)) {
-          throw Error('El peso debe ser mayor que cero o quedar vacío.');
-        }
-        if (modalidad === 'peso' && (kg === null || kg < 0.5 || Math.abs(kg * 2 - Math.round(kg * 2)) > 0.000001)) {
-          throw Error('Por peso, ingresá cantidades en incrementos de 0,5 kg: 0,5 / 1 / 1,5 / 2, etc.');
-        }
-        if (modalidad === 'manual' && kg === null) {
-          throw Error('En importe manual, ingresá el peso real de la venta.');
-        }
-        if (modalidad === 'manual' && Math.abs(importe - kg * p.precio) > 0.01) {
-          throw Error('El importe manual debe calcularse automáticamente según el peso y el precio por kg.');
-        }
-        if (modalidad === 'promocion' && (p.id !== 'clasica' || kg !== 2 || importe !== 12000)) {
-          throw Error('La promoción requiere Clásica, 2 kg e importe fijo de $12.000.');
+            if (s) aplicarPreset();
         }
 
-        arr.push({
-          producto_id: p.id,
-          producto_nombre: modalidad === 'promocion' ? 'Clásica (promoción local 2 kg)' : p.nombre,
-          opcion: d.querySelector('.opcion').value,
-          cantidad_kg: modalidad === 'promocion' ? 2 : kg,
-          precio_kg: modalidad === 'promocion' ? 6000 : (modalidad === 'peso' ? p.precio : (kg === null ? null : p.precio)),
-          subtotal: importe,
-          modalidad_precio: modalidad
-        });
-      }
+        async function cargar() {
+            try {
+                if (!await auth()) return;
 
-      if (!arr.length) throw Error('Agregá al menos un producto.');
-      return arr;
-    }
+                const pc = await db
+                    .from('productos')
+                    .select('id,nombre,precio,opciones,opciones_disponibilidad,disponible')
+                    .eq('disponible', true)
+                    .order('id');
 
-    function calcular() {
-      try {
-        const ds = lineasValidas();
-        const total = ds.reduce((s, d) => s + d.subtotal, 0);
+                if (pc.error) throw pc.error;
 
-        $('totalVenta').innerHTML = '<strong>Total: ' + money(total) + '</strong>';
-        $('ventaError').textContent = '';
+                catalogo = (pc.data || [])
+                    .map(p => {
+                        const ops = Array.isArray(p.opciones) && p.opciones.length
+                            ? p.opciones
+                            : ['Única'];
 
-      } catch (e) {
-        $('totalVenta').innerHTML = '<strong>Total: —</strong>';
-      }
-    }
+                        const disp = p.opciones_disponibilidad || {};
 
-    $('addLinea').onclick = addLinea;
+                        return {
+                            id: p.id,
+                            nombre: p.nombre,
+                            precio: num(p.precio),
+                            opciones: ops.filter(o => disp[o] !== false)
+                        };
+                    })
+                    .filter(p => p.opciones.length);
 
-    $('guardarVenta').onclick = async () => {
-      try {
-        const detalles = lineasValidas();
-        const total = detalles.reduce((s, d) => s + d.subtotal, 0);
+                const f = $('fecha').value || hoy();
 
-        $('guardarVenta').disabled = true;
+                const q = await db
+                    .from('caja_diaria')
+                    .select('*')
+                    .eq('fecha', f)
+                    .maybeSingle();
 
-        const { data, error } = await db
-          .from('ventas_local')
-          .insert({
-            medio_pago: $('pagoVenta').value,
-            total,
-            observaciones: $('obsVenta').value.trim() || null,
-            created_by: ADMIN_UID,
-            caja_id: caja.id
-          })
-          .select('id')
-          .single();
+                if (q.error) throw q.error;
 
-        if (error) throw error;
+                caja = q.data;
 
-        const ins = await db
-          .from('ventas_local_detalles')
-          .insert(detalles.map(d => ({
-            ...d,
-            venta_id: data.id
-          })));
+                if (!caja) {
+                    $('estadoCaja').textContent = 'No hay una caja creada para esta fecha.';
 
-        if (ins.error) {
-          await db.from('ventas_local').delete().eq('id', data.id);
-          throw ins.error;
+                    const prev = await db
+                        .from('caja_diaria')
+                        .select('efectivo_contado,efectivo_esperado')
+                        .lt('fecha', f)
+                        .order('fecha', { ascending: false })
+                        .limit(1)
+                        .maybeSingle();
+
+                    if (prev.error) throw prev.error;
+
+                    $('fondo').value = prev.data
+                        ? (prev.data.efectivo_contado ?? prev.data.efectivo_esperado ?? 0)
+                        : 0;
+
+                    $('apertura').classList.remove('hidden');
+                    $('operativa').classList.add('hidden');
+                    $('resumen').replaceChildren();
+                    $('ventas').textContent = 'Sin ventas';
+                    $('movimientos').textContent = 'Sin movimientos';
+                    $('cantVentas').textContent = '0 ventas';
+
+                    return;
+                }
+
+                $('apertura').classList.add('hidden');
+
+                $('estadoCaja').innerHTML = `Caja <b>${escapeHtml(caja.estado)}</b> · ${f}`;
+
+                const [v, m] = await Promise.all([
+                    db
+                        .from('ventas_local')
+                        .select('id,fecha,medio_pago,total,observaciones,ventas_local_detalles(producto_nombre,opcion,cantidad_kg,subtotal,modalidad_precio)')
+                        .eq('caja_id', caja.id)
+                        .order('fecha', { ascending: false }),
+
+                    db
+                        .from('caja_movimientos')
+                        .select('*')
+                        .eq('caja_id', caja.id)
+                        .order('created_at', { ascending: false })
+                ]);
+
+                if (v.error) throw v.error;
+                if (m.error) throw m.error;
+
+                ventas = v.data || [];
+                movs = m.data || [];
+
+                render();
+
+                const abierta = caja.estado === 'abierta';
+
+                $('operativa').classList.toggle('hidden', !abierta);
+
+                if (abierta && !$('lineas').children.length) addLinea();
+
+            } catch (e) {
+                $('estadoCaja').textContent = 'Error: ' + e.message;
+            }
         }
 
-        for (const d of $('lineas').children) {
-          d.querySelector('.modalidad').value = 'peso';
-          d.querySelector('.prod').disabled = false;
-          d.querySelector('.kg').disabled = false;
-          d.querySelector('.kg').value = '.5';
-          d.querySelector('.kg').min = '0.5';
-          d.querySelector('.kg').step = '0.5';
-          d.querySelector('.kg').required = true;
-          d.querySelector('.importe').readOnly = false;
-          actualizarLinea(d, true);
+        function efectivoEsperado() {
+            const ef = ventas
+                .filter(v => v.medio_pago === 'Efectivo')
+                .reduce((s, v) => s + num(v.total), 0);
+
+            const mov = movs
+                .filter(m => m.medio_pago === 'Efectivo')
+                .reduce((s, m) => s + (m.tipo === 'ingreso' ? 1 : -1) * num(m.importe), 0);
+
+            return num(caja.fondo_inicial) + ef + mov;
         }
 
-        $('obsVenta').value = '';
+        function render() {
+            const efectivo = ventas
+                .filter(v => v.medio_pago === 'Efectivo')
+                .reduce((s, v) => s + num(v.total), 0);
 
-        await recalcularCaja();
-        await cargar();
+            const transf = ventas
+                .filter(v => v.medio_pago === 'Transferencia')
+                .reduce((s, v) => s + num(v.total), 0);
 
-      } catch (e) {
-        $('ventaError').textContent = e.message;
+            const total = ventas.reduce((s, v) => s + num(v.total), 0);
 
-      } finally {
-        $('guardarVenta').disabled = false;
-      }
-    };
+            const egresos = movs
+                .filter(m => m.tipo === 'egreso')
+                .reduce((s, m) => s + num(m.importe), 0);
 
-    $('guardarMov').onclick = async () => {
-      try {
-        const importe = Number($('importeMov').value);
-        const concepto = $('conceptoMov').value.trim();
+            const retiros = movs
+                .filter(m => m.tipo === 'retiro')
+                .reduce((s, m) => s + num(m.importe), 0);
 
-        if (!concepto || !Number.isFinite(importe) || importe <= 0) {
-          throw Error('Completá concepto e importe válido.');
+            const ingresos = movs
+                .filter(m => m.tipo === 'ingreso')
+                .reduce((s, m) => s + num(m.importe), 0);
+
+            const esperado = efectivoEsperado();
+
+            $('resumen').innerHTML = [
+                ['Fondo inicial', money(caja.fondo_inicial)],
+                ['Ventas del día', money(total)],
+                ['Ventas en efectivo', money(efectivo)],
+                ['Ventas por transferencia', money(transf)],
+                ['Egresos operativos', money(egresos)],
+                ['Retiros de efectivo', money(retiros)],
+                ['Ingresos adicionales', money(ingresos)],
+                ['Efectivo esperado', money(esperado)],
+                ['Efectivo contado', caja.efectivo_contado == null ? '—' : money(caja.efectivo_contado)],
+                ['Diferencia', caja.diferencia == null ? '—' : money(caja.diferencia)]
+            ].map(x => `
+                <div class="stat">
+                    <small>${x[0]}</small>
+                    <strong>${x[1]}</strong>
+                </div>
+            `).join('');
+
+            $('contado').value = caja.efectivo_contado ?? '';
+
+            $('ventas').innerHTML = ventas.length
+                ? `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Hora</th>
+                                <th>Detalle</th>
+                                <th>Pago</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${ventas.map(v => `
+                                <tr>
+                                    <td>${new Date(v.fecha).toLocaleTimeString('es-AR', {
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    })}</td>
+
+                                    <td>
+                                        ${(v.ventas_local_detalles || []).map(d => `
+                                            <div>
+                                                ${escapeHtml(d.producto_nombre)}
+                                                ${escapeHtml(d.opcion || '')}
+                                                ·
+                                                ${d.cantidad_kg == null
+                                                    ? 'Peso no informado'
+                                                    : num(d.cantidad_kg).toLocaleString('es-AR') + ' kg'}
+                                                ·
+                                                ${d.modalidad_precio === 'promocion'
+                                                    ? 'Promo Clásicas x2'
+                                                    : d.modalidad_precio === 'manual'
+                                                        ? 'Importe manual'
+                                                        : 'Por peso'}
+                                                ·
+                                                ${money(d.subtotal)}
+                                            </div>
+                                        `).join('')}
+                                    </td>
+
+                                    <td>${escapeHtml(v.medio_pago)}</td>
+                                    <td>${money(v.total)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `
+                : 'Sin ventas registradas.';
+
+            $('cantVentas').textContent = ventas.length + ' ventas';
+
+            $('movimientos').innerHTML = movs.length
+                ? `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Concepto</th>
+                                <th>Categoría</th>
+                                <th>Medio</th>
+                                <th>Importe</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${movs.map(m => `
+                                <tr>
+                                    <td>${escapeHtml(m.tipo)}</td>
+                                    <td>${escapeHtml(m.concepto)}</td>
+                                    <td>${escapeHtml(m.categoria || '—')}</td>
+                                    <td>${escapeHtml(m.medio_pago)}</td>
+                                    <td>${money(m.importe)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `
+                : 'Sin movimientos.';
         }
 
-        const { error } = await db
-          .from('caja_movimientos')
-          .insert({
-            caja_id: caja.id,
-            tipo: $('tipoMov').value,
-            concepto,
-            categoria: $('categoriaMov').value.trim() || null,
-            importe,
-            medio_pago: $('pagoMov').value,
-            observaciones: $('obsMov').value.trim() || null,
-            created_by: ADMIN_UID
-          });
+        $('abrir').onclick = async () => {
+            const fondo = num($('fondo').value);
 
-        if (error) throw error;
+            if (!Number.isFinite(fondo) || fondo < 0) {
+                return alert('Ingresá un fondo inicial válido.');
+            }
 
-        $('conceptoMov').value = '';
-        $('categoriaMov').value = '';
-        $('importeMov').value = '';
-        $('obsMov').value = '';
+            const { error } = await db
+                .from('caja_diaria')
+                .insert({
+                    fecha: $('fecha').value,
+                    fondo_inicial: fondo,
+                    efectivo_esperado: fondo,
+                    total_ventas: 0,
+                    ventas_efectivo: 0,
+                    ventas_transferencia: 0,
+                    total_egresos: 0,
+                    estado: 'abierta',
+                    created_by: ADMIN_UID
+                });
 
-        await recalcularCaja();
-        await cargar();
+            if (error) {
+                alert(error.message);
+                return;
+            }
 
-      } catch (e) {
-        $('movError').textContent = e.message;
-      }
-    };
+            await cargar();
+        };
 
-    async function recalcularCaja() {
-      const { data: v, error: ev } = await db
-        .from('ventas_local')
-        .select('total,medio_pago')
-        .eq('caja_id', caja.id);
+        function addLinea() {
+            nLinea++;
 
-      if (ev) throw ev;
+            const d = document.createElement('div');
+            d.className = 'linea';
 
-      const { data: m, error: em } = await db
-        .from('caja_movimientos')
-        .select('tipo,importe,medio_pago')
-        .eq('caja_id', caja.id);
+            d.innerHTML = `
+                <div class="field producto">
+                    <label>Producto</label>
+                    <select class="prod">
+                        ${catalogo.map(p => `
+                            <option value="${escapeHtml(p.id)}">${escapeHtml(p.nombre)}</option>
+                        `).join('')}
+                    </select>
+                </div>
 
-      if (em) throw em;
+                <div class="field">
+                    <label>Opción</label>
+                    <select class="opcion"></select>
+                </div>
 
-      const total = v.reduce((s, x) => s + Number(x.total), 0);
+                <div class="field">
+                    <label>Modalidad</label>
+                    <select class="modalidad">
+                        <option value="peso">Por peso</option>
+                        <option value="manual">Importe manual</option>
+                        <option value="promocion">Clásicas x2</option>
+                    </select>
+                </div>
 
-      const ef = v
-        .filter(x => x.medio_pago === 'Efectivo')
-        .reduce((s, x) => s + Number(x.total), 0);
+                <div class="field">
+                    <label>Peso (kg)</label>
+                    <input class="kg" type="number" min=".5" step=".5" value=".5" required>
+                </div>
 
-      const tr = v
-        .filter(x => x.medio_pago === 'Transferencia')
-        .reduce((s, x) => s + Number(x.total), 0);
+                <div class="field">
+                    <label>Precio ref./kg</label>
+                    <input class="precio" type="number" readonly>
+                </div>
 
-      const eg = m
-        .filter(x => x.tipo === 'egreso' || x.tipo === 'retiro')
-        .reduce((s, x) => s + Number(x.importe), 0);
+                <div class="field">
+                    <label>Importe cobrado ($)</label>
+                    <input class="importe" type="number" min=".01" step=".01" placeholder="Importe final">
+                </div>
 
-      const ingEf = m
-        .filter(x => x.medio_pago === 'Efectivo')
-        .reduce((s, x) => s + (x.tipo === 'ingreso' ? 1 : -1) * Number(x.importe), 0);
+                <button class="danger quitar" type="button">Quitar</button>
+            `;
 
-      const esperado = Number(caja.fondo_inicial) + ef + ingEf;
+            $('lineas').append(d);
 
-      const { error } = await db
-        .from('caja_diaria')
-        .update({
-          total_ventas: total,
-          ventas_efectivo: ef,
-          ventas_transferencia: tr,
-          total_egresos: eg,
-          efectivo_esperado: esperado
-        })
-        .eq('id', caja.id)
-        .eq('estado', 'abierta');
+            d.querySelector('.prod').onchange = () => actualizarLinea(d, true);
+            d.querySelector('.modalidad').onchange = () => cambiarModalidad(d);
 
-      if (error) throw error;
-    }
+            d.querySelector('.kg').oninput = () => {
+                if (d.querySelector('.modalidad').value === 'peso') {
+                    actualizarImportePorPeso(d);
+                }
 
-    $('cerrarCaja').onclick = async () => {
-      try {
-        const contado = Number($('contado').value);
+                calcular();
+            };
 
-        if (!Number.isFinite(contado) || contado < 0) {
-          throw Error('Ingresá el efectivo contado.');
+            d.querySelector('.importe').oninput = calcular;
+
+            d.querySelector('.quitar').onclick = () => {
+                d.remove();
+                calcular();
+            };
+
+            actualizarLinea(d, true);
         }
 
-        await recalcularCaja();
+        function actualizarOpciones(d) {
+            const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
 
-        const { data, error } = await db
-          .from('caja_diaria')
-          .select('efectivo_esperado')
-          .eq('id', caja.id)
-          .single();
+            if (!p) return;
 
-        if (error) throw error;
+            const s = d.querySelector('.opcion');
+            const old = s.value;
 
-        const diferencia = contado - Number(data.efectivo_esperado);
+            s.innerHTML = p.opciones.map(o => `
+                <option value="${escapeHtml(o)}">${escapeHtml(o)}</option>
+            `).join('');
 
-        const { error: up } = await db
-          .from('caja_diaria')
-          .update({
-            efectivo_contado: contado,
-            diferencia,
-            estado: 'cerrada',
-            observaciones: $('obsCierre').value.trim() || null,
-            closed_at: new Date().toISOString()
-          })
-          .eq('id', caja.id)
-          .eq('estado', 'abierta');
+            if (p.opciones.includes(old)) s.value = old;
+        }
 
-        if (up) throw up;
+        function actualizarImportePorPeso(d) {
+            const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
+            const kg = num(d.querySelector('.kg').value);
 
-        await cargar();
+            if (!p || kg <= 0) {
+                d.querySelector('.importe').value = '';
+                return;
+            }
 
-      } catch (e) {
-        $('cierreError').textContent = e.message;
-      }
-    };
+            d.querySelector('.importe').value = (kg * p.precio).toFixed(2);
+        }
 
-    iniciar();
-  </script>
+        function cambiarModalidad(d) {
+            const mod = d.querySelector('.modalidad').value;
+            const pSel = d.querySelector('.prod');
+            const kg = d.querySelector('.kg');
+            const imp = d.querySelector('.importe');
+
+            if (mod === 'promocion') {
+                const p = catalogo.find(x => x.id === 'clasica' && x.opciones.length);
+
+                if (!p) {
+                    d.querySelector('.modalidad').value = 'peso';
+                    alert('No hay variantes de Clásica disponibles.');
+                    return;
+                }
+
+                pSel.value = 'clasica';
+                pSel.disabled = true;
+                kg.value = '2';
+                kg.disabled = true;
+                kg.step = '1';
+                d.querySelector('.precio').value = 6000;
+                imp.value = 12000;
+                imp.readOnly = true;
+
+            } else {
+                pSel.disabled = false;
+                kg.disabled = false;
+                kg.min = mod === 'peso' ? '.5' : '.001';
+                kg.step = mod === 'peso' ? '.5' : 'any';
+
+                if (mod === 'peso') {
+                    if (num(kg.value) < .5) kg.value = '.5';
+
+                    imp.readOnly = true;
+                    actualizarImportePorPeso(d);
+
+                } else {
+                    imp.readOnly = false;
+                    imp.value = '';
+                    imp.placeholder = 'Ingresá el importe cobrado';
+                }
+            }
+
+            actualizarOpciones(d);
+            calcular();
+        }
+
+        function actualizarLinea(d, recalc = false) {
+            const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
+
+            if (!p) return;
+
+            actualizarOpciones(d);
+            d.querySelector('.precio').value = p.precio;
+
+            if (d.querySelector('.modalidad').value === 'promocion' && p.id !== 'clasica') {
+                d.querySelector('.modalidad').value = 'peso';
+            }
+
+            if (recalc && d.querySelector('.modalidad').value === 'peso') {
+                actualizarImportePorPeso(d);
+            }
+
+            calcular();
+        }
+
+        function lineasValidas() {
+            const arr = [];
+
+            for (const d of $('lineas').children) {
+                const mod = d.querySelector('.modalidad').value;
+                const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
+                const raw = d.querySelector('.kg').value.trim();
+                const kg = raw === '' ? null : Number(raw);
+                const importe = Number(d.querySelector('.importe').value);
+
+                if (!p) throw Error('Seleccioná un producto válido.');
+
+                if (!Number.isFinite(importe) || importe <= 0) {
+                    throw Error('Ingresá un importe cobrado mayor que cero.');
+                }
+
+                if (kg === null || !Number.isFinite(kg) || kg <= 0) {
+                    throw Error('Ingresá el peso real de la venta.');
+                }
+
+                if (mod === 'peso' && (kg < .5 || Math.abs(kg * 2 - Math.round(kg * 2)) > .000001)) {
+                    throw Error('Usá incrementos de 0,5 kg: 0,5 / 1 / 1,5 / 2, etc.');
+                }
+
+                if (mod === 'promocion' && (p.id !== 'clasica' || kg !== 2 || importe !== 12000)) {
+                    throw Error('La promoción requiere Clásica, 2 kg e importe fijo de $12.000.');
+                }
+
+                if (mod === 'peso' && Math.abs(importe - kg * p.precio) > .01) {
+                    throw Error('El importe por peso no coincide con el precio del producto.');
+                }
+
+                arr.push({
+                    producto_id: p.id,
+                    producto_nombre: mod === 'promocion'
+                        ? 'Clásica (promoción local 2 kg)'
+                        : p.nombre,
+                    opcion: d.querySelector('.opcion').value,
+                    cantidad_kg: kg,
+                    precio_kg: mod === 'promocion' ? 6000 : p.precio,
+                    subtotal: importe,
+                    modalidad_precio: mod
+                });
+            }
+
+            if (!arr.length) throw Error('Agregá al menos un producto.');
+
+            return arr;
+        }
+
+        function calcular() {
+            try {
+                const total = lineasValidas().reduce((s, d) => s + d.subtotal, 0);
+
+                $('totalVenta').innerHTML = '<strong>Total: ' + money(total) + '</strong>';
+                $('ventaError').textContent = '';
+
+            } catch (e) {
+                $('totalVenta').innerHTML = '<strong>Total: —</strong>';
+            }
+        }
+
+        $('addLinea').onclick = addLinea;
+
+        $('guardarVenta').onclick = async () => {
+            try {
+                const detalles = lineasValidas();
+                const total = detalles.reduce((s, d) => s + d.subtotal, 0);
+
+                $('guardarVenta').disabled = true;
+
+                const { data, error } = await db
+                    .from('ventas_local')
+                    .insert({
+                        medio_pago: $('pagoVenta').value,
+                        total,
+                        observaciones: $('obsVenta').value.trim() || null,
+                        created_by: ADMIN_UID,
+                        caja_id: caja.id
+                    })
+                    .select('id')
+                    .single();
+
+                if (error) throw error;
+
+                const ins = await db
+                    .from('ventas_local_detalles')
+                    .insert(detalles.map(d => ({
+                        ...d,
+                        venta_id: data.id
+                    })));
+
+                if (ins.error) {
+                    await db.from('ventas_local').delete().eq('id', data.id);
+                    throw ins.error;
+                }
+
+                $('lineas').replaceChildren();
+                addLinea();
+
+                $('obsVenta').value = '';
+
+                await recalcularCaja();
+                await cargar();
+
+            } catch (e) {
+                $('ventaError').textContent = e.message;
+
+            } finally {
+                $('guardarVenta').disabled = false;
+            }
+        };
+
+        $('guardarMov').onclick = async () => {
+            try {
+                const importe = Number($('importeMov').value);
+                const concepto = $('conceptoMov').value.trim();
+
+                if (!concepto || !Number.isFinite(importe) || importe <= 0) {
+                    throw Error('Completá concepto e importe válido.');
+                }
+
+                const tipo = $('tipoMov').value;
+                const medio = tipo === 'retiro' ? 'Efectivo' : $('pagoMov').value;
+
+                const { error } = await db
+                    .from('caja_movimientos')
+                    .insert({
+                        caja_id: caja.id,
+                        tipo,
+                        concepto,
+                        categoria: $('categoriaMov').value.trim() || null,
+                        importe,
+                        medio_pago: medio,
+                        observaciones: $('obsMov').value.trim() || null,
+                        created_by: ADMIN_UID
+                    });
+
+                if (error) throw error;
+
+                $('conceptoMov').value =
+                    $('categoriaMov').value =
+                    $('importeMov').value =
+                    $('obsMov').value = '';
+
+                await recalcularCaja();
+                await cargar();
+
+            } catch (e) {
+                $('movError').textContent = e.message;
+            }
+        };
+
+        async function recalcularCaja() {
+            const [v, m] = await Promise.all([
+                db
+                    .from('ventas_local')
+                    .select('total,medio_pago')
+                    .eq('caja_id', caja.id),
+
+                db
+                    .from('caja_movimientos')
+                    .select('tipo,importe,medio_pago')
+                    .eq('caja_id', caja.id)
+            ]);
+
+            if (v.error) throw v.error;
+            if (m.error) throw m.error;
+
+            const total = (v.data || []).reduce((s, x) => s + num(x.total), 0);
+
+            const ef = (v.data || [])
+                .filter(x => x.medio_pago === 'Efectivo')
+                .reduce((s, x) => s + num(x.total), 0);
+
+            const tr = (v.data || [])
+                .filter(x => x.medio_pago === 'Transferencia')
+                .reduce((s, x) => s + num(x.total), 0);
+
+            const eg = (m.data || [])
+                .filter(x => x.tipo === 'egreso')
+                .reduce((s, x) => s + num(x.importe), 0);
+
+            const movEf = (m.data || [])
+                .filter(x => x.medio_pago === 'Efectivo')
+                .reduce((s, x) => s + (x.tipo === 'ingreso' ? 1 : -1) * num(x.importe), 0);
+
+            const esperado = num(caja.fondo_inicial) + ef + movEf;
+
+            const up = await db
+                .from('caja_diaria')
+                .update({
+                    total_ventas: total,
+                    ventas_efectivo: ef,
+                    ventas_transferencia: tr,
+                    total_egresos: eg,
+                    efectivo_esperado: esperado
+                })
+                .eq('id', caja.id)
+                .eq('estado', 'abierta');
+
+            if (up.error) throw up.error;
+        }
+
+        $('cerrarCaja').onclick = async () => {
+            try {
+                const contado = Number($('contado').value);
+
+                if (!Number.isFinite(contado) || contado < 0) {
+                    throw Error('Ingresá el efectivo contado.');
+                }
+
+                await recalcularCaja();
+
+                const { data, error } = await db
+                    .from('caja_diaria')
+                    .select('efectivo_esperado')
+                    .eq('id', caja.id)
+                    .single();
+
+                if (error) throw error;
+
+                const diferencia = contado - num(data.efectivo_esperado);
+
+                const up = await db
+                    .from('caja_diaria')
+                    .update({
+                        efectivo_contado: contado,
+                        diferencia,
+                        estado: 'cerrada',
+                        observaciones: $('obsCierre').value.trim() || null,
+                        closed_at: new Date().toISOString()
+                    })
+                    .eq('id', caja.id)
+                    .eq('estado', 'abierta');
+
+                if (up.error) throw up.error;
+
+                await cargar();
+
+            } catch (e) {
+                $('cierreError').textContent = e.message;
+            }
+        };
+
+        function aplicarPreset() {
+            const p = $('preset').value;
+            const t = hoy();
+
+            let a = t,
+                b = t;
+
+            const d = new Date(t + 'T12:00:00');
+
+            if (p === '7' || p === '30') {
+                d.setDate(d.getDate() - Number(p) + 1);
+                a = d.toISOString().slice(0, 10);
+
+            } else if (p === 'month') {
+                a = t.slice(0, 8) + '01';
+
+            } else if (p === 'prevmonth') {
+                const first = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+
+                a = first.toISOString().slice(0, 10);
+                b = new Date(d.getFullYear(), d.getMonth(), 0).toISOString().slice(0, 10);
+
+            } else if (p === 'custom') {
+                return;
+            }
+
+            $('desde').value = a;
+            $('hasta').value = b;
+
+            consultarEstadisticas();
+        }
+
+        $('preset').onchange = () => {
+            const custom = $('preset').value === 'custom';
+
+            $('desde').disabled = $('hasta').disabled = !custom;
+
+            if (!custom) aplicarPreset();
+        };
+
+        $('applyStats').onclick = consultarEstadisticas;
+
+        async function consultarEstadisticas() {
+            try {
+                const desde = $('desde').value;
+                const hasta = $('hasta').value;
+
+                if (!desde || !hasta || desde > hasta) {
+                    throw Error('Seleccioná un rango de fechas válido.');
+                }
+
+                $('statsStatus').textContent = 'Consultando datos...';
+
+                const cajas = await db
+                    .from('caja_diaria')
+                    .select('id,fecha,fondo_inicial,estado,total_egresos')
+                    .gte('fecha', desde)
+                    .lte('fecha', hasta)
+                    .order('fecha');
+
+                if (cajas.error) throw cajas.error;
+
+                const ids = (cajas.data || []).map(x => x.id);
+
+                let s = [],
+                    m = [];
+
+                if (ids.length) {
+                    const [sv, sm] = await Promise.all([
+                        db
+                            .from('ventas_local')
+                            .select('id,fecha,medio_pago,total,observaciones,caja_id,ventas_local_detalles(producto_nombre,opcion,cantidad_kg,subtotal,modalidad_precio)')
+                            .in('caja_id', ids)
+                            .order('fecha', { ascending: false }),
+
+                        db
+                            .from('caja_movimientos')
+                            .select('id,caja_id,tipo,concepto,categoria,importe,medio_pago,created_at')
+                            .in('caja_id', ids)
+                            .order('created_at', { ascending: false })
+                    ]);
+
+                    if (sv.error) throw sv.error;
+                    if (sm.error) throw sm.error;
+
+                    s = sv.data || [];
+                    m = sm.data || [];
+                }
+
+                statsSales = s;
+                statsMovs = m;
+
+                statsDetails = s.flatMap(v =>
+                    (v.ventas_local_detalles || []).map(d => ({
+                        ...d,
+                        fecha: v.fecha,
+                        venta_id: v.id
+                    }))
+                );
+
+                renderStats(desde, hasta, cajas.data || []);
+
+                $('statsStatus').textContent =
+                    `Período: ${desde} al ${hasta} · ${s.length} ventas · ${ids.length} jornadas de caja.`;
+
+            } catch (e) {
+                $('statsStatus').textContent = 'Error: ' + e.message;
+            }
+        }
+
+        function aggregate(rows, key, value) {
+            const o = {};
+
+            rows.forEach(r => {
+                const k = r[key] || 'Sin categoría';
+                o[k] = (o[k] || 0) + num(r[value]);
+            });
+
+            return Object.entries(o).sort((a, b) => b[1] - a[1]);
+        }
+
+        function renderBars(target, items) {
+            const max = Math.max(1, ...items.map(x => x[1]));
+
+            $(target).innerHTML = items.length
+                ? items.map(([name, val]) => `
+                    <div style="margin:10px 0">
+                        <div class="row">
+                            <span>${escapeHtml(name)}</span>
+                            <b>${money(val)}</b>
+                        </div>
+
+                        <div class="meter">
+                            <span style="width:${Math.max(1, val / max * 100)}%"></span>
+                        </div>
+                    </div>
+                `).join('')
+                : '<div class="empty">Sin datos en el período.</div>';
+        }
+
+        function renderStats(desde, hasta, cajas) {
+            const total = statsSales.reduce((s, v) => s + num(v.total), 0);
+            const count = statsSales.length;
+            const ticket = count ? total / count : 0;
+
+            const kg = statsDetails.reduce((s, d) => s + num(d.cantidad_kg), 0);
+
+            const eg = statsMovs
+                .filter(m => m.tipo === 'egreso')
+                .reduce((s, m) => s + num(m.importe), 0);
+
+            const retiros = statsMovs
+                .filter(m => m.tipo === 'retiro')
+                .reduce((s, m) => s + num(m.importe), 0);
+
+            const ingresos = statsMovs
+                .filter(m => m.tipo === 'ingreso')
+                .reduce((s, m) => s + num(m.importe), 0);
+
+            $('statsKpis').innerHTML = [
+                ['Facturación', money(total)],
+                ['Cantidad de ventas', count],
+                ['Ticket promedio', money(ticket)],
+                ['Kilos vendidos', kg.toLocaleString('es-AR', { maximumFractionDigits: 2 }) + ' kg'],
+                ['Egresos operativos', money(eg)],
+                ['Retiros de caja', money(retiros)],
+                ['Ingresos adicionales', money(ingresos)],
+                ['Resultado ventas − egresos', money(total - eg)]
+            ].map(x => `
+                <div class="stat">
+                    <small>${x[0]}</small>
+                    <strong>${x[1]}</strong>
+                </div>
+            `).join('');
+
+            const daily = {};
+
+            statsSales.forEach(v => {
+                const day = v.fecha.slice(0, 10);
+                daily[day] = (daily[day] || 0) + num(v.total);
+            });
+
+            const days = Object.entries(daily).sort((a, b) => a[0].localeCompare(b[0]));
+            const max = Math.max(1, ...days.map(x => x[1]));
+
+            $('dailyChart').innerHTML = days.length
+                ? days.map(([day, val]) => `
+                    <div class="bar-col" title="${day}: ${money(val)}">
+                        <span class="bar-value">${Math.round(val / 1000)}k</span>
+                        <div class="bar" style="height:${Math.max(2, val / max * 150)}px"></div>
+                        <span class="bar-label">${day.slice(5)}</span>
+                    </div>
+                `).join('')
+                : '<div class="empty">Sin ventas en el período.</div>';
+
+            renderBars('paymentStats', aggregate(statsSales, 'medio_pago', 'total'));
+            renderBars('productStats', aggregate(statsDetails, 'producto_nombre', 'subtotal'));
+            renderBars('variantStats', aggregate(statsDetails, 'opcion', 'subtotal'));
+
+            const exp = statsMovs.filter(m => m.tipo === 'egreso');
+
+            renderBars(
+                'expenseStats',
+                aggregate(
+                    exp.map(m => ({
+                        ...m,
+                        categoria: m.categoria || m.concepto
+                    })),
+                    'categoria',
+                    'importe'
+                )
+            );
+
+            $('statsSalesTable').innerHTML = count
+                ? `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha y hora</th>
+                                <th>Producto / detalle</th>
+                                <th>Medio de pago</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            ${statsSales.map(v => `
+                                <tr>
+                                    <td>${new Date(v.fecha).toLocaleString('es-AR')}</td>
+
+                                    <td>
+                                        ${(v.ventas_local_detalles || []).map(d => `
+                                            ${escapeHtml(d.producto_nombre)}
+                                            ${escapeHtml(d.opcion || '')}
+                                            ·
+                                            ${num(d.cantidad_kg)} kg
+                                            ·
+                                            ${money(d.subtotal)}
+                                        `).join('<br>')}
+                                    </td>
+
+                                    <td>${escapeHtml(v.medio_pago)}</td>
+                                    <td>${money(v.total)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `
+                : '<div class="empty">No hay ventas para el período.</div>';
+
+            $('statsMovTable').innerHTML = statsMovs.length
+                ? `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Concepto</th>
+                                <th>Categoría</th>
+                                <th>Medio</th>
+                                <th>Importe</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            ${statsMovs.map(m => `
+                                <tr>
+                                    <td>${new Date(m.created_at).toLocaleString('es-AR')}</td>
+                                    <td>${escapeHtml(m.tipo)}</td>
+                                    <td>${escapeHtml(m.concepto)}</td>
+                                    <td>${escapeHtml(m.categoria || '—')}</td>
+                                    <td>${escapeHtml(m.medio_pago)}</td>
+                                    <td>${money(m.importe)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `
+                : '<div class="empty">No hay movimientos para el período.</div>';
+        }
+
+        $('exportCsv').onclick = () => {
+            if (!statsSales.length) {
+                alert('No hay ventas para exportar.');
+                return;
+            }
+
+            const rows = [
+                ['Fecha', 'Venta ID', 'Producto', 'Opción', 'Kg', 'Modalidad', 'Medio de pago', 'Subtotal venta']
+            ];
+
+            statsSales.forEach(v =>
+                (v.ventas_local_detalles || []).forEach(d =>
+                    rows.push([
+                        v.fecha,
+                        v.id,
+                        d.producto_nombre,
+                        d.opcion || '',
+                        d.cantidad_kg ?? '',
+                        d.modalidad_precio,
+                        v.medio_pago,
+                        v.total
+                    ])
+                )
+            );
+
+            const csv = '\uFEFF' + rows
+                .map(r => r.map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(';'))
+                .join('\r\n');
+
+            const blob = new Blob([csv], {
+                type: 'text/csv;charset=utf-8;'
+            });
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+
+            a.href = url;
+            a.download = `migaja-ventas-${$('desde').value}-${$('hasta').value}.csv`;
+            a.click();
+
+            URL.revokeObjectURL(url);
+        };
+
+        $('desde').disabled = $('hasta').disabled = true;
+        $('desde').value = hoy();
+        $('hasta').value = hoy();
+
+        iniciar();
+    </script>
 </body>
 </html>
