@@ -1104,7 +1104,7 @@ async function cargarProductos() {
   try {
     const {data,error}=await supabaseAdmin
       .from("productos")
-      .select("id,categoria,nombre,descripcion,precio,foto,opciones,disponible,created_at")
+      .select("id,categoria,nombre,descripcion,precio,foto,opciones,opciones_disponibilidad,disponible,created_at")
       .order("id");
 
     if(error) throw error;
@@ -1503,7 +1503,7 @@ function renderizarProductos() {
   const thead=document.createElement("thead");
   const tr=document.createElement("tr");
 
-  ["Producto","Categoría","Precio/kg","Disponibilidad","Acciones"].forEach(t=>{
+  ["Producto","Categoría","Precio/kg","Disponibilidad","Disponibilidad por opción","Acciones"].forEach(t=>{
     tr.appendChild(elemento("th","",t));
   });
 
@@ -1519,6 +1519,31 @@ function renderizarProductos() {
     fila.appendChild(elemento("td","",p.categoria));
     fila.appendChild(elemento("td","",moneda(p.precio)));
     fila.appendChild(elemento("td","",p.disponible?"Disponible":"No disponible"));
+
+    const tdOpciones=document.createElement("td");
+    const disponibilidad=p.opciones_disponibilidad&&typeof p.opciones_disponibilidad==="object"
+      ?p.opciones_disponibilidad:{};
+
+    (p.opciones||[]).forEach(opcion=>{
+      const filaOpcion=document.createElement("div");
+      filaOpcion.style.display="flex";
+      filaOpcion.style.alignItems="center";
+      filaOpcion.style.justifyContent="space-between";
+      filaOpcion.style.gap="8px";
+      filaOpcion.style.margin="4px 0";
+
+      const activa=disponibilidad[opcion]!==false;
+      filaOpcion.appendChild(elemento("span","",opcion));
+
+      const botonOpcion=elemento("button",activa?"btn-blue":"btn-secondary",activa?"Disponible":"Agotada");
+      botonOpcion.type="button";
+      botonOpcion.addEventListener("click",()=>cambiarDisponibilidadOpcion(p,opcion));
+      filaOpcion.appendChild(botonOpcion);
+      tdOpciones.appendChild(filaOpcion);
+    });
+
+    if(!(p.opciones||[]).length) tdOpciones.textContent="Sin opciones configuradas";
+    fila.appendChild(tdOpciones);
 
     const td=document.createElement("td");
 
@@ -1616,6 +1641,11 @@ async function guardarProducto(event) {
       throw new Error("Cada opción debe ser un texto.");
     }
 
+    const disponibilidadAnterior=productoEditando?.opciones_disponibilidad||{};
+    const opciones_disponibilidad=Object.fromEntries(
+      opciones.map(op=>[op,disponibilidadAnterior[op]!==false])
+    );
+
     const registro={
       id,
       nombre,
@@ -1624,6 +1654,7 @@ async function guardarProducto(event) {
       descripcion:$("prodDescripcion").value.trim()||null,
       foto:$("prodFoto").value.trim()||null,
       opciones,
+      opciones_disponibilidad,
       disponible:$("prodDisponible").value==="true"
     };
 
@@ -1642,6 +1673,23 @@ async function guardarProducto(event) {
     $("errorProducto").textContent=error.message;
   } finally {
     btn.disabled=false;
+  }
+}
+
+async function cambiarDisponibilidadOpcion(p,opcion) {
+  const disponibilidad={...(p.opciones_disponibilidad||{})};
+  disponibilidad[opcion]=disponibilidad[opcion]===false;
+
+  try {
+    const {error}=await supabaseAdmin
+      .from("productos")
+      .update({opciones_disponibilidad:disponibilidad})
+      .eq("id",p.id);
+
+    if(error) throw error;
+    await cargarProductos();
+  } catch(error) {
+    alert("No se pudo cambiar la disponibilidad de la opción: "+error.message);
   }
 }
 
