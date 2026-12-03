@@ -34,7 +34,6 @@
   };
 
   var catalogo = PRODUCTOS.slice();
-
   var supabase = null;
 
   function obtenerSupabase() {
@@ -58,13 +57,24 @@
   function buscarFotoAlternativa(producto, opcion) {
     if (!producto || !producto.fotos_opciones) return null;
 
-    var buscada = String(opcion || "").toLowerCase();
+    var buscada = String(opcion || "").trim().toLowerCase();
 
     var clave = Object.keys(producto.fotos_opciones).filter(function (k) {
-      return k.toLowerCase() === buscada;
+      return k.trim().toLowerCase() === buscada;
     })[0];
 
     return clave ? producto.fotos_opciones[clave] : null;
+  }
+
+  function opcionDisponible(producto, opcion) {
+    var estados = producto.opciones_disponibilidad || {};
+    var buscada = String(opcion || "").trim().toLowerCase();
+
+    var clave = Object.keys(estados).filter(function (k) {
+      return k.trim().toLowerCase() === buscada;
+    })[0];
+
+    return clave === undefined || estados[clave] !== false;
   }
 
   function normalizarProducto(row) {
@@ -82,11 +92,17 @@
       id: row.id,
       categoria: row.categoria || anterior.categoria || "Otros",
       nombre: row.nombre || anterior.nombre || row.id,
-      descripcion: row.descripcion || "",
+      descripcion: row.descripcion || anterior.descripcion || "",
       precio: Number(row.precio),
       foto: foto,
       opciones: opciones,
       disponible: row.disponible !== false,
+      opciones_disponibilidad:
+        row.opciones_disponibilidad &&
+        typeof row.opciones_disponibilidad === "object" &&
+        !Array.isArray(row.opciones_disponibilidad)
+          ? row.opciones_disponibilidad
+          : anterior.opciones_disponibilidad || {},
       venta: anterior.venta || {
         unidad: "kg",
         etiqueta: "el kilo"
@@ -101,7 +117,7 @@
 
       var resultado = await db
         .from("productos")
-        .select("id,categoria,nombre,descripcion,precio,foto,opciones,disponible")
+        .select("id,categoria,nombre,descripcion,precio,foto,opciones,disponible,opciones_disponibilidad")
         .order("id");
 
       if (resultado.error) {
@@ -313,6 +329,7 @@
       return p &&
         p.disponible !== false &&
         p.opciones.indexOf(l.op) > -1 &&
+        opcionDisponible(p, l.op) &&
         l.n > 0 &&
         Number.isInteger(l.n);
     });
@@ -331,6 +348,11 @@
     var l = line(t, id, op);
 
     if (p && p.disponible === false) return;
+
+    if (p && !opcionDisponible(p, op)) {
+      toast("Esta variedad no está disponible");
+      return;
+    }
 
     var nuevoValor = (l ? l.n : 0) + d;
 
@@ -398,17 +420,34 @@
           ? S.favs.indexOf(p.id) > -1
           : p.categoria === S.cat);
 
-      return okc;
+      var tieneOpcionesDisponibles = p.opciones.some(function (op) {
+        return opcionDisponible(p, op);
+      });
+
+      return okc && (
+        p.disponible === false ||
+        tieneOpcionesDisponibles
+      );
     });
 
     $("#lista").innerHTML = v.length ? v.map(function (p) {
-      var off = p.disponible === false;
+      var opcionesDisponibles = p.opciones.filter(function (op) {
+        return opcionDisponible(p, op);
+      });
+
+      var off = p.disponible === false ||
+        opcionesDisponibles.length === 0;
+
       var fav = S.favs.indexOf(p.id) > -1;
       var currentFoto = p.foto;
 
-      if (p.fotos_opciones) {
+      if (p.fotos_opciones && opcionesDisponibles.length) {
         var opSeleccionada =
-          S.fotoOpcionSeleccionada[p.id] || p.opciones[0];
+          S.fotoOpcionSeleccionada[p.id] || opcionesDisponibles[0];
+
+        if (!opcionDisponible(p, opSeleccionada)) {
+          opSeleccionada = opcionesDisponibles[0];
+        }
 
         var fotoOpcion = buscarFotoAlternativa(
           p,
@@ -420,7 +459,7 @@
         }
       }
 
-      var opts = p.opciones.map(function (op) {
+      var opts = opcionesDisponibles.map(function (op) {
         var l = line("p", p.id, op);
         var cant = l ? l.n : 0;
 
@@ -435,7 +474,7 @@
           (off ? " disabled" : "") + ">+</button></div></div>";
       }).join("");
 
-      var kgProducto = p.opciones.reduce(function (a, op) {
+      var kgProducto = opcionesDisponibles.reduce(function (a, op) {
         var l = line("p", p.id, op);
         return a + (l ? l.n : 0);
       }, 0);
@@ -1016,10 +1055,6 @@
       var opcionProducto = b.getAttribute("data-op");
       var producto = prod(idProducto);
 
-      /*
-       * Actualiza la imagen cuando se selecciona
-       * una opción de Rellena.
-       */
       if (producto && producto.fotos_opciones) {
         S.fotoOpcionSeleccionada[idProducto] = opcionProducto;
       }
