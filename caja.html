@@ -977,7 +977,7 @@
       d.querySelector('.prod').onchange = () => actualizarLinea(d, true);
       d.querySelector('.modalidad').onchange = () => cambiarModalidad(d);
       d.querySelector('.kg').oninput = () => {
-        if (d.querySelector('.modalidad').value === 'peso') actualizarImportePorPeso(d);
+        if (['peso', 'manual'].includes(d.querySelector('.modalidad').value)) actualizarImportePorPeso(d);
         calcular();
       };
       d.querySelector('.importe').oninput = calcular;
@@ -1015,7 +1015,7 @@
         producto.disabled = false;
         kg.disabled = false;
         kg.required = true;
-        importe.readOnly = false;
+        importe.readOnly = true;
         if (modalidad === 'peso') {
           kg.min = '0.5';
           kg.step = '0.5';
@@ -1026,6 +1026,7 @@
           kg.step = 'any';
           kg.value = '';
           importe.value = '';
+          importe.placeholder = 'Se calcula según el peso';
         }
       }
 
@@ -1066,7 +1067,7 @@
         d.querySelector('.modalidad').value = 'peso';
       }
 
-      if (d.querySelector('.modalidad').value === 'peso' && recalcularImporte) {
+      if (['peso', 'manual'].includes(d.querySelector('.modalidad').value) && recalcularImporte) {
         actualizarImportePorPeso(d);
       }
 
@@ -1095,6 +1096,9 @@
         }
         if (modalidad === 'manual' && kg === null) {
           throw Error('En importe manual, ingresá el peso real de la venta.');
+        }
+        if (modalidad === 'manual' && Math.abs(importe - kg * p.precio) > 0.01) {
+          throw Error('El importe manual debe calcularse automáticamente según el peso y el precio por kg.');
         }
         if (modalidad === 'promocion' && (p.id !== 'clasica' || kg !== 2 || importe !== 12000)) {
           throw Error('La promoción requiere Clásica, 2 kg e importe fijo de $12.000.');
