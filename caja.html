@@ -688,20 +688,24 @@
 
         const pc = await db
           .from('productos')
-          .select('id,nombre,precio,opciones,disponible')
+          .select('id,nombre,precio,opciones,opciones_disponibilidad,disponible')
           .eq('disponible', true)
           .order('id');
 
         if (pc.error) throw pc.error;
 
-        catalogo = (pc.data || []).map(p => ({
-          id: p.id,
-          nombre: p.nombre,
-          precio: Number(p.precio),
-          opciones: Array.isArray(p.opciones) && p.opciones.length
+        catalogo = (pc.data || []).map(p => {
+          const opciones = Array.isArray(p.opciones) && p.opciones.length
             ? p.opciones
-            : ['Única']
-        }));
+            : ['Única'];
+          const disponibilidad = p.opciones_disponibilidad || {};
+          return {
+            id: p.id,
+            nombre: p.nombre,
+            precio: Number(p.precio),
+            opciones: opciones.filter(op => disponibilidad[op] !== false)
+          };
+        }).filter(p => p.opciones.length > 0);
 
         const f = $('fecha').value || hoy();
 
@@ -952,7 +956,7 @@
 
         <div class="field">
           <label>Peso (kg)</label>
-          <input class="kg" type="number" min="0.001" step="0.001" value="0.5" placeholder="Opcional">
+          <input class="kg" type="number" min="0.5" step="0.5" value="0.5" required>
         </div>
 
         <div class="field">
@@ -992,21 +996,35 @@
       const importe = d.querySelector('.importe');
 
       if (modalidad === 'promocion') {
+        const clasica = catalogo.find(p => p.id === 'clasica' && p.opciones.length);
+        if (!clasica) {
+          d.querySelector('.modalidad').value = 'peso';
+          alert('No hay variantes de Clásica disponibles para la promoción.');
+          return;
+        }
         producto.value = 'clasica';
         kg.value = '2';
         kg.disabled = true;
         producto.disabled = true;
+        kg.step = '1';
+        kg.required = true;
         d.querySelector('.precio').value = 6000;
         importe.value = 12000;
         importe.readOnly = true;
       } else {
         producto.disabled = false;
         kg.disabled = false;
+        kg.required = true;
         importe.readOnly = false;
         if (modalidad === 'peso') {
-          if (!kg.value) kg.value = '0.5';
+          kg.min = '0.5';
+          kg.step = '0.5';
+          if (!kg.value || Number(kg.value) < 0.5) kg.value = '0.5';
           actualizarImportePorPeso(d);
         } else {
+          kg.min = '0.001';
+          kg.step = 'any';
+          kg.value = '';
           importe.value = '';
         }
       }
@@ -1072,8 +1090,11 @@
         if (kg !== null && (!Number.isFinite(kg) || kg <= 0)) {
           throw Error('El peso debe ser mayor que cero o quedar vacío.');
         }
-        if (modalidad === 'peso' && (kg === null || kg <= 0)) {
-          throw Error('La modalidad por peso requiere informar los kilos.');
+        if (modalidad === 'peso' && (kg === null || kg < 0.5 || Math.abs(kg * 2 - Math.round(kg * 2)) > 0.000001)) {
+          throw Error('Por peso, ingresá cantidades en incrementos de 0,5 kg: 0,5 / 1 / 1,5 / 2, etc.');
+        }
+        if (modalidad === 'manual' && kg === null) {
+          throw Error('En importe manual, ingresá el peso real de la venta.');
         }
         if (modalidad === 'promocion' && (p.id !== 'clasica' || kg !== 2 || importe !== 12000)) {
           throw Error('La promoción requiere Clásica, 2 kg e importe fijo de $12.000.');
@@ -1147,6 +1168,9 @@
           d.querySelector('.prod').disabled = false;
           d.querySelector('.kg').disabled = false;
           d.querySelector('.kg').value = '.5';
+          d.querySelector('.kg').min = '0.5';
+          d.querySelector('.kg').step = '0.5';
+          d.querySelector('.kg').required = true;
           d.querySelector('.importe').readOnly = false;
           actualizarLinea(d, true);
         }
