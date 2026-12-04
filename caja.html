@@ -414,6 +414,7 @@
             .edit-detail {
                 grid-template-columns: 1fr 1fr;
             }
+
             .edit-detail .edit-product {
                 grid-column: 1 / -1;
             }
@@ -977,6 +978,9 @@
                 caja = q.data;
 
                 if (!caja) {
+                    ventas = [];
+                    movs = [];
+
                     $('estadoCaja').textContent = 'No hay una caja creada para esta fecha.';
 
                     const prev = await db
@@ -1004,65 +1008,53 @@
                     return;
                 }
 
-                $('estadoCaja').innerHTML = `Caja <b>${escapeHtml(caja.estado)}</b> · ${f}`;
-
                 const estadoCaja = String(caja.estado || '').trim().toLowerCase();
                 const abierta = estadoCaja === 'abierta';
 
-                // Consultar primero solo existencia de actividad. Así una caja cerrada
-                // vacía puede mostrar la opción de reapertura sin depender de la carga
-                // de los detalles de ventas.
-                const [vIds, mIds] = await Promise.all([
-                    db.from('ventas_local').select('id').eq('caja_id', caja.id),
-                    db.from('caja_movimientos').select('id').eq('caja_id', caja.id)
+                $('estadoCaja').innerHTML = `Caja <b>${escapeHtml(caja.estado)}</b> · ${f}`;
+
+                // Cargar ventas y movimientos tanto para cajas abiertas como cerradas.
+                // Las cajas cerradas quedan disponibles para consulta histórica.
+                const [v, m] = await Promise.all([
+                    db.from('ventas_local')
+                        .select('id,fecha,medio_pago,total,observaciones,ventas_local_detalles(id,producto_id,producto_nombre,opcion,cantidad_kg,precio_kg,subtotal,modalidad_precio)')
+                        .eq('caja_id', caja.id)
+                        .order('fecha', { ascending: false }),
+
+                    db.from('caja_movimientos')
+                        .select('*')
+                        .eq('caja_id', caja.id)
+                        .order('created_at', { ascending: false })
                 ]);
 
-                if (vIds.error) throw vIds.error;
-                if (mIds.error) throw mIds.error;
+                if (v.error) throw v.error;
+                if (m.error) throw m.error;
 
-                const sinActividad = (vIds.data || []).length === 0 && (mIds.data || []).length === 0;
-                const puedeReabrirVacia = !abierta && sinActividad;
+                ventas = v.data || [];
+                movs = m.data || [];
 
-                $('apertura').classList.toggle('hidden', !(puedeReabrirVacia));
+                const sinActividad = ventas.length === 0 && movs.length === 0;
+
+                $('apertura').classList.toggle('hidden', !(estadoCaja === 'cerrada' && sinActividad));
                 $('operativa').classList.toggle('hidden', !abierta);
-                $('abrir').textContent = puedeReabrirVacia ? 'Reabrir caja' : 'Abrir caja';
-
-                if (puedeReabrirVacia) {
-                    ventas = [];
-                    movs = [];
-                    $('estadoCaja').textContent = `La caja del ${f} está cerrada y no tiene ventas ni movimientos. Ingresá el nuevo fondo inicial para reabrirla.`;
-                    $('fondo').value = '0';
-                    $('resumen').replaceChildren();
-                    $('ventas').textContent = 'Sin ventas';
-                    $('movimientos').textContent = 'Sin movimientos';
-                    $('cantVentas').textContent = '0 ventas';
-                    return;
-                }
 
                 if (abierta) {
-                    const [v, m] = await Promise.all([
-                        db.from('ventas_local')
-                            .select('id,fecha,medio_pago,total,observaciones,ventas_local_detalles(id,producto_id,producto_nombre,opcion,cantidad_kg,precio_kg,subtotal,modalidad_precio)')
-                            .eq('caja_id', caja.id)
-                            .order('fecha', { ascending: false }),
-                        db.from('caja_movimientos').select('*')
-                            .eq('caja_id', caja.id)
-                            .order('created_at', { ascending: false })
-                    ]);
-                    if (v.error) throw v.error;
-                    if (m.error) throw m.error;
-                    ventas = v.data || [];
-                    movs = m.data || [];
-                    render();
-                    if (!$('lineas').children.length) addLinea();
+                    $('estadoCaja').textContent = `Caja abierta · ${f}`;
+                    $('abrir').textContent = 'Abrir caja';
+                } else if (sinActividad) {
+                    $('estadoCaja').textContent = `La caja del ${f} está cerrada y no tiene ventas ni movimientos. Ingresá el nuevo fondo inicial para reabrirla.`;
+                    $('fondo').value = '0';
+                    $('abrir').textContent = 'Reabrir caja';
                 } else {
-                    ventas = [];
-                    movs = [];
-                    $('estadoCaja').textContent = `Caja ${caja.estado} · ${f}. La caja está cerrada y tiene actividad; no se puede reabrir.`;
-                    $('resumen').replaceChildren();
-                    $('ventas').textContent = 'Caja cerrada';
-                    $('movimientos').textContent = 'Caja cerrada';
-                    $('cantVentas').textContent = 'Caja cerrada';
+                    $('estadoCaja').textContent = `Caja cerrada · ${f}. Consulta de historial en modo lectura.`;
+                    $('abrir').textContent = 'Abrir caja';
+                }
+
+                // Renderiza el historial y los movimientos también cuando la caja está cerrada.
+                render();
+
+                if (abierta && !$('lineas').children.length) {
+                    addLinea();
                 }
 
             } catch (e) {
@@ -1244,6 +1236,7 @@
                 const manual = d.modalidad_precio === 'manual';
                 const promo = d.modalidad_precio === 'promocion';
                 const importe = num(d.subtotal);
+
                 return `
                     <div class="edit-detail"
                         data-detail-id="${escapeHtml(d.id)}"
@@ -1273,24 +1266,33 @@
 
                 const actualizarPrecioManualEdicion = () => {
                     if (mode !== 'manual') return;
+
                     const kg = num(kgInput.value);
                     const importe = num(amountInput.value);
                     const precio = kg > 0 && importe > 0 ? importe / kg : 0;
                     const salida = row.querySelector('.edit-price-calculated');
-                    if (salida) salida.textContent = precio > 0 ? 'Precio calculado: ' + money(precio) + '/kg' : 'Precio calculado: —';
+
+                    if (salida) {
+                        salida.textContent = precio > 0
+                            ? 'Precio calculado: ' + money(precio) + '/kg'
+                            : 'Precio calculado: —';
+                    }
                 };
 
                 kgInput.addEventListener('input', () => {
                     if (mode === 'peso') {
                         amountInput.value = (num(kgInput.value) * num(row.dataset.price)).toFixed(2);
                     }
+
                     actualizarPrecioManualEdicion();
                     actualizarTotalEdicion();
                 });
+
                 amountInput.addEventListener('input', () => {
                     actualizarPrecioManualEdicion();
                     actualizarTotalEdicion();
                 });
+
                 actualizarPrecioManualEdicion();
             });
 
@@ -1305,6 +1307,7 @@
 
         $('cancelEditVenta').onclick = cerrarEdicionVenta;
         $('cancelEditVentaBottom').onclick = cerrarEdicionVenta;
+
         $('editVentaModal').addEventListener('click', e => {
             if (e.target === $('editVentaModal')) cerrarEdicionVenta();
         });
@@ -1321,16 +1324,23 @@
                     const subtotal = Number(row.querySelector('.edit-importe').value);
                     const precio = num(row.dataset.price);
 
-                    if (!Number.isFinite(kg) || kg <= 0) throw Error('Ingresá un peso válido.');
-                    if (!Number.isFinite(subtotal) || subtotal <= 0) throw Error('Ingresá un importe cobrado válido.');
+                    if (!Number.isFinite(kg) || kg <= 0) {
+                        throw Error('Ingresá un peso válido.');
+                    }
+
+                    if (!Number.isFinite(subtotal) || subtotal <= 0) {
+                        throw Error('Ingresá un importe cobrado válido.');
+                    }
 
                     if (mode === 'peso') {
                         if (kg < .5 || Math.abs(kg * 2 - Math.round(kg * 2)) > .000001) {
                             throw Error('Usá incrementos de 0,5 kg: 0,5 / 1 / 1,5 / 2, etc.');
                         }
+
                         if (Math.abs(subtotal - kg * precio) > .01) {
                             throw Error('El importe por peso no coincide con el precio histórico del producto.');
                         }
+
                     } else if (mode === 'promocion') {
                         if (kg !== 2 || Math.abs(subtotal - 12000) > .001) {
                             throw Error('La promoción requiere 2 kg e importe fijo de $12.000.');
@@ -1345,7 +1355,9 @@
                     };
                 });
 
-                if (!detalles.length) throw Error('La venta no tiene detalles para editar.');
+                if (!detalles.length) {
+                    throw Error('La venta no tiene detalles para editar.');
+                }
 
                 $('saveEditVenta').disabled = true;
                 $('editVentaError').textContent = '';
@@ -1362,64 +1374,115 @@
                 cerrarEdicionVenta();
                 await recalcularCaja();
                 await cargar();
+
                 alert('Venta actualizada correctamente.');
 
             } catch (e) {
                 $('editVentaError').textContent = e.message || 'No se pudo actualizar la venta.';
+
             } finally {
                 $('saveEditVenta').disabled = false;
             }
         };
 
+        // Apertura protegida:
+        // - No permite abrir una caja que ya está abierta.
+        // - Solo permite reabrir una caja cerrada si no tiene ventas ni movimientos.
+        // - Verifica nuevamente la actividad directamente en Supabase antes del UPDATE.
         $('abrir').onclick = async () => {
-            const fondo = Number($('fondo').value);
+            try {
+                const fondo = Number($('fondo').value);
 
-            if (!Number.isFinite(fondo) || fondo < 0) {
-                return alert('Ingresá un fondo inicial válido.');
+                if (!Number.isFinite(fondo) || fondo < 0) {
+                    throw Error('Ingresá un fondo inicial válido.');
+                }
+
+                let resultado;
+
+                if (caja) {
+                    const estadoActual = String(caja.estado || '').trim().toLowerCase();
+
+                    if (estadoActual === 'abierta') {
+                        throw Error('La caja ya está abierta.');
+                    }
+
+                    if (estadoActual !== 'cerrada') {
+                        throw Error('No se puede abrir una caja con este estado.');
+                    }
+
+                    // Segunda comprobación para impedir la reapertura de cajas con actividad.
+                    const [ventasExistentes, movimientosExistentes] = await Promise.all([
+                        db
+                            .from('ventas_local')
+                            .select('id')
+                            .eq('caja_id', caja.id)
+                            .limit(1),
+
+                        db
+                            .from('caja_movimientos')
+                            .select('id')
+                            .eq('caja_id', caja.id)
+                            .limit(1)
+                    ]);
+
+                    if (ventasExistentes.error) throw ventasExistentes.error;
+                    if (movimientosExistentes.error) throw movimientosExistentes.error;
+
+                    if (
+                        (ventasExistentes.data || []).length > 0 ||
+                        (movimientosExistentes.data || []).length > 0
+                    ) {
+                        throw Error('No se puede reabrir esta caja porque tiene ventas o movimientos registrados.');
+                    }
+
+                    resultado = await db
+                        .from('caja_diaria')
+                        .update({
+                            fondo_inicial: fondo,
+                            efectivo_esperado: fondo,
+                            efectivo_contado: null,
+                            diferencia: null,
+                            total_ventas: 0,
+                            ventas_efectivo: 0,
+                            ventas_transferencia: 0,
+                            total_egresos: 0,
+                            estado: 'abierta',
+                            closed_at: null
+                        })
+                        .eq('id', caja.id)
+                        .eq('estado', 'cerrada')
+                        .select('id')
+                        .maybeSingle();
+
+                    if (resultado.error) throw resultado.error;
+
+                    if (!resultado.data) {
+                        throw Error('La caja no pudo reabrirse. Su estado pudo haber cambiado; actualizá la pantalla.');
+                    }
+
+                } else {
+                    resultado = await db
+                        .from('caja_diaria')
+                        .insert({
+                            fecha: $('fecha').value,
+                            fondo_inicial: fondo,
+                            efectivo_esperado: fondo,
+                            total_ventas: 0,
+                            ventas_efectivo: 0,
+                            ventas_transferencia: 0,
+                            total_egresos: 0,
+                            estado: 'abierta',
+                            created_by: ADMIN_UID
+                        });
+
+                    if (resultado.error) throw resultado.error;
+                }
+
+                await cargar();
+
+            } catch (e) {
+                alert(e.message || 'No se pudo abrir la caja.');
             }
-
-            let resultado;
-
-            const estadoActual = String(caja?.estado || '').trim().toLowerCase();
-
-            if (caja && estadoActual !== 'abierta') {
-                resultado = await db
-                    .from('caja_diaria')
-                    .update({
-                        fondo_inicial: fondo,
-                        efectivo_esperado: fondo,
-                        efectivo_contado: null,
-                        diferencia: null,
-                        total_ventas: 0,
-                        ventas_efectivo: 0,
-                        ventas_transferencia: 0,
-                        total_egresos: 0,
-                        estado: 'abierta',
-                        closed_at: null
-                    })
-                    .eq('id', caja.id);
-            } else {
-                resultado = await db
-                    .from('caja_diaria')
-                    .insert({
-                        fecha: $('fecha').value,
-                        fondo_inicial: fondo,
-                        efectivo_esperado: fondo,
-                        total_ventas: 0,
-                        ventas_efectivo: 0,
-                        ventas_transferencia: 0,
-                        total_egresos: 0,
-                        estado: 'abierta',
-                        created_by: ADMIN_UID
-                    });
-            }
-
-            if (resultado.error) {
-                alert(resultado.error.message);
-                return;
-            }
-
-            await cargar();
         };
 
         function addLinea() {
@@ -1477,6 +1540,7 @@
 
             d.querySelector('.kg').oninput = () => {
                 const modalidad = d.querySelector('.modalidad').value;
+
                 if (modalidad === 'peso') {
                     actualizarImportePorPeso(d);
                 } else if (modalidad === 'manual') {
@@ -1487,9 +1551,13 @@
             };
 
             const recalcularPorImporte = () => {
-                if (d.querySelector('.modalidad').value === 'manual') actualizarPrecioManual(d);
+                if (d.querySelector('.modalidad').value === 'manual') {
+                    actualizarPrecioManual(d);
+                }
+
                 calcular();
             };
+
             d.querySelector('.importe').oninput = recalcularPorImporte;
             d.querySelector('.importe').onchange = recalcularPorImporte;
 
@@ -1535,8 +1603,10 @@
             const precioField = d.querySelector('.precio-field');
 
             precioField.classList.remove('hidden');
+
             const valido = Number.isFinite(kg) && kg > 0 &&
                 Number.isFinite(importe) && importe > 0;
+
             const precio = valido ? importe / kg : null;
 
             precioInput.value = precio === null ? '' : precio.toFixed(2);
@@ -1551,6 +1621,7 @@
             const kg = d.querySelector('.kg');
             const imp = d.querySelector('.importe');
             const precioField = d.querySelector('.precio-field');
+
             precioField.classList.toggle('hidden', mod !== 'manual');
             d.querySelector('.precio').previousElementSibling.textContent = 'Precio calculado por kg ($)';
 
@@ -1603,13 +1674,17 @@
 
             actualizarOpciones(d);
             d.querySelector('.precio').value = '';
-            d.querySelector('.precio-field').classList.toggle('hidden', d.querySelector('.modalidad').value !== 'manual');
+            d.querySelector('.precio-field').classList.toggle(
+                'hidden',
+                d.querySelector('.modalidad').value !== 'manual'
+            );
 
             if (d.querySelector('.modalidad').value === 'promocion' && p.id !== 'clasica') {
                 d.querySelector('.modalidad').value = 'peso';
             }
 
             const modalidad = d.querySelector('.modalidad').value;
+
             if (recalc && modalidad === 'peso') {
                 actualizarImportePorPeso(d);
             } else if (modalidad === 'manual') {
@@ -1629,7 +1704,9 @@
                 const kg = raw === '' ? null : Number(raw);
                 const importe = Number(d.querySelector('.importe').value);
 
-                if (!p) throw Error('Seleccioná un producto válido.');
+                if (!p) {
+                    throw Error('Seleccioná un producto válido.');
+                }
 
                 if (!Number.isFinite(importe) || importe <= 0) {
                     throw Error('Ingresá un importe cobrado mayor que cero.');
@@ -1658,13 +1735,19 @@
                         : p.nombre,
                     opcion: d.querySelector('.opcion').value,
                     cantidad_kg: kg,
-                    precio_kg: mod === 'promocion' ? 6000 : mod === 'manual' ? importe / kg : p.precio,
+                    precio_kg: mod === 'promocion'
+                        ? 6000
+                        : mod === 'manual'
+                            ? importe / kg
+                            : p.precio,
                     subtotal: importe,
                     modalidad_precio: mod
                 });
             }
 
-            if (!arr.length) throw Error('Agregá al menos un producto.');
+            if (!arr.length) {
+                throw Error('Agregá al menos un producto.');
+            }
 
             return arr;
         }
