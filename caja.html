@@ -1029,8 +1029,7 @@
 
                 const estadoCaja = String(caja.estado || '').trim().toLowerCase();
                 const abierta = estadoCaja === 'abierta';
-                const cerrada = estadoCaja === 'cerrada' || estadoCaja === 'cerrado';
-                const puedeReabrirVacia = cerrada && ventas.length === 0 && movs.length === 0;
+                const puedeReabrirVacia = !abierta && ventas.length === 0 && movs.length === 0;
 
                 $('apertura').classList.toggle('hidden', !(puedeReabrirVacia));
                 $('operativa').classList.toggle('hidden', !abierta);
@@ -1365,7 +1364,9 @@
 
             let resultado;
 
-            if (caja && caja.estado === 'cerrada') {
+            const estadoActual = String(caja?.estado || '').trim().toLowerCase();
+
+            if (caja && estadoActual !== 'abierta') {
                 resultado = await db
                     .from('caja_diaria')
                     .update({
@@ -1448,7 +1449,6 @@
                 <div class="field">
                     <label>Importe cobrado ($)</label>
                     <input class="importe" type="number" min=".01" step=".01" placeholder="Ingresá el importe cobrado">
-                    <small class="muted precio-manual-calculado" hidden></small>
                 </div>
 
                 <button class="danger quitar" type="button">Quitar</button>
@@ -1513,28 +1513,25 @@
         }
 
         function actualizarPrecioManual(d) {
-            const kgInput = d.querySelector('.kg');
-            const importeInput = d.querySelector('.importe');
+            const modalidad = d.querySelector('.modalidad').value;
+            const kg = Number(d.querySelector('.kg').value);
+            const importe = Number(d.querySelector('.importe').value);
             const precioInput = d.querySelector('.precio');
-            const kg = Number(kgInput.value);
-            const importe = Number(importeInput.value);
-            const precio = Number.isFinite(kg) && kg > 0 && Number.isFinite(importe) && importe > 0
+            const etiqueta = precioInput.previousElementSibling;
+
+            if (modalidad !== 'manual') return;
+
+            etiqueta.textContent = 'Precio calculado por kg ($)';
+
+            const precio = Number.isFinite(kg) && kg > 0 &&
+                Number.isFinite(importe) && importe > 0
                 ? importe / kg
                 : null;
 
-            // El precio calculado se muestra exclusivamente en modalidad Importe manual.
             precioInput.value = precio === null ? '' : precio.toFixed(2);
-            precioInput.setAttribute('value', precio === null ? '' : precio.toFixed(2));
-            precioInput.title = precio === null ? '' : `Precio calculado: ${money(precio)} por kg`;
-            const resultado = d.querySelector('.precio-manual-calculado');
-            const esManual = d.querySelector('.modalidad').value === 'manual';
-            if (resultado) {
-                resultado.hidden = !esManual;
-                resultado.textContent = esManual
-                    ? (precio === null ? 'Precio calculado: ingresá peso e importe' : `Precio calculado: ${money(precio)} por kg`)
-                    : '';
-            }
-            precioInput.setCustomValidity('');
+            precioInput.title = precio === null
+                ? 'Ingresá el peso y el importe cobrado'
+                : `Precio calculado: ${money(precio)} por kg`;
         }
 
         function cambiarModalidad(d) {
