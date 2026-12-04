@@ -135,6 +135,20 @@ const PRODUCTOS = [
     disponible: true
   },
   {
+  id: "nuggets",
+  nombre: "Nuggets",
+  categoria: "Nuggets",
+  descripcion: "Nuggets de pollo.",
+  precio: 10000,
+  foto: "assets/img/nuggets.webp",
+  venta: {
+    unidad: "kg",
+    etiqueta: "el kilo"
+  },
+  opciones: ["Única"],
+  disponible: true
+},
+  {
     id: "rellena",
     nombre: "Rellena",
     categoria: "Rellenas",
