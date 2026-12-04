@@ -569,7 +569,7 @@
                             <input id="fondo" type="number" min="0" step=".01" value="0">
                         </div>
 
-                        <button id="abrir">Abrir caja</button>
+                        <button id="abrir" type="button">Abrir caja</button>
                     </div>
                 </section>
 
@@ -994,6 +994,8 @@
                         : 0;
 
                     $('apertura').classList.remove('hidden');
+                    $('abrir').textContent = 'Abrir caja';
+                    $('fondo').value = '0';
                     $('operativa').classList.add('hidden');
                     $('resumen').replaceChildren();
                     $('ventas').textContent = 'Sin ventas';
@@ -1025,15 +1027,18 @@
                 ventas = v.data || [];
                 movs = m.data || [];
 
-                const abierta = caja.estado === 'abierta';
-                const puedeReabrirVacia = caja.estado === 'cerrada' && ventas.length === 0 && movs.length === 0;
+                const estadoCaja = String(caja.estado || '').trim().toLowerCase();
+                const abierta = estadoCaja === 'abierta';
+                const cerrada = estadoCaja === 'cerrada' || estadoCaja === 'cerrado';
+                const puedeReabrirVacia = cerrada && ventas.length === 0 && movs.length === 0;
 
-                $('apertura').classList.toggle('hidden', !puedeReabrirVacia);
+                $('apertura').classList.toggle('hidden', !(puedeReabrirVacia));
                 $('operativa').classList.toggle('hidden', !abierta);
+                $('abrir').textContent = puedeReabrirVacia ? 'Reabrir caja' : 'Abrir caja';
 
                 if (puedeReabrirVacia) {
-                    $('estadoCaja').textContent = `La caja del ${f} está cerrada y no tiene ventas ni movimientos. Ingresá el fondo inicial para abrirla.`;
-                    $('fondo').value = Number(caja.fondo_inicial || 0).toFixed(2);
+                    $('estadoCaja').textContent = `La caja del ${f} está cerrada y no tiene ventas ni movimientos. Ingresá el nuevo fondo inicial para reabrirla.`;
+                    $('fondo').value = '0';
                     $('resumen').replaceChildren();
                     $('ventas').textContent = 'Sin ventas';
                     $('movimientos').textContent = 'Sin movimientos';
@@ -1442,7 +1447,8 @@
 
                 <div class="field">
                     <label>Importe cobrado ($)</label>
-                    <input class="importe" type="number" min=".01" step=".01" placeholder="Importe final">
+                    <input class="importe" type="number" min=".01" step=".01" placeholder="Ingresá el importe cobrado">
+                    <small class="muted precio-manual-calculado" hidden></small>
                 </div>
 
                 <button class="danger quitar" type="button">Quitar</button>
@@ -1516,9 +1522,18 @@
                 ? importe / kg
                 : null;
 
+            // El precio calculado se muestra exclusivamente en modalidad Importe manual.
             precioInput.value = precio === null ? '' : precio.toFixed(2);
             precioInput.setAttribute('value', precio === null ? '' : precio.toFixed(2));
             precioInput.title = precio === null ? '' : `Precio calculado: ${money(precio)} por kg`;
+            const resultado = d.querySelector('.precio-manual-calculado');
+            const esManual = d.querySelector('.modalidad').value === 'manual';
+            if (resultado) {
+                resultado.hidden = !esManual;
+                resultado.textContent = esManual
+                    ? (precio === null ? 'Precio calculado: ingresá peso e importe' : `Precio calculado: ${money(precio)} por kg`)
+                    : '';
+            }
             precioInput.setCustomValidity('');
         }
 
