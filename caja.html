@@ -379,6 +379,46 @@
             text-align: center;
         }
 
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: #000c;
+            overflow-y: auto;
+        }
+
+        .modal-panel {
+            width: min(760px, 100%);
+            max-height: 92vh;
+            overflow-y: auto;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+        }
+
+        .edit-detail {
+            display: grid;
+            grid-template-columns: minmax(140px, 1.4fr) minmax(100px, .8fr) minmax(130px, 1fr);
+            gap: 10px;
+            align-items: end;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        @media (max-width: 600px) {
+            .edit-detail {
+                grid-template-columns: 1fr 1fr;
+            }
+            .edit-detail .edit-product {
+                grid-column: 1 / -1;
+            }
+        }
+
         .subhead {
             display: flex;
             justify-content: space-between;
@@ -739,6 +779,36 @@
         </div>
     </main>
 
+    <div id="editVentaModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="editVentaTitle">
+        <section class="modal-panel">
+            <div class="top">
+                <h2 id="editVentaTitle">Editar venta presencial</h2>
+                <button id="cancelEditVenta" type="button" class="secondary">Cerrar</button>
+            </div>
+            <p class="muted">Corregí el peso real y, para modalidad manual, el importe cobrado. Los precios históricos por kilo se conservan.</p>
+            <div class="grid" style="margin-bottom:14px">
+                <div class="field">
+                    <label for="editPagoVenta">Medio de pago</label>
+                    <select id="editPagoVenta">
+                        <option>Efectivo</option>
+                        <option>Transferencia</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="editObsVenta">Observaciones</label>
+                    <input id="editObsVenta" placeholder="Opcional">
+                </div>
+            </div>
+            <div id="editVentaDetalles"></div>
+            <p id="editVentaTotal" class="notice">Total: —</p>
+            <p id="editVentaError" class="error"></p>
+            <div class="actions">
+                <button id="saveEditVenta" type="button">Guardar cambios</button>
+                <button id="cancelEditVentaBottom" type="button" class="secondary">Cancelar</button>
+            </div>
+        </section>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/config.js"></script>
 
@@ -765,7 +835,8 @@
             catalogo = [],
             statsSales = [],
             statsDetails = [],
-            statsMovs = [];
+            statsMovs = [],
+            ventaEnEdicion = null;
 
         function hoy() {
             const d = new Date();
@@ -939,7 +1010,7 @@
                 const [v, m] = await Promise.all([
                     db
                         .from('ventas_local')
-                        .select('id,fecha,medio_pago,total,observaciones,ventas_local_detalles(producto_nombre,opcion,cantidad_kg,subtotal,modalidad_precio)')
+                        .select('id,fecha,medio_pago,total,observaciones,ventas_local_detalles(id,producto_id,producto_nombre,opcion,cantidad_kg,precio_kg,subtotal,modalidad_precio)')
                         .eq('caja_id', caja.id)
                         .order('fecha', { ascending: false }),
 
@@ -1035,6 +1106,7 @@
                                 <th>Detalle</th>
                                 <th>Pago</th>
                                 <th>Total</th>
+                                <th class="no-print">Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1068,6 +1140,11 @@
 
                                     <td>${escapeHtml(v.medio_pago)}</td>
                                     <td>${money(v.total)}</td>
+                                    <td class="no-print">
+                                        ${caja.estado === 'abierta'
+                                            ? `<button type="button" class="secondary btn-editar-venta" data-venta-id="${escapeHtml(v.id)}">Editar</button>`
+                                            : '<span class="muted">Caja cerrada</span>'}
+                                    </td>
                                 </tr>
                             `).join('')}
                         </tbody>
@@ -1104,6 +1181,149 @@
                 `
                 : 'Sin movimientos.';
         }
+
+        function cerrarEdicionVenta() {
+            ventaEnEdicion = null;
+            $('editVentaModal').classList.add('hidden');
+            $('editVentaDetalles').replaceChildren();
+            $('editVentaError').textContent = '';
+        }
+
+        function actualizarTotalEdicion() {
+            const total = [...$('editVentaDetalles').querySelectorAll('.edit-detail')]
+                .reduce((s, row) => s + num(row.querySelector('.edit-importe').value), 0);
+            $('editVentaTotal').textContent = 'Total: ' + money(total);
+        }
+
+        function abrirEdicionVenta(id) {
+            if (!caja || caja.estado !== 'abierta') {
+                alert('Solo se pueden editar ventas de una caja abierta.');
+                return;
+            }
+
+            const venta = ventas.find(v => v.id === id);
+            if (!venta) return;
+
+            ventaEnEdicion = venta;
+            $('editPagoVenta').value = venta.medio_pago;
+            $('editObsVenta').value = venta.observaciones || '';
+            $('editVentaError').textContent = '';
+
+            $('editVentaDetalles').innerHTML = (venta.ventas_local_detalles || []).map(d => {
+                const kg = d.cantidad_kg == null ? '' : num(d.cantidad_kg);
+                const manual = d.modalidad_precio === 'manual';
+                const promo = d.modalidad_precio === 'promocion';
+                const importe = num(d.subtotal);
+                return `
+                    <div class="edit-detail"
+                        data-detail-id="${escapeHtml(d.id)}"
+                        data-mode="${escapeHtml(d.modalidad_precio)}"
+                        data-price="${num(d.precio_kg)}">
+                        <div class="field edit-product">
+                            <label>${escapeHtml(d.producto_nombre)}${d.opcion ? ' · ' + escapeHtml(d.opcion) : ''}</label>
+                            <small class="muted">${promo ? 'Promoción Clásicas x2' : manual ? 'Importe manual' : 'Por peso'}${!manual && !promo ? ' · Precio histórico: ' + money(d.precio_kg) + '/kg' : ''}</small>
+                        </div>
+                        <div class="field">
+                            <label>Peso (kg)</label>
+                            <input class="edit-kg" type="number" min="${promo ? '2' : manual ? '.001' : '.5'}" step="${promo ? '1' : manual ? 'any' : '.5'}" value="${kg}" ${promo ? 'readonly' : ''} required>
+                        </div>
+                        <div class="field">
+                            <label>Importe cobrado ($)</label>
+                            <input class="edit-importe" type="number" min=".01" step=".01" value="${importe.toFixed(2)}" ${manual ? '' : 'readonly'} required>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            $('editVentaDetalles').querySelectorAll('.edit-detail').forEach(row => {
+                const mode = row.dataset.mode;
+                const kgInput = row.querySelector('.edit-kg');
+                const amountInput = row.querySelector('.edit-importe');
+
+                kgInput.addEventListener('input', () => {
+                    if (mode === 'peso') {
+                        amountInput.value = (num(kgInput.value) * num(row.dataset.price)).toFixed(2);
+                    }
+                    actualizarTotalEdicion();
+                });
+                amountInput.addEventListener('input', actualizarTotalEdicion);
+            });
+
+            actualizarTotalEdicion();
+            $('editVentaModal').classList.remove('hidden');
+        }
+
+        $('ventas').addEventListener('click', e => {
+            const button = e.target.closest('.btn-editar-venta');
+            if (button) abrirEdicionVenta(button.dataset.ventaId);
+        });
+
+        $('cancelEditVenta').onclick = cerrarEdicionVenta;
+        $('cancelEditVentaBottom').onclick = cerrarEdicionVenta;
+        $('editVentaModal').addEventListener('click', e => {
+            if (e.target === $('editVentaModal')) cerrarEdicionVenta();
+        });
+
+        $('saveEditVenta').onclick = async () => {
+            try {
+                if (!ventaEnEdicion || !caja || caja.estado !== 'abierta') {
+                    throw Error('La venta ya no pertenece a una caja abierta.');
+                }
+
+                const detalles = [...$('editVentaDetalles').querySelectorAll('.edit-detail')].map(row => {
+                    const mode = row.dataset.mode;
+                    const kg = Number(row.querySelector('.edit-kg').value);
+                    const subtotal = Number(row.querySelector('.edit-importe').value);
+                    const precio = num(row.dataset.price);
+
+                    if (!Number.isFinite(kg) || kg <= 0) throw Error('Ingresá un peso válido.');
+                    if (!Number.isFinite(subtotal) || subtotal <= 0) throw Error('Ingresá un importe cobrado válido.');
+
+                    if (mode === 'peso') {
+                        if (kg < .5 || Math.abs(kg * 2 - Math.round(kg * 2)) > .000001) {
+                            throw Error('Usá incrementos de 0,5 kg: 0,5 / 1 / 1,5 / 2, etc.');
+                        }
+                        if (Math.abs(subtotal - kg * precio) > .01) {
+                            throw Error('El importe por peso no coincide con el precio histórico del producto.');
+                        }
+                    } else if (mode === 'promocion') {
+                        if (kg !== 2 || Math.abs(subtotal - 12000) > .001) {
+                            throw Error('La promoción requiere 2 kg e importe fijo de $12.000.');
+                        }
+                    }
+
+                    return {
+                        id: row.dataset.detailId,
+                        cantidad_kg: kg,
+                        subtotal
+                    };
+                });
+
+                if (!detalles.length) throw Error('La venta no tiene detalles para editar.');
+
+                $('saveEditVenta').disabled = true;
+                $('editVentaError').textContent = '';
+
+                const { error } = await db.rpc('migaja_editar_venta_local', {
+                    p_venta_id: ventaEnEdicion.id,
+                    p_medio_pago: $('editPagoVenta').value,
+                    p_observaciones: $('editObsVenta').value.trim() || null,
+                    p_detalles: detalles
+                });
+
+                if (error) throw error;
+
+                cerrarEdicionVenta();
+                await recalcularCaja();
+                await cargar();
+                alert('Venta actualizada correctamente.');
+
+            } catch (e) {
+                $('editVentaError').textContent = e.message || 'No se pudo actualizar la venta.';
+            } finally {
+                $('saveEditVenta').disabled = false;
+            }
+        };
 
         $('abrir').onclick = async () => {
             const fondo = num($('fondo').value);
