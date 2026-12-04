@@ -1230,6 +1230,7 @@
                         <div class="field">
                             <label>Importe cobrado ($)</label>
                             <input class="edit-importe" type="number" min=".01" step=".01" value="${importe.toFixed(2)}" ${manual ? '' : 'readonly'} required>
+                            ${manual ? '<small class="muted edit-price-calculated"></small>' : ''}
                         </div>
                     </div>
                 `;
@@ -1240,13 +1241,27 @@
                 const kgInput = row.querySelector('.edit-kg');
                 const amountInput = row.querySelector('.edit-importe');
 
+                const actualizarPrecioManualEdicion = () => {
+                    if (mode !== 'manual') return;
+                    const kg = num(kgInput.value);
+                    const importe = num(amountInput.value);
+                    const precio = kg > 0 && importe > 0 ? importe / kg : 0;
+                    const salida = row.querySelector('.edit-price-calculated');
+                    if (salida) salida.textContent = precio > 0 ? 'Precio calculado: ' + money(precio) + '/kg' : 'Precio calculado: —';
+                };
+
                 kgInput.addEventListener('input', () => {
                     if (mode === 'peso') {
                         amountInput.value = (num(kgInput.value) * num(row.dataset.price)).toFixed(2);
                     }
+                    actualizarPrecioManualEdicion();
                     actualizarTotalEdicion();
                 });
-                amountInput.addEventListener('input', actualizarTotalEdicion);
+                amountInput.addEventListener('input', () => {
+                    actualizarPrecioManualEdicion();
+                    actualizarTotalEdicion();
+                });
+                actualizarPrecioManualEdicion();
             });
 
             actualizarTotalEdicion();
@@ -1295,7 +1310,8 @@
                     return {
                         id: row.dataset.detailId,
                         cantidad_kg: kg,
-                        subtotal
+                        subtotal,
+                        precio_kg: mode === 'manual' ? subtotal / kg : precio
                     };
                 });
 
@@ -1408,14 +1424,20 @@
             d.querySelector('.modalidad').onchange = () => cambiarModalidad(d);
 
             d.querySelector('.kg').oninput = () => {
-                if (d.querySelector('.modalidad').value === 'peso') {
+                const modalidad = d.querySelector('.modalidad').value;
+                if (modalidad === 'peso') {
                     actualizarImportePorPeso(d);
+                } else if (modalidad === 'manual') {
+                    actualizarPrecioManual(d);
                 }
 
                 calcular();
             };
 
-            d.querySelector('.importe').oninput = calcular;
+            d.querySelector('.importe').oninput = () => {
+                if (d.querySelector('.modalidad').value === 'manual') actualizarPrecioManual(d);
+                calcular();
+            };
 
             d.querySelector('.quitar').onclick = () => {
                 d.remove();
@@ -1452,11 +1474,22 @@
             d.querySelector('.importe').value = (kg * p.precio).toFixed(2);
         }
 
+        function actualizarPrecioManual(d) {
+            const kg = num(d.querySelector('.kg').value);
+            const importe = num(d.querySelector('.importe').value);
+            d.querySelector('.precio').value = kg > 0 && importe > 0
+                ? (importe / kg).toFixed(2)
+                : '';
+        }
+
         function cambiarModalidad(d) {
             const mod = d.querySelector('.modalidad').value;
             const pSel = d.querySelector('.prod');
             const kg = d.querySelector('.kg');
             const imp = d.querySelector('.importe');
+            d.querySelector('.precio').previousElementSibling.textContent = mod === 'manual'
+                ? 'Precio calculado/kg'
+                : 'Precio ref./kg';
 
             if (mod === 'promocion') {
                 const p = catalogo.find(x => x.id === 'clasica' && x.opciones.length);
@@ -1492,6 +1525,7 @@
                     imp.readOnly = false;
                     imp.value = '';
                     imp.placeholder = 'Ingresá el importe cobrado';
+                    actualizarPrecioManual(d);
                 }
             }
 
@@ -1511,8 +1545,11 @@
                 d.querySelector('.modalidad').value = 'peso';
             }
 
-            if (recalc && d.querySelector('.modalidad').value === 'peso') {
+            const modalidad = d.querySelector('.modalidad').value;
+            if (recalc && modalidad === 'peso') {
                 actualizarImportePorPeso(d);
+            } else if (modalidad === 'manual') {
+                actualizarPrecioManual(d);
             }
 
             calcular();
@@ -1557,7 +1594,7 @@
                         : p.nombre,
                     opcion: d.querySelector('.opcion').value,
                     cantidad_kg: kg,
-                    precio_kg: mod === 'promocion' ? 6000 : p.precio,
+                    precio_kg: mod === 'promocion' ? 6000 : mod === 'manual' ? importe / kg : p.precio,
                     subtotal: importe,
                     modalidad_precio: mod
                 });
