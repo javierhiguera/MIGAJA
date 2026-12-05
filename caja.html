@@ -269,7 +269,7 @@
 
         .linea {
             display: grid;
-            grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr auto;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr auto;
             gap: 8px;
             align-items: end;
             margin: 10px 0;
@@ -414,7 +414,6 @@
             .edit-detail {
                 grid-template-columns: 1fr 1fr;
             }
-
             .edit-detail .edit-product {
                 grid-column: 1 / -1;
             }
@@ -786,7 +785,7 @@
                 <h2 id="editVentaTitle">Editar venta presencial</h2>
                 <button id="cancelEditVenta" type="button" class="secondary">Cerrar</button>
             </div>
-            <p class="muted">Corregí el peso real y, para modalidad manual, el importe cobrado. Los precios históricos por kilo se conservan.</p>
+            <p class="muted">Ingresá el peso en gramos (890) o kilogramos (0,890). El importe se calcula con el precio histórico de la venta.</p>
             <div class="grid" style="margin-bottom:14px">
                 <div class="field">
                     <label for="editPagoVenta">Medio de pago</label>
@@ -828,6 +827,32 @@
         }).format(Number(n || 0));
 
         const num = n => Number(n || 0);
+
+        function parsePesoKg(value) {
+            const raw = String(value ?? '').trim().replace(/\\s/g, '').replace(',', '.');
+            if (!raw || !/^\\d+(?:\\.\\d+)?$/.test(raw)) return null;
+
+            const n = Number(raw);
+            if (!Number.isFinite(n) || n <= 0) return null;
+
+            return raw.includes('.') ? n : n / 1000;
+        }
+
+        async function fondoSugerido(fecha) {
+            const prev = await db
+                .from('caja_diaria')
+                .select('efectivo_contado,efectivo_esperado')
+                .lt('fecha', fecha)
+                .order('fecha', { ascending: false })
+                .limit(1)
+                .maybeSingle();
+
+            if (prev.error) throw prev.error;
+
+            return prev.data
+                ? (prev.data.efectivo_contado ?? prev.data.efectivo_esperado ?? 0)
+                : 0;
+        }
 
         let caja = null,
             ventas = [],
@@ -978,24 +1003,9 @@
                 caja = q.data;
 
                 if (!caja) {
-                    ventas = [];
-                    movs = [];
-
                     $('estadoCaja').textContent = 'No hay una caja creada para esta fecha.';
 
-                    const prev = await db
-                        .from('caja_diaria')
-                        .select('efectivo_contado,efectivo_esperado')
-                        .lt('fecha', f)
-                        .order('fecha', { ascending: false })
-                        .limit(1)
-                        .maybeSingle();
-
-                    if (prev.error) throw prev.error;
-
-                    $('fondo').value = prev.data
-                        ? (prev.data.efectivo_contado ?? prev.data.efectivo_esperado ?? 0)
-                        : 0;
+                    $('fondo').value = await fondoSugerido(f);
 
                     $('apertura').classList.remove('hidden');
                     $('abrir').textContent = 'Abrir caja';
@@ -1008,53 +1018,65 @@
                     return;
                 }
 
+                $('estadoCaja').innerHTML = `Caja <b>${escapeHtml(caja.estado)}</b> · ${f}`;
+
                 const estadoCaja = String(caja.estado || '').trim().toLowerCase();
                 const abierta = estadoCaja === 'abierta';
 
-                $('estadoCaja').innerHTML = `Caja <b>${escapeHtml(caja.estado)}</b> · ${f}`;
-
-                // Cargar ventas y movimientos tanto para cajas abiertas como cerradas.
-                // Las cajas cerradas quedan disponibles para consulta histórica.
-                const [v, m] = await Promise.all([
-                    db.from('ventas_local')
-                        .select('id,fecha,medio_pago,total,observaciones,ventas_local_detalles(id,producto_id,producto_nombre,opcion,cantidad_kg,precio_kg,subtotal,modalidad_precio)')
-                        .eq('caja_id', caja.id)
-                        .order('fecha', { ascending: false }),
-
-                    db.from('caja_movimientos')
-                        .select('*')
-                        .eq('caja_id', caja.id)
-                        .order('created_at', { ascending: false })
+                // Consultar primero solo existencia de actividad. Así una caja cerrada
+                // vacía puede mostrar la opción de reapertura sin depender de la carga
+                // de los detalles de ventas.
+                const [vIds, mIds] = await Promise.all([
+                    db.from('ventas_local').select('id').eq('caja_id', caja.id),
+                    db.from('caja_movimientos').select('id').eq('caja_id', caja.id)
                 ]);
 
-                if (v.error) throw v.error;
-                if (m.error) throw m.error;
+                if (vIds.error) throw vIds.error;
+                if (mIds.error) throw mIds.error;
 
-                ventas = v.data || [];
-                movs = m.data || [];
+                const sinActividad = (vIds.data || []).length === 0 && (mIds.data || []).length === 0;
+                const puedeAbrirPorPrimeraVez = !abierta && caja.opened_at == null && sinActividad;
 
-                const sinActividad = ventas.length === 0 && movs.length === 0;
-
-                $('apertura').classList.toggle('hidden', !(estadoCaja === 'cerrada' && sinActividad));
+                $('apertura').classList.toggle('hidden', !puedeAbrirPorPrimeraVez);
                 $('operativa').classList.toggle('hidden', !abierta);
+                $('abrir').textContent = 'Abrir caja';
 
-                if (abierta) {
-                    $('estadoCaja').textContent = `Caja abierta · ${f}`;
-                    $('abrir').textContent = 'Abrir caja';
-                } else if (sinActividad) {
-                    $('estadoCaja').textContent = `La caja del ${f} está cerrada y no tiene ventas ni movimientos. Ingresá el nuevo fondo inicial para reabrirla.`;
-                    $('fondo').value = '0';
-                    $('abrir').textContent = 'Reabrir caja';
-                } else {
-                    $('estadoCaja').textContent = `Caja cerrada · ${f}. Consulta de historial en modo lectura.`;
-                    $('abrir').textContent = 'Abrir caja';
+                if (puedeAbrirPorPrimeraVez) {
+                    ventas = [];
+                    movs = [];
+                    $('estadoCaja').textContent = `La caja del ${f} está cerrada y todavía no registra una apertura. Ingresá el fondo inicial para realizar su primera apertura.`;
+                    $('fondo').value = await fondoSugerido(f);
+                    $('resumen').replaceChildren();
+                    $('ventas').textContent = 'Sin ventas';
+                    $('movimientos').textContent = 'Sin movimientos';
+                    $('cantVentas').textContent = '0 ventas';
+                    return;
                 }
 
-                // Renderiza el historial y los movimientos también cuando la caja está cerrada.
-                render();
-
-                if (abierta && !$('lineas').children.length) {
-                    addLinea();
+                if (abierta) {
+                    const [v, m] = await Promise.all([
+                        db.from('ventas_local')
+                            .select('id,fecha,medio_pago,total,observaciones,ventas_local_detalles(id,producto_id,producto_nombre,opcion,cantidad_kg,precio_kg,subtotal,modalidad_precio)')
+                            .eq('caja_id', caja.id)
+                            .order('fecha', { ascending: false }),
+                        db.from('caja_movimientos').select('*')
+                            .eq('caja_id', caja.id)
+                            .order('created_at', { ascending: false })
+                    ]);
+                    if (v.error) throw v.error;
+                    if (m.error) throw m.error;
+                    ventas = v.data || [];
+                    movs = m.data || [];
+                    render();
+                    if (!$('lineas').children.length) addLinea();
+                } else {
+                    ventas = [];
+                    movs = [];
+                    $('estadoCaja').textContent = `Caja ${caja.estado} · ${f}. La caja ya fue abierta y cerrada, o registra actividad. No se permite una segunda apertura.`;
+                    $('resumen').replaceChildren();
+                    $('ventas').textContent = 'Caja cerrada';
+                    $('movimientos').textContent = 'Caja cerrada';
+                    $('cantVentas').textContent = 'Caja cerrada';
                 }
 
             } catch (e) {
@@ -1236,7 +1258,6 @@
                 const manual = d.modalidad_precio === 'manual';
                 const promo = d.modalidad_precio === 'promocion';
                 const importe = num(d.subtotal);
-
                 return `
                     <div class="edit-detail"
                         data-detail-id="${escapeHtml(d.id)}"
@@ -1244,16 +1265,15 @@
                         data-price="${num(d.precio_kg)}">
                         <div class="field edit-product">
                             <label>${escapeHtml(d.producto_nombre)}${d.opcion ? ' · ' + escapeHtml(d.opcion) : ''}</label>
-                            <small class="muted">${promo ? 'Promoción Clásicas x2' : manual ? 'Importe manual' : 'Por peso'}${!manual && !promo ? ' · Precio histórico: ' + money(d.precio_kg) + '/kg' : ''}</small>
+                            <small class="muted">${promo ? 'Promoción Clásicas x2' : manual ? 'Peso libre' : 'Por peso'}${!manual && !promo ? ' · Precio histórico: ' + money(d.precio_kg) + '/kg' : ''}</small>
                         </div>
                         <div class="field">
-                            <label>Peso (kg)</label>
-                            <input class="edit-kg" type="number" min="${promo ? '2' : manual ? '.001' : '.5'}" step="${promo ? '1' : manual ? 'any' : '.5'}" value="${kg}" ${promo ? 'readonly' : ''} required>
+                            <label>Peso (g o kg)</label>
+                            <input class="edit-kg" type="text" inputmode="decimal" value="${promo ? '2' : kg}" placeholder="Ej. 890 o 0,890" ${promo ? 'readonly' : ''} required>
                         </div>
                         <div class="field">
-                            <label>Importe cobrado ($)</label>
-                            <input class="edit-importe" type="number" min=".01" step=".01" value="${importe.toFixed(2)}" ${manual ? '' : 'readonly'} required>
-                            ${manual ? '<small class="muted edit-price-calculated"></small>' : ''}
+                            <label>Importe calculado ($)</label>
+                            <input class="edit-importe" type="number" value="${importe.toFixed(2)}" readonly required>
                         </div>
                     </div>
                 `;
@@ -1264,36 +1284,23 @@
                 const kgInput = row.querySelector('.edit-kg');
                 const amountInput = row.querySelector('.edit-importe');
 
-                const actualizarPrecioManualEdicion = () => {
-                    if (mode !== 'manual') return;
-
-                    const kg = num(kgInput.value);
-                    const importe = num(amountInput.value);
-                    const precio = kg > 0 && importe > 0 ? importe / kg : 0;
-                    const salida = row.querySelector('.edit-price-calculated');
-
-                    if (salida) {
-                        salida.textContent = precio > 0
-                            ? 'Precio calculado: ' + money(precio) + '/kg'
-                            : 'Precio calculado: —';
+                const actualizarImporteEdicion = () => {
+                    if (mode === 'promocion') {
+                        amountInput.value = '12000.00';
+                        actualizarTotalEdicion();
+                        return;
                     }
+
+                    const kg = parsePesoKg(kgInput.value);
+                    const precioHistorico = num(row.dataset.price);
+                    amountInput.value = kg && precioHistorico > 0
+                        ? (kg * precioHistorico).toFixed(2)
+                        : '';
+                    actualizarTotalEdicion();
                 };
 
-                kgInput.addEventListener('input', () => {
-                    if (mode === 'peso') {
-                        amountInput.value = (num(kgInput.value) * num(row.dataset.price)).toFixed(2);
-                    }
-
-                    actualizarPrecioManualEdicion();
-                    actualizarTotalEdicion();
-                });
-
-                amountInput.addEventListener('input', () => {
-                    actualizarPrecioManualEdicion();
-                    actualizarTotalEdicion();
-                });
-
-                actualizarPrecioManualEdicion();
+                kgInput.addEventListener('input', actualizarImporteEdicion);
+                actualizarImporteEdicion();
             });
 
             actualizarTotalEdicion();
@@ -1307,7 +1314,6 @@
 
         $('cancelEditVenta').onclick = cerrarEdicionVenta;
         $('cancelEditVentaBottom').onclick = cerrarEdicionVenta;
-
         $('editVentaModal').addEventListener('click', e => {
             if (e.target === $('editVentaModal')) cerrarEdicionVenta();
         });
@@ -1320,44 +1326,30 @@
 
                 const detalles = [...$('editVentaDetalles').querySelectorAll('.edit-detail')].map(row => {
                     const mode = row.dataset.mode;
-                    const kg = Number(row.querySelector('.edit-kg').value);
-                    const subtotal = Number(row.querySelector('.edit-importe').value);
+                    const kg = mode === 'promocion' ? 2 : parsePesoKg(row.querySelector('.edit-kg').value);
                     const precio = num(row.dataset.price);
+                    const subtotal = mode === 'promocion' ? 12000 : (kg && precio > 0 ? kg * precio : NaN);
 
-                    if (!Number.isFinite(kg) || kg <= 0) {
-                        throw Error('Ingresá un peso válido.');
-                    }
-
-                    if (!Number.isFinite(subtotal) || subtotal <= 0) {
-                        throw Error('Ingresá un importe cobrado válido.');
-                    }
+                    if (!Number.isFinite(kg) || kg <= 0) throw Error('Ingresá un peso válido. Los enteros se interpretan como gramos y los decimales como kilogramos.');
+                    if (!Number.isFinite(subtotal) || subtotal <= 0) throw Error('No se pudo calcular el importe con el precio histórico.');
 
                     if (mode === 'peso') {
                         if (kg < .5 || Math.abs(kg * 2 - Math.round(kg * 2)) > .000001) {
-                            throw Error('Usá incrementos de 0,5 kg: 0,5 / 1 / 1,5 / 2, etc.');
+                            throw Error('Usá incrementos de 0,5 kg: 500 g / 1 kg / 1,5 kg / 2 kg, etc.');
                         }
-
-                        if (Math.abs(subtotal - kg * precio) > .01) {
-                            throw Error('El importe por peso no coincide con el precio histórico del producto.');
-                        }
-
                     } else if (mode === 'promocion') {
-                        if (kg !== 2 || Math.abs(subtotal - 12000) > .001) {
-                            throw Error('La promoción requiere 2 kg e importe fijo de $12.000.');
-                        }
+                        if (kg !== 2) throw Error('La promoción requiere 2 kg e importe fijo de $12.000.');
                     }
 
                     return {
                         id: row.dataset.detailId,
                         cantidad_kg: kg,
                         subtotal,
-                        precio_kg: mode === 'manual' ? subtotal / kg : precio
+                        precio_kg: precio
                     };
                 });
 
-                if (!detalles.length) {
-                    throw Error('La venta no tiene detalles para editar.');
-                }
+                if (!detalles.length) throw Error('La venta no tiene detalles para editar.');
 
                 $('saveEditVenta').disabled = true;
                 $('editVentaError').textContent = '';
@@ -1374,115 +1366,79 @@
                 cerrarEdicionVenta();
                 await recalcularCaja();
                 await cargar();
-
                 alert('Venta actualizada correctamente.');
 
             } catch (e) {
                 $('editVentaError').textContent = e.message || 'No se pudo actualizar la venta.';
-
             } finally {
                 $('saveEditVenta').disabled = false;
             }
         };
 
-        // Apertura protegida:
-        // - No permite abrir una caja que ya está abierta.
-        // - Solo permite reabrir una caja cerrada si no tiene ventas ni movimientos.
-        // - Verifica nuevamente la actividad directamente en Supabase antes del UPDATE.
         $('abrir').onclick = async () => {
-            try {
-                const fondo = Number($('fondo').value);
+            const fondo = Number($('fondo').value);
 
-                if (!Number.isFinite(fondo) || fondo < 0) {
-                    throw Error('Ingresá un fondo inicial válido.');
-                }
-
-                let resultado;
-
-                if (caja) {
-                    const estadoActual = String(caja.estado || '').trim().toLowerCase();
-
-                    if (estadoActual === 'abierta') {
-                        throw Error('La caja ya está abierta.');
-                    }
-
-                    if (estadoActual !== 'cerrada') {
-                        throw Error('No se puede abrir una caja con este estado.');
-                    }
-
-                    // Segunda comprobación para impedir la reapertura de cajas con actividad.
-                    const [ventasExistentes, movimientosExistentes] = await Promise.all([
-                        db
-                            .from('ventas_local')
-                            .select('id')
-                            .eq('caja_id', caja.id)
-                            .limit(1),
-
-                        db
-                            .from('caja_movimientos')
-                            .select('id')
-                            .eq('caja_id', caja.id)
-                            .limit(1)
-                    ]);
-
-                    if (ventasExistentes.error) throw ventasExistentes.error;
-                    if (movimientosExistentes.error) throw movimientosExistentes.error;
-
-                    if (
-                        (ventasExistentes.data || []).length > 0 ||
-                        (movimientosExistentes.data || []).length > 0
-                    ) {
-                        throw Error('No se puede reabrir esta caja porque tiene ventas o movimientos registrados.');
-                    }
-
-                    resultado = await db
-                        .from('caja_diaria')
-                        .update({
-                            fondo_inicial: fondo,
-                            efectivo_esperado: fondo,
-                            efectivo_contado: null,
-                            diferencia: null,
-                            total_ventas: 0,
-                            ventas_efectivo: 0,
-                            ventas_transferencia: 0,
-                            total_egresos: 0,
-                            estado: 'abierta',
-                            closed_at: null
-                        })
-                        .eq('id', caja.id)
-                        .eq('estado', 'cerrada')
-                        .select('id')
-                        .maybeSingle();
-
-                    if (resultado.error) throw resultado.error;
-
-                    if (!resultado.data) {
-                        throw Error('La caja no pudo reabrirse. Su estado pudo haber cambiado; actualizá la pantalla.');
-                    }
-
-                } else {
-                    resultado = await db
-                        .from('caja_diaria')
-                        .insert({
-                            fecha: $('fecha').value,
-                            fondo_inicial: fondo,
-                            efectivo_esperado: fondo,
-                            total_ventas: 0,
-                            ventas_efectivo: 0,
-                            ventas_transferencia: 0,
-                            total_egresos: 0,
-                            estado: 'abierta',
-                            created_by: ADMIN_UID
-                        });
-
-                    if (resultado.error) throw resultado.error;
-                }
-
-                await cargar();
-
-            } catch (e) {
-                alert(e.message || 'No se pudo abrir la caja.');
+            if (!Number.isFinite(fondo) || fondo < 0) {
+                return alert('Ingresá un fondo inicial válido.');
             }
+
+            const openedAt = new Date().toISOString();
+            let resultado;
+
+            if (caja) {
+                const estadoActual = String(caja.estado || '').trim().toLowerCase();
+
+                if (!['cerrada', 'cerrado'].includes(estadoActual) || caja.opened_at != null) {
+                    return alert('Esta caja ya tuvo su primera apertura. No se permite reabrirla.');
+                }
+
+                resultado = await db
+                    .from('caja_diaria')
+                    .update({
+                        fondo_inicial: fondo,
+                        efectivo_esperado: fondo,
+                        efectivo_contado: null,
+                        diferencia: null,
+                        estado: 'abierta',
+                        opened_at: openedAt,
+                        closed_at: null
+                    })
+                    .eq('id', caja.id)
+                    .eq('estado', caja.estado)
+                    .is('opened_at', null)
+                    .select('id')
+                    .maybeSingle();
+            } else {
+                resultado = await db
+                    .from('caja_diaria')
+                    .insert({
+                        fecha: $('fecha').value,
+                        fondo_inicial: fondo,
+                        efectivo_esperado: fondo,
+                        total_ventas: 0,
+                        ventas_efectivo: 0,
+                        ventas_transferencia: 0,
+                        total_egresos: 0,
+                        estado: 'abierta',
+                        opened_at: openedAt,
+                        created_by: ADMIN_UID
+                    })
+                    .select('id')
+                    .single();
+            }
+
+            if (resultado.error) {
+                alert(resultado.error.message);
+                return;
+            }
+
+            if (!resultado.data) {
+                alert('La caja cambió de estado o ya fue abierta. Actualizá la pantalla.');
+                await cargar();
+                return;
+            }
+
+            await cargar();
         };
 
         function addLinea() {
@@ -1510,24 +1466,19 @@
                     <label>Modalidad</label>
                     <select class="modalidad">
                         <option value="peso">Por peso</option>
-                        <option value="manual">Importe manual</option>
+                        <option value="manual">Peso libre</option>
                         <option value="promocion">Clásicas x2</option>
                     </select>
                 </div>
 
                 <div class="field">
-                    <label>Peso (kg)</label>
-                    <input class="kg" type="number" min=".5" step=".5" value=".5" required>
-                </div>
-
-                <div class="field precio-field hidden">
-                    <label>Precio calculado por kg ($)</label>
-                    <input class="precio" type="number" readonly placeholder="Se calcula automáticamente">
+                    <label>Peso (g o kg)</label>
+                    <input class="kg" type="text" inputmode="decimal" value="500" placeholder="Ej. 890 o 0,890" required>
                 </div>
 
                 <div class="field">
-                    <label>Importe cobrado ($)</label>
-                    <input class="importe" type="number" min=".01" step=".01" placeholder="Ingresá el importe cobrado">
+                    <label>Importe calculado ($)</label>
+                    <input class="importe" type="number" readonly>
                 </div>
 
                 <button class="danger quitar" type="button">Quitar</button>
@@ -1539,27 +1490,9 @@
             d.querySelector('.modalidad').onchange = () => cambiarModalidad(d);
 
             d.querySelector('.kg').oninput = () => {
-                const modalidad = d.querySelector('.modalidad').value;
-
-                if (modalidad === 'peso') {
-                    actualizarImportePorPeso(d);
-                } else if (modalidad === 'manual') {
-                    actualizarPrecioManual(d);
-                }
-
+                actualizarImportePorPeso(d);
                 calcular();
             };
-
-            const recalcularPorImporte = () => {
-                if (d.querySelector('.modalidad').value === 'manual') {
-                    actualizarPrecioManual(d);
-                }
-
-                calcular();
-            };
-
-            d.querySelector('.importe').oninput = recalcularPorImporte;
-            d.querySelector('.importe').onchange = recalcularPorImporte;
 
             d.querySelector('.quitar').onclick = () => {
                 d.remove();
@@ -1586,9 +1519,15 @@
 
         function actualizarImportePorPeso(d) {
             const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
-            const kg = num(d.querySelector('.kg').value);
+            const modalidad = d.querySelector('.modalidad').value;
+            const kg = modalidad === 'promocion' ? 2 : parsePesoKg(d.querySelector('.kg').value);
 
-            if (!p || kg <= 0) {
+            if (modalidad === 'promocion') {
+                d.querySelector('.importe').value = '12000.00';
+                return;
+            }
+
+            if (!p || !kg) {
                 d.querySelector('.importe').value = '';
                 return;
             }
@@ -1596,34 +1535,11 @@
             d.querySelector('.importe').value = (kg * p.precio).toFixed(2);
         }
 
-        function actualizarPrecioManual(d) {
-            const kg = Number(d.querySelector('.kg').value);
-            const importe = Number(d.querySelector('.importe').value);
-            const precioInput = d.querySelector('.precio');
-            const precioField = d.querySelector('.precio-field');
-
-            precioField.classList.remove('hidden');
-
-            const valido = Number.isFinite(kg) && kg > 0 &&
-                Number.isFinite(importe) && importe > 0;
-
-            const precio = valido ? importe / kg : null;
-
-            precioInput.value = precio === null ? '' : precio.toFixed(2);
-            precioInput.title = precio === null
-                ? 'Ingresá el peso y el importe cobrado'
-                : `Precio calculado: ${money(precio)} por kg`;
-        }
-
         function cambiarModalidad(d) {
             const mod = d.querySelector('.modalidad').value;
             const pSel = d.querySelector('.prod');
             const kg = d.querySelector('.kg');
             const imp = d.querySelector('.importe');
-            const precioField = d.querySelector('.precio-field');
-
-            precioField.classList.toggle('hidden', mod !== 'manual');
-            d.querySelector('.precio').previousElementSibling.textContent = 'Precio calculado por kg ($)';
 
             if (mod === 'promocion') {
                 const p = catalogo.find(x => x.id === 'clasica' && x.opciones.length);
@@ -1636,34 +1552,24 @@
 
                 pSel.value = 'clasica';
                 pSel.disabled = true;
-                kg.value = '2';
+                kg.value = '2000';
                 kg.disabled = true;
-                kg.step = '1';
-                d.querySelector('.precio').value = '';
-                imp.value = 12000;
-                imp.readOnly = true;
-
+                imp.value = '12000.00';
             } else {
                 pSel.disabled = false;
                 kg.disabled = false;
-                kg.min = mod === 'peso' ? '.5' : '.001';
-                kg.step = mod === 'peso' ? '.5' : 'any';
 
                 if (mod === 'peso') {
-                    if (num(kg.value) < .5) kg.value = '.5';
-
-                    imp.readOnly = true;
-                    actualizarImportePorPeso(d);
-
-                } else {
-                    imp.readOnly = false;
-                    imp.value = '';
-                    imp.placeholder = 'Ingresá el importe cobrado';
-                    actualizarPrecioManual(d);
+                    const actual = parsePesoKg(kg.value);
+                    if (!actual || actual < .5) kg.value = '500';
+                    else if (Math.abs(actual * 2 - Math.round(actual * 2)) > .000001) {
+                        kg.value = String(Math.max(.5, Math.round(actual * 2) / 2));
+                    }
                 }
             }
 
             actualizarOpciones(d);
+            actualizarImportePorPeso(d);
             calcular();
         }
 
@@ -1673,24 +1579,12 @@
             if (!p) return;
 
             actualizarOpciones(d);
-            d.querySelector('.precio').value = '';
-            d.querySelector('.precio-field').classList.toggle(
-                'hidden',
-                d.querySelector('.modalidad').value !== 'manual'
-            );
 
             if (d.querySelector('.modalidad').value === 'promocion' && p.id !== 'clasica') {
                 d.querySelector('.modalidad').value = 'peso';
             }
 
-            const modalidad = d.querySelector('.modalidad').value;
-
-            if (recalc && modalidad === 'peso') {
-                actualizarImportePorPeso(d);
-            } else if (modalidad === 'manual') {
-                actualizarPrecioManual(d);
-            }
-
+            actualizarImportePorPeso(d);
             calcular();
         }
 
@@ -1700,32 +1594,26 @@
             for (const d of $('lineas').children) {
                 const mod = d.querySelector('.modalidad').value;
                 const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
-                const raw = d.querySelector('.kg').value.trim();
-                const kg = raw === '' ? null : Number(raw);
+                const kg = mod === 'promocion' ? 2 : parsePesoKg(d.querySelector('.kg').value);
                 const importe = Number(d.querySelector('.importe').value);
 
-                if (!p) {
-                    throw Error('Seleccioná un producto válido.');
-                }
+                if (!p) throw Error('Seleccioná un producto válido.');
 
-                if (!Number.isFinite(importe) || importe <= 0) {
-                    throw Error('Ingresá un importe cobrado mayor que cero.');
-                }
-
-                if (kg === null || !Number.isFinite(kg) || kg <= 0) {
-                    throw Error('Ingresá el peso real de la venta.');
+                if (!kg || !Number.isFinite(kg) || kg <= 0) {
+                    throw Error('Ingresá un peso válido. Los enteros se interpretan como gramos y los decimales como kilogramos.');
                 }
 
                 if (mod === 'peso' && (kg < .5 || Math.abs(kg * 2 - Math.round(kg * 2)) > .000001)) {
-                    throw Error('Usá incrementos de 0,5 kg: 0,5 / 1 / 1,5 / 2, etc.');
+                    throw Error('Usá incrementos de 0,5 kg: 500 g / 1 kg / 1,5 kg / 2 kg, etc.');
                 }
 
-                if (mod === 'promocion' && (p.id !== 'clasica' || kg !== 2 || importe !== 12000)) {
+                if (mod === 'promocion' && (p.id !== 'clasica' || kg !== 2 || Math.abs(importe - 12000) > .001)) {
                     throw Error('La promoción requiere Clásica, 2 kg e importe fijo de $12.000.');
                 }
 
-                if (mod === 'peso' && Math.abs(importe - kg * p.precio) > .01) {
-                    throw Error('El importe por peso no coincide con el precio del producto.');
+                const subtotalEsperado = mod === 'promocion' ? 12000 : kg * p.precio;
+                if (!Number.isFinite(importe) || importe <= 0 || Math.abs(importe - subtotalEsperado) > .01) {
+                    throw Error('El importe calculado no coincide con el precio vigente del producto.');
                 }
 
                 arr.push({
@@ -1735,19 +1623,13 @@
                         : p.nombre,
                     opcion: d.querySelector('.opcion').value,
                     cantidad_kg: kg,
-                    precio_kg: mod === 'promocion'
-                        ? 6000
-                        : mod === 'manual'
-                            ? importe / kg
-                            : p.precio,
-                    subtotal: importe,
+                    precio_kg: mod === 'promocion' ? 6000 : p.precio,
+                    subtotal: subtotalEsperado,
                     modalidad_precio: mod
                 });
             }
 
-            if (!arr.length) {
-                throw Error('Agregá al menos un producto.');
-            }
+            if (!arr.length) throw Error('Agregá al menos un producto.');
 
             return arr;
         }
