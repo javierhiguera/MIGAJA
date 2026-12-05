@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -85,13 +86,15 @@ td{color:var(--text)}td button{margin:2px}
 .report-box h3{margin-bottom:10px}
 .notice{padding:12px;border:1px solid var(--border);border-radius:9px;background:#191919;color:var(--muted);font-size:.875rem;margin:12px 0}
 .notice.error{color:#FFB5AA;border-color:#8D4036}
+.finance-table td:last-child,.finance-table th:last-child{text-align:right}
+.positive{color:#D1E535!important}.negative{color:#FF8D80!important}
 @media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){body{padding:10px 8px}.card{padding:14px}.topbar{align-items:flex-start}.top-actions{width:100%}.top-actions>*{flex:1}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-datos{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar input{min-width:100%}.toolbar button{width:100%}.stats{gap:8px}.stat{padding:11px}.stat-value{font-size:1.2rem}.pedido{padding:13px}.actions button{flex:1}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.modal{margin:15px auto;padding:16px}.report-grid{grid-template-columns:1fr}}
 @media print{
 body{background:#fff;color:#000;padding:0}
 .no-print,#login,.actions,.tabs{display:none!important}
 #app{display:block!important}
-.panel{display:block!important}
+.panel{display:none!important}.panel.active{display:block!important}
 .card,.pedido,.producto-card{background:#fff;color:#000;box-shadow:none;border:1px solid #ccc}
 h1,h2,h3,.cliente-nombre,.total,.stat-value,th,td,.dato strong{color:#000}
 .muted,.dato small,.pedido-id,.fecha{color:#444}
@@ -101,6 +104,8 @@ h1,h2,h3,.cliente-nombre,.total,.stat-value,th,td,.dato strong{color:#000}
 body.imprimir-dia #app>section:first-child,
 body.imprimir-dia .tabs,
 body.imprimir-dia #panel-productos,
+body.imprimir-dia #panel-historial,
+body.imprimir-dia #panel-finanzas,
 body.imprimir-dia #panel-reportes,
 body.imprimir-dia .footer-note{display:none!important}
 body.imprimir-dia #panel-pedidos{display:block!important}
@@ -109,8 +114,7 @@ body.imprimir-dia #panel-pedidos>#panelResumenDiario{display:block!important;bor
 body.imprimir-dia #panelResumenDiario .no-print{display:none!important}
 body.imprimir-dia #panelResumenDiario .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 body.imprimir-dia #panelResumenDiario table{font-size:11px}
-body.imprimir-dia #panelResumenDiario th,
-body.imprimir-dia #panelResumenDiario td{color:#000!important;background:#fff!important;border:1px solid #ccc}
+body.imprimir-dia #panelResumenDiario th,body.imprimir-dia #panelResumenDiario td{color:#000!important;background:#fff!important;border:1px solid #ccc}
 }
 </style>
 </head>
@@ -144,22 +148,25 @@ body.imprimir-dia #panelResumenDiario td{color:#000!important;background:#fff!im
     <div class="stat"><span class="stat-label">Promedio por operación</span><strong class="stat-value" id="statPromedio">$0</strong><span class="stat-detail">Pedidos y ventas locales</span></div>
     <div class="stat"><span class="stat-label">Pedidos de aplicación</span><strong class="stat-value" id="statPedidos">0</strong></div>
     <div class="stat"><span class="stat-label">Ventas presenciales</span><strong class="stat-value" id="statCantidadLocal">0</strong></div>
-    <div class="stat"><span class="stat-label">Pendientes</span><strong class="stat-value" id="statPendientes">0</strong></div>
-    <div class="stat"><span class="stat-label">Cancelados</span><strong class="stat-value" id="statCancelados">0</strong></div>
+    <div class="stat"><span class="stat-label">Pendientes de hoy</span><strong class="stat-value" id="statPendientes">0</strong></div>
+    <div class="stat"><span class="stat-label">Cancelados de hoy</span><strong class="stat-value" id="statCancelados">0</strong></div>
   </div>
   <div id="resumenEstados" class="status-summary"></div>
   <div id="estadoCarga" class="notice">Los datos se actualizan al ingresar y al presionar Actualizar.</div>
 </section>
 
 <nav class="tabs no-print">
-  <button class="active" data-tab="pedidos" type="button">Pedidos</button>
+  <button class="active" data-tab="pedidos" type="button">Pedidos de hoy</button>
+  <button data-tab="historial" type="button">Historial de pedidos</button>
   <button data-tab="productos" type="button">Productos</button>
-  <button data-tab="reportes" type="button">Estadísticas y facturación</button>
+  <button data-tab="finanzas" type="button">Finanzas</button>
+  <button data-tab="reportes" type="button">Estadísticas</button>
 </nav>
 
 <section id="panel-pedidos" class="panel active">
   <div class="card no-print">
-    <h2>Buscar y filtrar pedidos</h2>
+    <h2>Pedidos del día</h2>
+    <p class="muted">Esta lista contiene exclusivamente pedidos creados durante el día actual en Argentina. Para consultar fechas anteriores, utilizá Historial de pedidos.</p>
     <div class="toolbar">
       <input type="search" id="busqueda" placeholder="Buscar cliente, teléfono o ID...">
       <button id="btnExportar" class="btn-dark" type="button">Exportar CSV</button>
@@ -170,27 +177,21 @@ body.imprimir-dia #panelResumenDiario td{color:#000!important;background:#fff!im
       <div class="filter"><label for="fEstado">Estado</label><select id="fEstado"><option value="">Todos</option></select></div>
       <div class="filter"><label for="fModalidad">Modalidad</label><select id="fModalidad"><option value="">Todas</option></select></div>
       <div class="filter"><label for="fPago">Medio de pago</label><select id="fPago"><option value="">Todos</option></select></div>
-      <div class="filter"><label for="fDesde">Desde</label><input type="date" id="fDesde"></div>
-      <div class="filter"><label for="fHasta">Hasta</label><input type="date" id="fHasta"></div>
     </div>
   </div>
 
   <div class="card" id="panelResumenDiario">
     <h2>Resumen diario de pedidos</h2>
-    <p class="muted">Los pedidos cancelados se muestran por separado. Los egresos de caja se descuentan de las ventas para calcular el neto diario por medio de pago.</p>
+    <p class="muted">Este resumen corresponde a pedidos de aplicación. El resumen financiero completo, incluidas ventas presenciales e ingresos y egresos, se encuentra en Finanzas.</p>
     <div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
-      <div class="filter">
-        <label for="fechaResumen">Fecha de consulta</label>
-        <input type="date" id="fechaResumen">
-      </div>
+      <div class="filter"><label for="fechaResumen">Fecha de consulta</label><input type="date" id="fechaResumen"></div>
     </div>
     <div class="toolbar no-print">
       <button id="btnHoy" type="button">Hoy</button>
       <button id="btnResumenCSV" class="btn-dark" type="button">Exportar día CSV</button>
       <button id="btnImprimirDia" class="btn-secondary" type="button">Imprimir día</button>
     </div>
-
-    <h3 class="seccion">Pedidos y ventas</h3>
+    <h3 class="seccion">Pedidos de aplicación</h3>
     <div class="stats">
       <div class="stat"><span class="stat-label">Pedidos registrados</span><strong class="stat-value" id="diaCantidad">0</strong></div>
       <div class="stat"><span class="stat-label">Ventas no canceladas</span><strong class="stat-value" id="diaTotal">$0</strong></div>
@@ -199,34 +200,47 @@ body.imprimir-dia #panelResumenDiario td{color:#000!important;background:#fff!im
       <div class="stat"><span class="stat-label">Cancelados</span><strong class="stat-value" id="diaCancelados">0</strong></div>
       <div class="stat"><span class="stat-label">Pendientes</span><strong class="stat-value" id="diaPendientes">0</strong></div>
     </div>
-
     <h3 class="seccion">Egresos registrados en caja</h3>
     <div class="stats">
       <div class="stat"><span class="stat-label">Egresos en efectivo</span><strong class="stat-value" id="diaEgresosEfectivo">$0</strong></div>
       <div class="stat"><span class="stat-label">Egresos por transferencia</span><strong class="stat-value" id="diaEgresosTransferencia">$0</strong></div>
       <div class="stat"><span class="stat-label">Total de egresos</span><strong class="stat-value" id="diaEgresosTotal">$0</strong></div>
     </div>
-
-    <h3 class="seccion">Neto del día después de egresos</h3>
+    <h3 class="seccion">Neto de pedidos de aplicación después de egresos</h3>
     <div class="stats">
-      <div class="stat"><span class="stat-label">Neto en efectivo</span><strong class="stat-value" id="diaNetoEfectivo">$0</strong><span class="stat-detail">Ventas efectivo − egresos efectivo</span></div>
-      <div class="stat"><span class="stat-label">Neto en transferencia</span><strong class="stat-value" id="diaNetoTransferencia">$0</strong><span class="stat-detail">Ventas transferencia − egresos transferencia</span></div>
-      <div class="stat"><span class="stat-label">Neto total del día</span><strong class="stat-value" id="diaNetoTotal">$0</strong><span class="stat-detail">Ventas no canceladas − egresos</span></div>
+      <div class="stat"><span class="stat-label">Neto en efectivo</span><strong class="stat-value" id="diaNetoEfectivo">$0</strong></div>
+      <div class="stat"><span class="stat-label">Neto en transferencia</span><strong class="stat-value" id="diaNetoTransferencia">$0</strong></div>
+      <div class="stat"><span class="stat-label">Neto total</span><strong class="stat-value" id="diaNetoTotal">$0</strong></div>
     </div>
-
-    <div class="seccion">
-      <h3>Operaciones del día</h3>
-      <div id="tablaResumenDiario" class="table-wrap"></div>
-    </div>
-    <div class="seccion">
-      <h3>Movimientos de caja del día</h3>
-      <div id="tablaMovimientosDiarios" class="table-wrap"></div>
-    </div>
+    <div class="seccion"><h3>Operaciones del día</h3><div id="tablaResumenDiario" class="table-wrap"></div></div>
+    <div class="seccion"><h3>Movimientos de caja del día</h3><div id="tablaMovimientosDiarios" class="table-wrap"></div></div>
   </div>
 
   <div class="card">
-    <div class="results-line"><strong>Pedidos de aplicación</strong><span id="contadorResultados">Cargando...</span></div>
+    <div class="results-line"><strong>Pedidos de aplicación de hoy</strong><span id="contadorResultados">Cargando...</span></div>
     <div id="lista" class="mensaje">Cargando pedidos...</div>
+  </div>
+</section>
+
+<section id="panel-historial" class="panel">
+  <div class="card">
+    <h2>Historial de pedidos</h2>
+    <p class="muted">Consulta de pedidos de fechas anteriores. Los registros históricos no se eliminan ni se mezclan con la lista operativa del día.</p>
+    <div class="filters">
+      <div class="filter"><label for="histDesde">Desde</label><input type="date" id="histDesde"></div>
+      <div class="filter"><label for="histHasta">Hasta</label><input type="date" id="histHasta"></div>
+      <div class="filter"><label for="histEstado">Estado</label><select id="histEstado"><option value="">Todos</option></select></div>
+      <div class="filter"><label for="histModalidad">Modalidad</label><select id="histModalidad"><option value="">Todas</option></select></div>
+      <div class="filter"><label for="histPago">Medio de pago</label><select id="histPago"><option value="">Todos</option></select></div>
+    </div>
+    <div class="toolbar no-print">
+      <input type="search" id="histBusqueda" placeholder="Buscar cliente, teléfono o ID...">
+      <button id="btnHistorialFiltrar" type="button">Buscar</button>
+      <button id="btnHistorialLimpiar" class="btn-secondary" type="button">Limpiar filtros</button>
+      <button id="btnHistorialCSV" class="btn-dark" type="button">Exportar CSV</button>
+    </div>
+    <div class="results-line"><strong>Pedidos anteriores</strong><span id="historialContador">0 resultados</span></div>
+    <div id="listaHistorial"></div>
   </div>
 </section>
 
@@ -245,6 +259,49 @@ body.imprimir-dia #panelResumenDiario td{color:#000!important;background:#fff!im
   </div>
 </section>
 
+<section id="panel-finanzas" class="panel">
+  <div class="card">
+    <h2>Finanzas</h2>
+    <p class="muted">Los importes corresponden al período seleccionado. Las ventas de aplicación, las ventas presenciales y los movimientos de caja se calculan por separado. Los ingresos manuales no se consideran ventas.</p>
+    <div class="filters">
+      <div class="filter"><label for="finDesde">Desde</label><input type="date" id="finDesde"></div>
+      <div class="filter"><label for="finHasta">Hasta</label><input type="date" id="finHasta"></div>
+      <div class="filter"><label for="finPago">Medio de pago</label><select id="finPago"><option value="">Todos</option><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option></select></div>
+    </div>
+    <div class="toolbar no-print">
+      <button id="btnFinHoy" type="button">Hoy</button>
+      <button id="btnFinMes" class="btn-secondary" type="button">Este mes</button>
+      <button id="btnFinAplicar" type="button">Aplicar período</button>
+      <button id="btnFinCSV" class="btn-dark" type="button">Exportar finanzas CSV</button>
+    </div>
+    <div class="notice">El neto del período es un resultado financiero calculado: ventas de aplicación + ventas presenciales + ingresos registrados − egresos registrados. No representa necesariamente el saldo real disponible en caja o banco.</div>
+
+    <h3 class="seccion">Resumen por medio de pago</h3>
+    <div id="tablaFinanzas" class="table-wrap"></div>
+
+    <h3 class="seccion">Indicadores del período</h3>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">Ventas de aplicación</span><strong class="stat-value" id="finApp">$0</strong></div>
+      <div class="stat"><span class="stat-label">Ventas presenciales</span><strong class="stat-value" id="finLocal">$0</strong></div>
+      <div class="stat"><span class="stat-label">Ingresos registrados</span><strong class="stat-value" id="finIngresos">$0</strong></div>
+      <div class="stat"><span class="stat-label">Egresos registrados</span><strong class="stat-value" id="finEgresos">$0</strong></div>
+      <div class="stat"><span class="stat-label">Neto del período</span><strong class="stat-value" id="finNeto">$0</strong></div>
+      <div class="stat"><span class="stat-label">Operaciones de venta</span><strong class="stat-value" id="finOperaciones">0</strong></div>
+      <div class="stat"><span class="stat-label">Promedio por operación</span><strong class="stat-value" id="finPromedio">$0</strong></div>
+      <div class="stat"><span class="stat-label">Pedidos cancelados</span><strong class="stat-value" id="finCancelados">0</strong></div>
+    </div>
+
+    <h3 class="seccion">Comparación de ventas</h3>
+    <div id="tablaComparacionFinanzas" class="table-wrap"></div>
+
+    <h3 class="seccion">Evolución diaria</h3>
+    <div id="tablaEvolucionFinanzas" class="table-wrap"></div>
+
+    <h3 class="seccion">Movimientos incluidos en el período</h3>
+    <div id="tablaMovimientosFinanzas" class="table-wrap"></div>
+  </div>
+</section>
+
 <section id="panel-reportes" class="panel">
   <div class="card">
     <h2>Estadísticas y facturación interna</h2>
@@ -259,7 +316,6 @@ body.imprimir-dia #panelResumenDiario td{color:#000!important;background:#fff!im
       <button id="btnExportarReporte" class="btn-dark" type="button">Exportar reporte CSV</button>
       <button id="btnImprimirReporte" class="btn-secondary" type="button">Imprimir reporte</button>
     </div>
-
     <div class="stats">
       <div class="stat"><span class="stat-label">Ventas totales</span><strong class="stat-value" id="repVentas">$0</strong></div>
       <div class="stat"><span class="stat-label">Ventas aplicación</span><strong class="stat-value" id="repApp">$0</strong></div>
@@ -270,36 +326,13 @@ body.imprimir-dia #panelResumenDiario td{color:#000!important;background:#fff!im
       <div class="stat"><span class="stat-label">Kg vendidos</span><strong class="stat-value" id="repKg">0 kg</strong></div>
       <div class="stat"><span class="stat-label">Pedidos cancelados</span><strong class="stat-value" id="repCancelados">0</strong></div>
     </div>
-
-    <div class="seccion">
-      <h3>Ventas e ingresos por medio de pago</h3>
-      <div id="tablaMedios" class="table-wrap"></div>
-    </div>
-    <div class="seccion">
-      <h3>Movimientos de caja: ingresos, egresos y retiros</h3>
-      <p class="muted">No se agregan a las ventas. Se presentan como movimientos independientes.</p>
-      <div id="tablaMovimientos" class="table-wrap"></div>
-    </div>
-    <div class="seccion">
-      <h3>Ventas por producto</h3>
-      <div id="ventasProductos" class="table-wrap"></div>
-    </div>
-    <div class="seccion">
-      <h3>Distribución por estado</h3>
-      <div id="ventasEstados" class="status-summary"></div>
-    </div>
-    <div class="seccion">
-      <h3>Distribución por modalidad</h3>
-      <div id="ventasModalidades" class="status-summary"></div>
-    </div>
-    <div class="seccion">
-      <h3>Pedidos del período</h3>
-      <div id="tablaPedidosPeriodo" class="table-wrap"></div>
-    </div>
-    <div class="seccion">
-      <h3>Ventas presenciales del período</h3>
-      <div id="tablaVentasLocales" class="table-wrap"></div>
-    </div>
+    <div class="seccion"><h3>Ventas por medio de pago</h3><div id="tablaMedios" class="table-wrap"></div></div>
+    <div class="seccion"><h3>Movimientos de caja: ingresos, egresos y retiros</h3><p class="muted">No se agregan a las ventas. Se presentan como movimientos independientes.</p><div id="tablaMovimientos" class="table-wrap"></div></div>
+    <div class="seccion"><h3>Ventas por producto</h3><div id="ventasProductos" class="table-wrap"></div></div>
+    <div class="seccion"><h3>Distribución por estado</h3><div id="ventasEstados" class="status-summary"></div></div>
+    <div class="seccion"><h3>Distribución por modalidad</h3><div id="ventasModalidades" class="status-summary"></div></div>
+    <div class="seccion"><h3>Pedidos del período</h3><div id="tablaPedidosPeriodo" class="table-wrap"></div></div>
+    <div class="seccion"><h3>Ventas presenciales del período</h3><div id="tablaVentasLocales" class="table-wrap"></div></div>
     <div id="erroresReporte"></div>
   </div>
 </section>
@@ -350,26 +383,64 @@ const supabaseAdmin=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const ESTADOS=["pendiente","confirmado","en preparación","listo","entregado","cancelado"];
 const MEDIOS=["Efectivo","Transferencia"];
+const ZONA_HORARIA="America/Argentina/Buenos_Aires";
 
 let pedidosActuales=[];
 let pedidosFiltrados=[];
+let pedidosHistorialFiltrados=[];
 let productosActuales=[];
 let ventasLocales=[];
 let detallesLocales=[];
 let movimientosCaja=[];
 let productoEditando=null;
 let reporteActual={};
+let finanzasActuales={};
 let accionConfirmada=null;
 let erroresDatos=[];
 
 const moneda=v=>new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:2}).format(Number(v||0));
 const numero=v=>Number.isFinite(Number(v))?Number(v):0;
+const estadoNormalizado=v=>String(v||"").trim().toLowerCase();
+const esCancelado=p=>estadoNormalizado(p.estado)==="cancelado";
 
 function elemento(tag,clase,contenido){
   const e=document.createElement(tag);
   if(clase)e.className=clase;
   if(contenido!==undefined)e.textContent=contenido;
   return e;
+}
+
+function fechaLocal(valor){
+  if(!valor)return "";
+  if(typeof valor==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(valor))return valor;
+  const d=new Date(valor);
+  if(Number.isNaN(d.getTime()))return "";
+  const partes=new Intl.DateTimeFormat("en-CA",{
+    timeZone:ZONA_HORARIA,year:"numeric",month:"2-digit",day:"2-digit"
+  }).formatToParts(d);
+  const p={};
+  partes.forEach(x=>p[x.type]=x.value);
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+function fechaVentaLocal(v){
+  return fechaLocal(v.fecha||v.created_at);
+}
+
+function fechaHoy(){
+  return fechaLocal(new Date());
+}
+
+function dentroPeriodo(valor,desde,hasta){
+  const f=fechaLocal(valor);
+  return !!f&&(!desde||f>=desde)&&(!hasta||f<=hasta);
+}
+
+function normalizarMedio(m){
+  const s=String(m||"").trim().toLowerCase();
+  if(s==="efectivo")return "Efectivo";
+  if(s==="transferencia")return "Transferencia";
+  return "Otro";
 }
 
 function mostrarLogin(m=""){
@@ -428,14 +499,19 @@ async function login(event){
 async function cargarTodo(){
   if(!await verificarAdministrador())return;
   erroresDatos=[];
+  $("estadoCarga").textContent="Actualizando información...";
   await Promise.allSettled([
     cargarPedidos(),
     cargarProductos(),
     cargarVentasLocales(),
     cargarMovimientos()
   ]);
+  actualizarFiltros();
   actualizarDashboard();
+  renderizarPedidos();
+  renderizarHistorial();
   generarResumenDiario();
+  generarFinanzas();
   generarReporte();
   mostrarErroresCarga();
 }
@@ -450,9 +526,6 @@ async function cargarPedidos(){
     `).order("created_at",{ascending:false});
     if(error)throw error;
     pedidosActuales=data||[];
-    actualizarFiltros();
-    renderizarPedidos();
-    generarResumenDiario();
   }catch(e){
     erroresDatos.push("pedidos: "+e.message);
     $("lista").textContent="Error al cargar pedidos: "+e.message;
@@ -536,70 +609,85 @@ function llenarSelect(id,valores,inicial){
 }
 
 function actualizarFiltros(){
-  llenarSelect("fEstado",[...new Set(pedidosActuales.map(p=>p.estado).filter(Boolean))].sort(),"Todos");
-  llenarSelect("fModalidad",[...new Set(pedidosActuales.map(p=>p.modalidad).filter(Boolean))].sort(),"Todas");
-  llenarSelect("fPago",[...new Set(pedidosActuales.map(p=>p.metodo_pago).filter(Boolean))].sort(),"Todos");
+  const estados=[...new Set(pedidosActuales.map(p=>p.estado).filter(Boolean))].sort();
+  const modalidades=[...new Set(pedidosActuales.map(p=>p.modalidad).filter(Boolean))].sort();
+  const pagos=[...new Set(pedidosActuales.map(p=>p.metodo_pago).filter(Boolean))].sort();
+  llenarSelect("fEstado",estados,"Todos");
+  llenarSelect("fModalidad",modalidades,"Todas");
+  llenarSelect("fPago",pagos,"Todos");
+  llenarSelect("histEstado",estados,"Todos");
+  llenarSelect("histModalidad",modalidades,"Todas");
+  llenarSelect("histPago",pagos,"Todos");
 }
 
-function fechaLocal(valor){
-  if(!valor)return "";
-  const d=new Date(valor);
-  if(Number.isNaN(d.getTime()))return "";
-  return new Intl.DateTimeFormat("en-CA",{
-    timeZone:"America/Argentina/Buenos_Aires",
-    year:"numeric",
-    month:"2-digit",
-    day:"2-digit"
-  }).format(d);
-}
-
-function dentroPeriodo(valor,desde,hasta){
-  const f=fechaLocal(valor);
-  return !!f&&(!desde||f>=desde)&&(!hasta||f<=hasta);
+function pedidosDeHoy(){
+  const hoy=fechaHoy();
+  return pedidosActuales.filter(p=>fechaLocal(p.created_at)===hoy);
 }
 
 function filtrarPedidos(){
+  const hoy=fechaHoy();
   const termino=$("busqueda").value.trim().toLowerCase();
   const estado=$("fEstado").value;
   const modalidad=$("fModalidad").value;
   const pago=$("fPago").value;
-  const desde=$("fDesde").value;
-  const hasta=$("fHasta").value;
 
   return pedidosActuales.filter(p=>{
+    if(fechaLocal(p.created_at)!==hoy)return false;
     const texto=[p.id,p.cliente_nombre,p.cliente_telefono]
       .some(v=>String(v||"").toLowerCase().includes(termino));
     return texto&&(!estado||p.estado===estado)&&
       (!modalidad||p.modalidad===modalidad)&&
-      (!pago||p.metodo_pago===pago)&&
-      dentroPeriodo(p.created_at,desde,hasta);
+      (!pago||p.metodo_pago===pago);
+  });
+}
+
+function filtrarHistorial(){
+  const hoy=fechaHoy();
+  const termino=$("histBusqueda").value.trim().toLowerCase();
+  const desde=$("histDesde").value;
+  const hasta=$("histHasta").value;
+  const estado=$("histEstado").value;
+  const modalidad=$("histModalidad").value;
+  const pago=$("histPago").value;
+
+  return pedidosActuales.filter(p=>{
+    const fecha=fechaLocal(p.created_at);
+    if(!fecha||fecha>=hoy)return false;
+    const texto=[p.id,p.cliente_nombre,p.cliente_telefono]
+      .some(v=>String(v||"").toLowerCase().includes(termino));
+    return texto&&dentroPeriodo(p.created_at,desde,hasta)&&
+      (!estado||p.estado===estado)&&
+      (!modalidad||p.modalidad===modalidad)&&
+      (!pago||p.metodo_pago===pago);
   });
 }
 
 function actualizarDashboard(){
-  const app=pedidosActuales.filter(p=>p.estado!=="cancelado");
+  const app=pedidosActuales.filter(p=>!esCancelado(p));
   const totalApp=app.reduce((s,p)=>s+numero(p.total),0);
   const totalLocal=ventasLocales.reduce((s,v)=>s+numero(v.total),0);
   const operaciones=app.length+ventasLocales.length;
+  const hoy=pedidosDeHoy();
 
   $("statApp").textContent=moneda(totalApp);
   $("statLocal").textContent=moneda(totalLocal);
   $("statTotal").textContent=moneda(totalApp+totalLocal);
   $("statPromedio").textContent=moneda(operaciones?(totalApp+totalLocal)/operaciones:0);
-  $("statPedidos").textContent=pedidosActuales.length;
+  $("statPedidos").textContent=app.length;
   $("statCantidadLocal").textContent=ventasLocales.length;
-  $("statPendientes").textContent=pedidosActuales.filter(p=>p.estado==="pendiente").length;
-  $("statCancelados").textContent=pedidosActuales.filter(p=>p.estado==="cancelado").length;
+  $("statPendientes").textContent=hoy.filter(p=>estadoNormalizado(p.estado)==="pendiente").length;
+  $("statCancelados").textContent=hoy.filter(esCancelado).length;
 
   const conteo={};
-  pedidosActuales.forEach(p=>{
+  hoy.forEach(p=>{
     const e=p.estado||"Sin estado";
     conteo[e]=(conteo[e]||0)+1;
   });
   $("resumenEstados").replaceChildren();
-  Object.entries(conteo).forEach(([e,n])=>{
-    $("resumenEstados").appendChild(elemento("span","status-chip",`${e}: ${n}`));
-  });
+  Object.entries(conteo).forEach(([e,n])=>
+    $("resumenEstados").appendChild(elemento("span","status-chip",`${e}: ${n}`))
+  );
 }
 
 function dato(contenedor,titulo,valor){
@@ -615,18 +703,15 @@ function crearTarjetaPedido(p){
   const tarjeta=elemento("article","pedido");
   const header=elemento("div","pedido-header");
   const ident=elemento("div");
-
   ident.append(
     elemento("div","cliente-nombre",p.cliente_nombre||"Cliente sin nombre"),
     elemento("div","pedido-id","ID: "+p.id)
   );
-
   const ef=elemento("div");
   ef.append(
     elemento("div","estado",p.estado||"Sin estado"),
-    elemento("div","fecha",p.created_at?new Date(p.created_at).toLocaleString("es-AR"):"Fecha no disponible")
+    elemento("div","fecha",p.created_at?new Date(p.created_at).toLocaleString("es-AR",{timeZone:ZONA_HORARIA}):"Fecha no disponible")
   );
-
   header.append(ident,ef);
   tarjeta.appendChild(header);
 
@@ -648,7 +733,6 @@ function crearTarjetaPedido(p){
 
   const detalles=elemento("div","seccion");
   detalles.appendChild(elemento("h3","","Detalle de productos"));
-
   (p.pedido_detalles||[]).forEach(d=>{
     const linea=elemento("div","producto-linea");
     linea.append(
@@ -657,22 +741,16 @@ function crearTarjetaPedido(p){
     );
     detalles.appendChild(linea);
   });
-
-  if(!(p.pedido_detalles||[]).length){
-    detalles.appendChild(elemento("p","muted","Sin detalles registrados."));
-  }
-
+  if(!(p.pedido_detalles||[]).length)detalles.appendChild(elemento("p","muted","Sin detalles registrados."));
   tarjeta.append(detalles,elemento("div","total","Total del pedido: "+moneda(p.total)));
 
   const acciones=elemento("div","actions no-print");
   const select=elemento("select","status-select");
-
   ESTADOS.forEach(e=>{
     const o=elemento("option","",e);
     o.value=e;
     select.appendChild(o);
   });
-
   select.value=ESTADOS.includes(p.estado)?p.estado:"pendiente";
   select.setAttribute("aria-label","Cambiar estado del pedido");
 
@@ -702,7 +780,6 @@ function crearTarjetaPedido(p){
       alert("No se pudo copiar el ID");
     }
   });
-
   acciones.append(select,guardar,editar,borrar,copiar);
   tarjeta.appendChild(acciones);
   return tarjeta;
@@ -715,8 +792,12 @@ async function cambiarEstado(id,estado,boton){
     const {error}=await supabaseAdmin.from("pedidos").update({estado}).eq("id",id);
     if(error)throw error;
     await cargarPedidos();
+    actualizarFiltros();
     actualizarDashboard();
+    renderizarPedidos();
+    renderizarHistorial();
     generarResumenDiario();
+    generarFinanzas();
     generarReporte();
   }catch(e){
     alert("No se pudo actualizar el estado: "+e.message);
@@ -760,11 +841,13 @@ async function editarPedido(p){
       costo_envio:costo,
       observaciones:observaciones.trim()||null
     }).eq("id",p.id);
-
     if(error)throw error;
     await cargarPedidos();
     actualizarDashboard();
+    renderizarPedidos();
+    renderizarHistorial();
     generarResumenDiario();
+    generarFinanzas();
     generarReporte();
     alert("Datos del pedido actualizados.");
   }catch(e){
@@ -814,8 +897,12 @@ async function eliminarPedido(p){
     const {error}=await supabaseAdmin.from("pedidos").delete().eq("id",p.id);
     if(error)throw error;
     await cargarPedidos();
+    actualizarFiltros();
     actualizarDashboard();
+    renderizarPedidos();
+    renderizarHistorial();
     generarResumenDiario();
+    generarFinanzas();
     generarReporte();
     alert("Pedido eliminado.");
   }catch(e){
@@ -825,24 +912,34 @@ async function eliminarPedido(p){
 
 function renderizarPedidos(){
   pedidosFiltrados=filtrarPedidos();
-  actualizarDashboard();
-  $("contadorResultados").textContent=`${pedidosFiltrados.length} de ${pedidosActuales.length} pedidos`;
+  $("contadorResultados").textContent=`${pedidosFiltrados.length} de ${pedidosDeHoy().length} pedidos de hoy`;
   $("lista").replaceChildren();
-
   if(!pedidosFiltrados.length){
-    $("lista").appendChild(elemento(
-      "div",
-      "vacio",
-      pedidosActuales.length?"No se encontraron pedidos con esos filtros.":"Todavía no hay pedidos registrados."
+    $("lista").appendChild(elemento("div","vacio",
+      pedidosDeHoy().length?"No se encontraron pedidos con esos filtros.":"Todavía no hay pedidos registrados hoy."
     ));
     return;
   }
-
   pedidosFiltrados.forEach(p=>$("lista").appendChild(crearTarjetaPedido(p)));
+}
+
+function renderizarHistorial(){
+  pedidosHistorialFiltrados=filtrarHistorial();
+  $("historialContador").textContent=`${pedidosHistorialFiltrados.length} resultados`;
+  $("listaHistorial").replaceChildren();
+  if(!pedidosHistorialFiltrados.length){
+    $("listaHistorial").appendChild(elemento("div","vacio","No hay pedidos históricos que coincidan con los filtros."));
+    return;
+  }
+  pedidosHistorialFiltrados.forEach(p=>$("listaHistorial").appendChild(crearTarjetaPedido(p)));
 }
 
 function obtenerPedidosDelDia(fecha){
   return pedidosActuales.filter(p=>fechaLocal(p.created_at)===fecha);
+}
+
+function obtenerVentasLocalesDelDia(fecha){
+  return ventasLocales.filter(v=>fechaVentaLocal(v)===fecha);
 }
 
 function obtenerMovimientosDelDia(fecha){
@@ -852,41 +949,17 @@ function obtenerMovimientosDelDia(fecha){
 function calcularResumenFinancieroDiario(fecha){
   const pedidos=obtenerPedidosDelDia(fecha);
   const movimientos=obtenerMovimientosDelDia(fecha);
-
-  const ventasValidas=pedidos.filter(p=>String(p.estado||"").toLowerCase()!=="cancelado");
-
-  const ventasEfectivo=ventasValidas
-    .filter(p=>normalizarMedio(p.metodo_pago)==="Efectivo")
-    .reduce((s,p)=>s+numero(p.total),0);
-
-  const ventasTransferencia=ventasValidas
-    .filter(p=>normalizarMedio(p.metodo_pago)==="Transferencia")
-    .reduce((s,p)=>s+numero(p.total),0);
-
-  const egresos=movimientos.filter(m=>String(m.tipo||"").trim().toLowerCase()==="egreso");
-
-  const egresosEfectivo=egresos
-    .filter(m=>normalizarMedio(m.medio_pago)==="Efectivo")
-    .reduce((s,m)=>s+numero(m.importe),0);
-
-  const egresosTransferencia=egresos
-    .filter(m=>normalizarMedio(m.medio_pago)==="Transferencia")
-    .reduce((s,m)=>s+numero(m.importe),0);
-
+  const ventasValidas=pedidos.filter(p=>!esCancelado(p));
+  const ventasEfectivo=ventasValidas.filter(p=>normalizarMedio(p.metodo_pago)==="Efectivo").reduce((s,p)=>s+numero(p.total),0);
+  const ventasTransferencia=ventasValidas.filter(p=>normalizarMedio(p.metodo_pago)==="Transferencia").reduce((s,p)=>s+numero(p.total),0);
+  const egresos=movimientos.filter(m=>estadoNormalizado(m.tipo)==="egreso");
+  const egresosEfectivo=egresos.filter(m=>normalizarMedio(m.medio_pago)==="Efectivo").reduce((s,m)=>s+numero(m.importe),0);
+  const egresosTransferencia=egresos.filter(m=>normalizarMedio(m.medio_pago)==="Transferencia").reduce((s,m)=>s+numero(m.importe),0);
   const totalVentas=ventasValidas.reduce((s,p)=>s+numero(p.total),0);
   const totalEgresos=egresos.reduce((s,m)=>s+numero(m.importe),0);
-
   return {
-    pedidos,
-    movimientos,
-    ventasValidas,
-    egresos,
-    ventasEfectivo,
-    ventasTransferencia,
-    totalVentas,
-    egresosEfectivo,
-    egresosTransferencia,
-    totalEgresos,
+    pedidos,movimientos,ventasValidas,egresos,ventasEfectivo,ventasTransferencia,totalVentas,
+    egresosEfectivo,egresosTransferencia,totalEgresos,
     netoEfectivo:ventasEfectivo-egresosEfectivo,
     netoTransferencia:ventasTransferencia-egresosTransferencia,
     netoTotal:totalVentas-totalEgresos
@@ -896,13 +969,11 @@ function calcularResumenFinancieroDiario(fecha){
 function generarResumenDiario(){
   const campo=$("fechaResumen");
   if(!campo||!campo.value)return;
-
   const fecha=campo.value;
   const resumen=calcularResumenFinancieroDiario(fecha);
   const pedidos=resumen.pedidos;
-
-  const cancelados=pedidos.filter(p=>String(p.estado||"").toLowerCase()==="cancelado");
-  const pendientes=pedidos.filter(p=>String(p.estado||"").toLowerCase()==="pendiente");
+  const cancelados=pedidos.filter(esCancelado);
+  const pendientes=pedidos.filter(p=>estadoNormalizado(p.estado)==="pendiente");
 
   $("diaCantidad").textContent=String(pedidos.length);
   $("diaTotal").textContent=moneda(resumen.totalVentas);
@@ -910,11 +981,9 @@ function generarResumenDiario(){
   $("diaTransferencia").textContent=moneda(resumen.ventasTransferencia);
   $("diaCancelados").textContent=String(cancelados.length);
   $("diaPendientes").textContent=String(pendientes.length);
-
   $("diaEgresosEfectivo").textContent=moneda(resumen.egresosEfectivo);
   $("diaEgresosTransferencia").textContent=moneda(resumen.egresosTransferencia);
   $("diaEgresosTotal").textContent=moneda(resumen.totalEgresos);
-
   $("diaNetoEfectivo").textContent=moneda(resumen.netoEfectivo);
   $("diaNetoTransferencia").textContent=moneda(resumen.netoTransferencia);
   $("diaNetoTotal").textContent=moneda(resumen.netoTotal);
@@ -923,69 +992,24 @@ function generarResumenDiario(){
     const productos=(p.pedido_detalles||[])
       .map(d=>`${d.producto_nombre||d.producto_id||"Producto"} (${numero(d.cantidad)} kg)`)
       .join(" / ")||"Sin detalle";
-
-    const hora=p.created_at
-      ?new Date(p.created_at).toLocaleTimeString("es-AR",{
-        timeZone:"America/Argentina/Buenos_Aires",
-        hour:"2-digit",
-        minute:"2-digit"
-      })
-      :"";
-
-    return [
-      hora,
-      String(p.id),
-      p.cliente_nombre||"Sin nombre",
-      productos,
-      p.metodo_pago||"No informado",
-      p.modalidad||"",
-      p.estado||"Sin estado",
-      moneda(p.total)
-    ];
+    const hora=p.created_at?new Date(p.created_at).toLocaleTimeString("es-AR",{timeZone:ZONA_HORARIA,hour:"2-digit",minute:"2-digit"}):"";
+    return [hora,String(p.id),p.cliente_nombre||"Sin nombre",productos,p.metodo_pago||"No informado",p.modalidad||"",p.estado||"Sin estado",moneda(p.total)];
   });
-
-  tablaResumen(
-    "tablaResumenDiario",
-    filas,
-    ["Hora","ID","Cliente","Productos","Pago","Modalidad","Estado","Total"]
-  );
+  tablaResumen("tablaResumenDiario",filas,["Hora","ID","Cliente","Productos","Pago","Modalidad","Estado","Total"]);
 
   const filasMovimientos=resumen.movimientos.map(m=>{
-    const hora=m.created_at
-      ?new Date(m.created_at).toLocaleTimeString("es-AR",{
-        timeZone:"America/Argentina/Buenos_Aires",
-        hour:"2-digit",
-        minute:"2-digit"
-      })
-      :"";
-
-    return [
-      hora,
-      m.tipo||"Sin tipo",
-      m.categoria||"",
-      m.concepto||"",
-      m.medio_pago||"No informado",
-      moneda(m.importe),
-      m.observaciones||""
-    ];
+    const hora=m.created_at?new Date(m.created_at).toLocaleTimeString("es-AR",{timeZone:ZONA_HORARIA,hour:"2-digit",minute:"2-digit"}):"";
+    return [hora,m.tipo||"Sin tipo",m.categoria||"",m.concepto||"",m.medio_pago||"No informado",moneda(m.importe),m.observaciones||""];
   });
-
-  tablaResumen(
-    "tablaMovimientosDiarios",
-    filasMovimientos,
-    ["Hora","Tipo","Categoría","Concepto","Medio de pago","Importe","Observaciones"]
-  );
+  tablaResumen("tablaMovimientosDiarios",filasMovimientos,["Hora","Tipo","Categoría","Concepto","Medio de pago","Importe","Observaciones"]);
 }
 
 function exportarResumenDiario(){
   const fecha=$("fechaResumen").value;
   if(!fecha)return;
-
   const resumen=calcularResumenFinancieroDiario(fecha);
   const filas=[
-    ["RESUMEN FINANCIERO DIARIO"],
-    ["Fecha",fecha],
-    [],
+    ["RESUMEN DIARIO DE PEDIDOS DE APLICACIÓN"],["Fecha",fecha],[],
     ["Concepto","Importe"],
     ["Pedidos registrados",resumen.pedidos.length],
     ["Ventas no canceladas",resumen.totalVentas],
@@ -997,66 +1021,25 @@ function exportarResumenDiario(){
     ["Neto efectivo",resumen.netoEfectivo],
     ["Neto transferencia",resumen.netoTransferencia],
     ["Neto total",resumen.netoTotal],
-    ["Pedidos cancelados",resumen.pedidos.filter(p=>String(p.estado||"").toLowerCase()==="cancelado").length],
-    ["Pedidos pendientes",resumen.pedidos.filter(p=>String(p.estado||"").toLowerCase()==="pendiente").length],
-    [],
-    ["DETALLE DE PEDIDOS"],
+    ["Pedidos cancelados",resumen.pedidos.filter(esCancelado).length],
+    ["Pedidos pendientes",resumen.pedidos.filter(p=>estadoNormalizado(p.estado)==="pendiente").length],
+    [],["DETALLE DE PEDIDOS"],
     ["Fecha","Hora","ID","Cliente","Teléfono","Estado","Modalidad","Medio de pago","Producto","Opción","Cantidad kg","Precio unitario","Subtotal","Total pedido"]
   ];
-
   resumen.pedidos.forEach(p=>{
-    const hora=p.created_at
-      ?new Date(p.created_at).toLocaleTimeString("es-AR",{
-        timeZone:"America/Argentina/Buenos_Aires",
-        hour:"2-digit",
-        minute:"2-digit"
-      })
-      :"";
-
+    const hora=p.created_at?new Date(p.created_at).toLocaleTimeString("es-AR",{timeZone:ZONA_HORARIA,hour:"2-digit",minute:"2-digit"}):"";
     const detalles=p.pedido_detalles||[];
-
     if(!detalles.length){
-      filas.push([
-        fecha,hora,p.id,p.cliente_nombre,p.cliente_telefono,p.estado,
-        p.modalidad,p.metodo_pago,"","","","","",p.total
-      ]);
+      filas.push([fecha,hora,p.id,p.cliente_nombre,p.cliente_telefono,p.estado,p.modalidad,p.metodo_pago,"","","","","",p.total]);
       return;
     }
-
-    detalles.forEach(d=>{
-      filas.push([
-        fecha,hora,p.id,p.cliente_nombre,p.cliente_telefono,p.estado,
-        p.modalidad,p.metodo_pago,d.producto_nombre||d.producto_id,
-        d.opcion,d.cantidad,d.precio_unitario,d.subtotal,p.total
-      ]);
-    });
+    detalles.forEach(d=>filas.push([fecha,hora,p.id,p.cliente_nombre,p.cliente_telefono,p.estado,p.modalidad,p.metodo_pago,d.producto_nombre||d.producto_id,d.opcion,d.cantidad,d.precio_unitario,d.subtotal,p.total]));
   });
-
-  filas.push([]);
-  filas.push(["DETALLE DE MOVIMIENTOS DE CAJA"]);
-  filas.push(["Fecha","Hora","Tipo","Categoría","Concepto","Medio de pago","Importe","Observaciones"]);
-
+  filas.push([],["DETALLE DE MOVIMIENTOS DE CAJA"],["Fecha","Hora","Tipo","Categoría","Concepto","Medio de pago","Importe","Observaciones"]);
   resumen.movimientos.forEach(m=>{
-    const hora=m.created_at
-      ?new Date(m.created_at).toLocaleTimeString("es-AR",{
-        timeZone:"America/Argentina/Buenos_Aires",
-        hour:"2-digit",
-        minute:"2-digit"
-      })
-      :"";
-
-    filas.push([
-      fecha,
-      hora,
-      m.tipo,
-      m.categoria,
-      m.concepto,
-      m.medio_pago,
-      m.importe,
-      m.observaciones
-    ]);
+    const hora=m.created_at?new Date(m.created_at).toLocaleTimeString("es-AR",{timeZone:ZONA_HORARIA,hour:"2-digit",minute:"2-digit"}):"";
+    filas.push([fecha,hora,m.tipo,m.categoria,m.concepto,m.medio_pago,m.importe,m.observaciones]);
   });
-
   descargarCSV(filas,"migaja-resumen-diario-"+fecha);
 }
 
@@ -1064,11 +1047,183 @@ function imprimirResumenDiario(){
   if(!$("fechaResumen").value)return;
   generarResumenDiario();
   document.body.classList.add("imprimir-dia");
-  try{
-    window.print();
-  }finally{
-    document.body.classList.remove("imprimir-dia");
+  try{window.print();}finally{document.body.classList.remove("imprimir-dia");}
+}
+
+function calcularFinanzas(desde,hasta,pago=""){
+  const pedidosPeriodo=pedidosActuales.filter(p=>dentroPeriodo(p.created_at,desde,hasta));
+  const pedidosVenta=pedidosPeriodo.filter(p=>!esCancelado(p)&&(!pago||normalizarMedio(p.metodo_pago)===pago));
+  const cancelados=pedidosPeriodo.filter(esCancelado);
+  const localesPeriodo=ventasLocales.filter(v=>dentroPeriodo(fechaVentaLocal(v),desde,hasta)&&(!pago||normalizarMedio(v.medio_pago)===pago));
+  const movimientosPeriodo=movimientosCaja.filter(m=>dentroPeriodo(m.created_at,desde,hasta)&&(!pago||normalizarMedio(m.medio_pago)===pago));
+
+  const resultado={
+    desde,hasta,pago,pedidosPeriodo,pedidosVenta,cancelados,localesPeriodo,movimientosPeriodo,
+    ventasApp:{Efectivo:0,Transferencia:0,Otro:0},
+    ventasLocal:{Efectivo:0,Transferencia:0,Otro:0},
+    ingresos:{Efectivo:0,Transferencia:0,Otro:0},
+    egresos:{Efectivo:0,Transferencia:0,Otro:0}
+  };
+
+  pedidosVenta.forEach(p=>{
+    const medio=normalizarMedio(p.metodo_pago);
+    resultado.ventasApp[medio]+=numero(p.total);
+  });
+
+  localesPeriodo.forEach(v=>{
+    const medio=normalizarMedio(v.medio_pago);
+    resultado.ventasLocal[medio]+=numero(v.total);
+  });
+
+  movimientosPeriodo.forEach(m=>{
+    const tipo=estadoNormalizado(m.tipo);
+    const medio=normalizarMedio(m.medio_pago);
+    if(tipo==="ingreso")resultado.ingresos[medio]+=numero(m.importe);
+    if(tipo==="egreso")resultado.egresos[medio]+=numero(m.importe);
+  });
+
+  return resultado;
+}
+
+function sumarMedios(obj){
+  return Object.values(obj).reduce((a,b)=>a+numero(b),0);
+}
+
+function generarFinanzas(){
+  if(!$("finDesde").value||!$("finHasta").value)return;
+  const r=calcularFinanzas($("finDesde").value,$("finHasta").value,$("finPago").value);
+  finanzasActuales=r;
+
+  const medios=["Efectivo","Transferencia","Otro"];
+  const filas=medios.map(m=>{
+    const app=r.ventasApp[m],local=r.ventasLocal[m],ing=r.ingresos[m],egr=r.egresos[m];
+    return [
+      m,moneda(app),moneda(local),moneda(ing),moneda(egr),
+      moneda(app+local+ing-egr)
+    ];
+  });
+
+  const totalApp=sumarMedios(r.ventasApp);
+  const totalLocal=sumarMedios(r.ventasLocal);
+  const totalIngresos=sumarMedios(r.ingresos);
+  const totalEgresos=sumarMedios(r.egresos);
+  const neto=totalApp+totalLocal+totalIngresos-totalEgresos;
+
+  filas.push([
+    "TOTAL",
+    moneda(totalApp),
+    moneda(totalLocal),
+    moneda(totalIngresos),
+    moneda(totalEgresos),
+    moneda(neto)
+  ]);
+
+  tablaResumen("tablaFinanzas",filas,[
+    "Medio de pago","Ventas aplicación","Ventas presenciales","Ingresos registrados","Egresos registrados","Neto"
+  ]);
+
+  $("finApp").textContent=moneda(totalApp);
+  $("finLocal").textContent=moneda(totalLocal);
+  $("finIngresos").textContent=moneda(totalIngresos);
+  $("finEgresos").textContent=moneda(totalEgresos);
+  $("finNeto").textContent=moneda(neto);
+  $("finOperaciones").textContent=String(r.pedidosVenta.length+r.localesPeriodo.length);
+  $("finPromedio").textContent=moneda(
+    r.pedidosVenta.length+r.localesPeriodo.length
+      ?(totalApp+totalLocal)/(r.pedidosVenta.length+r.localesPeriodo.length):0
+  );
+  $("finCancelados").textContent=String(r.cancelados.length);
+
+  const comparacion=medios.map(m=>[
+    m,
+    moneda(r.ventasApp[m]),
+    moneda(r.ventasLocal[m]),
+    moneda(r.ventasApp[m]+r.ventasLocal[m]),
+    moneda(r.ingresos[m]),
+    moneda(r.egresos[m]),
+    moneda(r.ventasApp[m]+r.ventasLocal[m]+r.ingresos[m]-r.egresos[m])
+  ]);
+  tablaResumen("tablaComparacionFinanzas",comparacion,[
+    "Medio","Aplicación","Presencial","Ventas totales","Ingresos","Egresos","Neto"
+  ]);
+
+  const fechas=new Set();
+  r.pedidosVenta.forEach(p=>fechas.add(fechaLocal(p.created_at)));
+  r.localesPeriodo.forEach(v=>fechas.add(fechaVentaLocal(v)));
+  r.movimientosPeriodo.forEach(m=>fechas.add(fechaLocal(m.created_at)));
+
+  const evolucion=[...fechas].filter(Boolean).sort().map(fecha=>{
+    const app=r.pedidosVenta.filter(p=>fechaLocal(p.created_at)===fecha).reduce((s,p)=>s+numero(p.total),0);
+    const local=r.localesPeriodo.filter(v=>fechaVentaLocal(v)===fecha).reduce((s,v)=>s+numero(v.total),0);
+    const ingresos=r.movimientosPeriodo.filter(m=>fechaLocal(m.created_at)===fecha&&estadoNormalizado(m.tipo)==="ingreso").reduce((s,m)=>s+numero(m.importe),0);
+    const egresos=r.movimientosPeriodo.filter(m=>fechaLocal(m.created_at)===fecha&&estadoNormalizado(m.tipo)==="egreso").reduce((s,m)=>s+numero(m.importe),0);
+    const operaciones=r.pedidosVenta.filter(p=>fechaLocal(p.created_at)===fecha).length+
+      r.localesPeriodo.filter(v=>fechaVentaLocal(v)===fecha).length;
+    return [fecha,moneda(app),moneda(local),moneda(app+local),moneda(ingresos),moneda(egresos),moneda(app+local+ingresos-egresos),operaciones];
+  });
+  tablaResumen("tablaEvolucionFinanzas",evolucion,[
+    "Fecha","Ventas app","Ventas presenciales","Ventas totales","Ingresos","Egresos","Neto diario","Operaciones"
+  ]);
+
+  const movimientos=r.movimientosPeriodo.map(m=>[
+    fechaLocal(m.created_at),
+    m.tipo||"",
+    m.categoria||"",
+    m.concepto||"",
+    m.medio_pago||"",
+    moneda(m.importe),
+    m.observaciones||""
+  ]);
+  tablaResumen("tablaMovimientosFinanzas",movimientos,[
+    "Fecha","Tipo","Categoría","Concepto","Medio de pago","Importe","Observaciones"
+  ]);
+}
+
+function exportarFinanzasCSV(){
+  const r=finanzasActuales;
+  if(!r||!r.pedidosPeriodo){
+    alert("No hay un período financiero calculado.");
+    return;
   }
+  const filas=[
+    ["REPORTE FINANCIERO MIGAJA"],
+    ["Desde",r.desde],
+    ["Hasta",r.hasta],
+    ["Medio de pago",r.pago||"Todos"],
+    [],
+    ["Concepto","Efectivo","Transferencia","Otros","Total"]
+  ];
+  const agregar=(nombre,obj)=>filas.push([
+    nombre,obj.Efectivo,obj.Transferencia,obj.Otro,sumarMedios(obj)
+  ]);
+  agregar("Ventas de aplicación",r.ventasApp);
+  agregar("Ventas presenciales",r.ventasLocal);
+  agregar("Ingresos registrados",r.ingresos);
+  agregar("Egresos registrados",r.egresos);
+  const neto={
+    Efectivo:r.ventasApp.Efectivo+r.ventasLocal.Efectivo+r.ingresos.Efectivo-r.egresos.Efectivo,
+    Transferencia:r.ventasApp.Transferencia+r.ventasLocal.Transferencia+r.ingresos.Transferencia-r.egresos.Transferencia,
+    Otro:r.ventasApp.Otro+r.ventasLocal.Otro+r.ingresos.Otro-r.egresos.Otro
+  };
+  agregar("NETO DEL PERÍODO",neto);
+  filas.push([],["DETALLE DE PEDIDOS DE APLICACIÓN"],["ID","Fecha","Cliente","Medio","Estado","Total"]);
+  r.pedidosPeriodo.forEach(p=>filas.push([p.id,fechaLocal(p.created_at),p.cliente_nombre,p.metodo_pago,p.estado,p.total]));
+  filas.push([],["DETALLE DE VENTAS PRESENCIALES"],["ID","Fecha","Medio","Total","Observaciones"]);
+  r.localesPeriodo.forEach(v=>filas.push([v.id,fechaVentaLocal(v),v.medio_pago,v.total,v.observaciones]));
+  filas.push([],["DETALLE DE MOVIMIENTOS"],["Fecha","Tipo","Categoría","Concepto","Medio","Importe","Observaciones"]);
+  r.movimientosPeriodo.forEach(m=>filas.push([fechaLocal(m.created_at),m.tipo,m.categoria,m.concepto,m.medio_pago,m.importe,m.observaciones]));
+  descargarCSV(filas,"migaja-finanzas-"+r.desde+"-"+r.hasta);
+}
+
+function establecerPeriodoFinanzas(tipo){
+  const hoy=fechaHoy();
+  $("finHasta").value=hoy;
+  if(tipo==="hoy"){
+    $("finDesde").value=hoy;
+  }else if(tipo==="mes"){
+    $("finDesde").value=hoy.slice(0,8)+"01";
+  }
+  generarFinanzas();
 }
 
 function renderizarProductos(){
@@ -1076,25 +1231,19 @@ function renderizarProductos(){
   const productos=productosActuales.filter(p=>
     [p.id,p.nombre,p.categoria].some(v=>String(v||"").toLowerCase().includes(termino))
   );
-
   const cont=$("listaProductos");
   cont.replaceChildren();
-
   if(!productos.length){
     cont.appendChild(elemento("div","vacio","No hay productos para mostrar."));
     return;
   }
-
   const tabla=document.createElement("table");
   const thead=document.createElement("thead");
   const tr=document.createElement("tr");
-
   ["Producto","Categoría","Precio/kg","Disponibilidad","Disponibilidad por opción","Acciones"]
     .forEach(t=>tr.appendChild(elemento("th","",t)));
-
   thead.appendChild(tr);
   tabla.appendChild(thead);
-
   const tbody=document.createElement("tbody");
 
   productos.forEach(p=>{
@@ -1105,47 +1254,32 @@ function renderizarProductos(){
     fila.appendChild(elemento("td","",p.disponible===false?"Reponiendo stock":"Disponible"));
 
     const tdOpc=document.createElement("td");
-    const disponibilidad=p.opciones_disponibilidad&&typeof p.opciones_disponibilidad==="object"
-      ?p.opciones_disponibilidad
-      :{};
-
+    const disponibilidad=p.opciones_disponibilidad&&typeof p.opciones_disponibilidad==="object"?p.opciones_disponibilidad:{};
     (p.opciones||[]).forEach(op=>{
       const linea=elemento("div");
       linea.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0";
       const activa=disponibilidad[op]!==false;
-
       linea.appendChild(elemento("span","",op));
-
       const b=elemento("button",activa?"btn-blue":"btn-secondary",activa?"Disponible":"Reponiendo stock");
       b.type="button";
       b.addEventListener("click",()=>cambiarDisponibilidadOpcion(p,op));
-
       linea.appendChild(b);
       tdOpc.appendChild(linea);
     });
-
     if(!(p.opciones||[]).length)tdOpc.textContent="Sin opciones configuradas";
     fila.appendChild(tdOpc);
 
     const td=document.createElement("td");
-
     const editar=elemento("button","btn-secondary","Editar");
     editar.type="button";
     editar.addEventListener("click",()=>abrirProducto(p));
-
-    const toggle=elemento(
-      "button",
-      p.disponible===false?"btn-blue":"btn-secondary",
-      p.disponible===false?"Reactivar":"Pausar venta"
-    );
+    const toggle=elemento("button",p.disponible===false?"btn-blue":"btn-secondary",p.disponible===false?"Reactivar":"Pausar venta");
     toggle.type="button";
     toggle.addEventListener("click",()=>cambiarDisponibilidad(p));
-
     td.append(editar,toggle);
     fila.appendChild(td);
     tbody.appendChild(fila);
   });
-
   tabla.appendChild(tbody);
   cont.appendChild(tabla);
 }
@@ -1178,53 +1312,33 @@ async function guardarProducto(event){
   const btn=$("btnGuardarProducto");
   btn.disabled=true;
   $("errorProducto").textContent="";
-
   try{
     const id=$("prodId").value.trim().toLowerCase();
     const nombre=$("prodNombre").value.trim();
     const categoria=$("prodCategoria").value.trim();
     const precio=Number($("prodPrecio").value);
-
     let opciones;
-    try{
-      opciones=JSON.parse($("prodOpciones").value||"[]");
-    }catch{
-      throw new Error("Las opciones deben tener formato JSON válido.");
-    }
-
-    if(!/^[a-z0-9_-]+$/.test(id)){
-      throw new Error("El ID solo puede contener letras minúsculas, números, guion y guion bajo.");
-    }
+    try{opciones=JSON.parse($("prodOpciones").value||"[]");}
+    catch{throw new Error("Las opciones deben tener formato JSON válido.");}
+    if(!/^[a-z0-9_-]+$/.test(id))throw new Error("El ID solo puede contener letras minúsculas, números, guion y guion bajo.");
     if(!nombre||!categoria)throw new Error("Nombre y categoría son obligatorios.");
     if(!Number.isFinite(precio)||precio<0)throw new Error("Precio inválido.");
-    if(!Array.isArray(opciones)||!opciones.every(op=>typeof op==="string")){
-      throw new Error("Las opciones deben ser un array de textos.");
-    }
+    if(!Array.isArray(opciones)||!opciones.every(op=>typeof op==="string"))throw new Error("Las opciones deben ser un array de textos.");
 
     const anterior=productoEditando?.opciones_disponibilidad||{};
-    const opciones_disponibilidad=Object.fromEntries(
-      opciones.map(op=>[op,anterior[op]!==false])
-    );
-
+    const opciones_disponibilidad=Object.fromEntries(opciones.map(op=>[op,anterior[op]!==false]));
     const registro={
-      id,
-      nombre,
-      categoria,
-      precio,
+      id,nombre,categoria,precio,
       descripcion:$("prodDescripcion").value.trim()||null,
       foto:$("prodFoto").value.trim()||null,
-      opciones,
-      opciones_disponibilidad,
+      opciones,opciones_disponibilidad,
       disponible:$("prodDisponible").value==="true"
     };
-
     const consulta=productoEditando
       ?supabaseAdmin.from("productos").update(registro).eq("id",productoEditando.id)
       :supabaseAdmin.from("productos").insert(registro);
-
     const {error}=await consulta;
     if(error)throw error;
-
     cerrarModalProducto();
     await cargarProductos();
     alert("Producto guardado correctamente.");
@@ -1238,11 +1352,8 @@ async function guardarProducto(event){
 async function cambiarDisponibilidadOpcion(p,opcion){
   const disponibilidad={...(p.opciones_disponibilidad||{})};
   disponibilidad[opcion]=disponibilidad[opcion]===false;
-
   try{
-    const {error}=await supabaseAdmin.from("productos")
-      .update({opciones_disponibilidad:disponibilidad})
-      .eq("id",p.id);
+    const {error}=await supabaseAdmin.from("productos").update({opciones_disponibilidad:disponibilidad}).eq("id",p.id);
     if(error)throw error;
     await cargarProductos();
   }catch(e){
@@ -1252,16 +1363,10 @@ async function cambiarDisponibilidadOpcion(p,opcion){
 
 async function cambiarDisponibilidad(p){
   const nuevo=p.disponible===false;
-  const texto=nuevo
-    ?`¿Volver a ofrecer ${p.nombre}?`
-    :`¿Pausar la venta de ${p.nombre}? El producto permanecerá en el catálogo y no será eliminado.`;
-
+  const texto=nuevo?`¿Volver a ofrecer ${p.nombre}?`:`¿Pausar la venta de ${p.nombre}? El producto permanecerá en el catálogo y no será eliminado.`;
   if(!confirm(texto))return;
-
   try{
-    const {error}=await supabaseAdmin.from("productos")
-      .update({disponible:nuevo})
-      .eq("id",p.id);
+    const {error}=await supabaseAdmin.from("productos").update({disponible:nuevo}).eq("id",p.id);
     if(error)throw error;
     await cargarProductos();
   }catch(e){
@@ -1272,28 +1377,22 @@ async function cambiarDisponibilidad(p){
 function tablaResumen(id,filas,columnas){
   const cont=$(id);
   cont.replaceChildren();
-
   if(!filas.length){
     cont.appendChild(elemento("p","muted","Sin datos para el período seleccionado."));
     return;
   }
-
   const tabla=document.createElement("table");
   const head=document.createElement("thead");
   const tr=document.createElement("tr");
-
   columnas.forEach(c=>tr.appendChild(elemento("th","",c)));
   head.appendChild(tr);
   tabla.appendChild(head);
-
   const body=document.createElement("tbody");
-
   filas.forEach(f=>{
     const row=document.createElement("tr");
-    f.forEach(v=>row.appendChild(elemento("td","",String(v))));
+    f.forEach(v=>row.appendChild(elemento("td","",String(v??""))));
     body.appendChild(row);
   });
-
   tabla.appendChild(body);
   cont.appendChild(tabla);
 }
@@ -1302,50 +1401,25 @@ function obtenerReporte(){
   const desde=$("reporteDesde").value;
   const hasta=$("reporteHasta").value;
   const pago=$("reportePago").value;
-
   const pedidosPeriodo=pedidosActuales.filter(p=>dentroPeriodo(p.created_at,desde,hasta));
-  const pedidosVenta=pedidosPeriodo.filter(p=>
-    p.estado!=="cancelado"&&(!pago||p.metodo_pago===pago)
-  );
-  const cancelados=pedidosPeriodo.filter(p=>p.estado==="cancelado");
-
-  const localesPeriodo=ventasLocales.filter(v=>
-    dentroPeriodo(v.fecha||v.created_at,desde,hasta)&&(!pago||v.medio_pago===pago)
-  );
-
-  const movimientosPeriodo=movimientosCaja.filter(m=>
-    dentroPeriodo(m.created_at,desde,hasta)&&(!pago||m.medio_pago===pago)
-  );
-
+  const pedidosVenta=pedidosPeriodo.filter(p=>!esCancelado(p)&&(!pago||normalizarMedio(p.metodo_pago)===pago));
+  const cancelados=pedidosPeriodo.filter(esCancelado);
+  const localesPeriodo=ventasLocales.filter(v=>dentroPeriodo(fechaVentaLocal(v),desde,hasta)&&(!pago||normalizarMedio(v.medio_pago)===pago));
+  const movimientosPeriodo=movimientosCaja.filter(m=>dentroPeriodo(m.created_at,desde,hasta)&&(!pago||normalizarMedio(m.medio_pago)===pago));
   const idsLocales=new Set(localesPeriodo.map(v=>v.id));
   const detalles=detallesLocales.filter(d=>idsLocales.has(d.venta_id));
-
-  return {
-    desde,
-    hasta,
-    pago,
-    pedidosPeriodo,
-    pedidosVenta,
-    cancelados,
-    localesPeriodo,
-    movimientosPeriodo,
-    detalles
-  };
+  return {desde,hasta,pago,pedidosPeriodo,pedidosVenta,cancelados,localesPeriodo,movimientosPeriodo,detalles};
 }
 
 function generarReporte(){
   const r=obtenerReporte();
   reporteActual=r;
-
   const totalApp=r.pedidosVenta.reduce((s,p)=>s+numero(p.total),0);
   const totalLocal=r.localesPeriodo.reduce((s,v)=>s+numero(v.total),0);
   const total=totalApp+totalLocal;
   const operaciones=r.pedidosVenta.length+r.localesPeriodo.length;
   const envios=r.pedidosVenta.reduce((s,p)=>s+numero(p.costo_envio),0);
-
-  const kgApp=r.pedidosVenta.reduce((s,p)=>
-    s+(p.pedido_detalles||[]).reduce((a,d)=>a+numero(d.cantidad),0),0
-  );
+  const kgApp=r.pedidosVenta.reduce((s,p)=>s+(p.pedido_detalles||[]).reduce((a,d)=>a+numero(d.cantidad),0),0);
   const kgLocal=r.detalles.reduce((s,d)=>s+numero(d.cantidad_kg),0);
 
   $("repVentas").textContent=moneda(total);
@@ -1357,143 +1431,63 @@ function generarReporte(){
   $("repKg").textContent=(kgApp+kgLocal).toLocaleString("es-AR",{maximumFractionDigits:3})+" kg";
   $("repCancelados").textContent=r.cancelados.length;
 
-  const medios={
-    Efectivo:{app:0,local:0},
-    Transferencia:{app:0,local:0}
-  };
+  const medios={Efectivo:{app:0,local:0},Transferencia:{app:0,local:0},Otro:{app:0,local:0}};
+  r.pedidosVenta.forEach(p=>medios[normalizarMedio(p.metodo_pago)].app+=numero(p.total));
+  r.localesPeriodo.forEach(v=>medios[normalizarMedio(v.medio_pago)].local+=numero(v.total));
+  tablaResumen("tablaMedios",Object.entries(medios).map(([m,v])=>[m,moneda(v.app),moneda(v.local),moneda(v.app+v.local)]),["Medio","Ventas app","Ventas presenciales","Total ventas"]);
 
-  r.pedidosVenta.forEach(p=>{
-    const k=normalizarMedio(p.metodo_pago);
-    if(medios[k])medios[k].app+=numero(p.total);
-  });
-
-  r.localesPeriodo.forEach(v=>{
-    const k=normalizarMedio(v.medio_pago);
-    if(medios[k])medios[k].local+=numero(v.total);
-  });
-
-  tablaResumen(
-    "tablaMedios",
-    Object.entries(medios).map(([m,v])=>[
-      m,
-      moneda(v.app),
-      moneda(v.local),
-      moneda(v.app+v.local)
-    ]),
-    ["Medio","Ventas app","Ventas presenciales","Total ventas"]
-  );
-
-  const mov={
-    Efectivo:{ingreso:0,egreso:0,retiro:0},
-    Transferencia:{ingreso:0,egreso:0,retiro:0}
-  };
-
+  const mov={Efectivo:{ingreso:0,egreso:0,retiro:0},Transferencia:{ingreso:0,egreso:0,retiro:0},Otro:{ingreso:0,egreso:0,retiro:0}};
   r.movimientosPeriodo.forEach(m=>{
     const k=normalizarMedio(m.medio_pago);
-    const tipo=String(m.tipo||"").toLowerCase();
-    if(mov[k]&&Object.prototype.hasOwnProperty.call(mov[k],tipo)){
-      mov[k][tipo]+=numero(m.importe);
-    }
+    const tipo=estadoNormalizado(m.tipo);
+    if(mov[k]&&Object.prototype.hasOwnProperty.call(mov[k],tipo))mov[k][tipo]+=numero(m.importe);
   });
-
-  tablaResumen(
-    "tablaMovimientos",
-    Object.entries(mov).map(([medio,v])=>[
-      medio,
-      moneda(v.ingreso),
-      moneda(v.egreso),
-      moneda(v.retiro)
-    ]),
-    ["Medio de pago","Otros ingresos","Egresos","Retiros"]
-  );
+  tablaResumen("tablaMovimientos",Object.entries(mov).map(([medio,v])=>[medio,moneda(v.ingreso),moneda(v.egreso),moneda(v.retiro)]),["Medio de pago","Otros ingresos","Egresos","Retiros"]);
 
   const productos={};
-
   r.pedidosVenta.forEach(p=>(p.pedido_detalles||[]).forEach(d=>{
     const nombre=d.producto_nombre||d.producto_id||"Producto";
     if(!productos[nombre])productos[nombre]={kg:0,total:0};
     productos[nombre].kg+=numero(d.cantidad);
     productos[nombre].total+=numero(d.subtotal);
   }));
-
   r.detalles.forEach(d=>{
     const nombre=d.producto_nombre||d.producto_id||"Producto";
     if(!productos[nombre])productos[nombre]={kg:0,total:0};
     productos[nombre].kg+=numero(d.cantidad_kg);
     productos[nombre].total+=numero(d.subtotal);
   });
-
-  tablaResumen(
-    "ventasProductos",
-    Object.entries(productos)
-      .sort((a,b)=>b[1].kg-a[1].kg)
-      .map(([n,v])=>[
-        n,
-        v.kg.toLocaleString("es-AR")+" kg",
-        moneda(v.total)
-      ]),
-    ["Producto","Cantidad vendida","Importe"]
-  );
+  tablaResumen("ventasProductos",Object.entries(productos).sort((a,b)=>b[1].kg-a[1].kg).map(([n,v])=>[n,v.kg.toLocaleString("es-AR")+" kg",moneda(v.total)]),["Producto","Cantidad vendida","Importe"]);
 
   const estados={},modalidades={};
-
   r.pedidosPeriodo.forEach(p=>{
     const e=p.estado||"Sin estado";
     estados[e]=(estados[e]||0)+1;
     const m=p.modalidad||"Sin modalidad";
     modalidades[m]=(modalidades[m]||0)+1;
   });
-
   renderChips("ventasEstados",estados);
   renderChips("ventasModalidades",modalidades);
 
-  tablaResumen(
-    "tablaPedidosPeriodo",
-    r.pedidosPeriodo.map(p=>[
-      fechaLocal(p.created_at),
-      p.cliente_nombre||"Sin nombre",
-      (p.pedido_detalles||[]).map(d=>
-        `${d.producto_nombre||d.producto_id||"Producto"} ${numero(d.cantidad)} kg`
-      ).join(" / "),
-      moneda(p.total),
-      p.modalidad||"",
-      p.metodo_pago||"",
-      p.estado||""
-    ]),
-    ["Fecha","Cliente","Productos y cantidades","Importe","Modalidad","Pago","Estado"]
-  );
+  tablaResumen("tablaPedidosPeriodo",r.pedidosPeriodo.map(p=>[
+    fechaLocal(p.created_at),p.cliente_nombre||"Sin nombre",
+    (p.pedido_detalles||[]).map(d=>`${d.producto_nombre||d.producto_id||"Producto"} ${numero(d.cantidad)} kg`).join(" / "),
+    moneda(p.total),p.modalidad||"",p.metodo_pago||"",p.estado||""
+  ]),["Fecha","Cliente","Productos y cantidades","Importe","Modalidad","Pago","Estado"]);
 
-  tablaResumen(
-    "tablaVentasLocales",
-    r.localesPeriodo.map(v=>[
-      fechaLocal(v.fecha||v.created_at),
-      v.medio_pago||"",
-      moneda(v.total),
-      v.observaciones||""
-    ]),
-    ["Fecha","Medio de pago","Total","Observaciones"]
-  );
-}
-
-function normalizarMedio(m){
-  const s=String(m||"").trim().toLowerCase();
-  if(s==="efectivo")return "Efectivo";
-  if(s==="transferencia")return "Transferencia";
-  return "Otro";
+  tablaResumen("tablaVentasLocales",r.localesPeriodo.map(v=>[
+    fechaVentaLocal(v),v.medio_pago||"",moneda(v.total),v.observaciones||""
+  ]),["Fecha","Medio de pago","Total","Observaciones"]);
 }
 
 function renderChips(id,obj){
   const el=$(id);
   el.replaceChildren();
-
   if(!Object.keys(obj).length){
     el.appendChild(elemento("span","muted","Sin datos."));
     return;
   }
-
-  Object.entries(obj).forEach(([k,v])=>
-    el.appendChild(elemento("span","status-chip",`${k}: ${v}`))
-  );
+  Object.entries(obj).forEach(([k,v])=>el.appendChild(elemento("span","status-chip",`${k}: ${v}`)));
 }
 
 function escaparCSV(v){
@@ -1505,133 +1499,74 @@ function descargarCSV(filas,nombre){
     alert("No hay datos para exportar.");
     return;
   }
-
   const csv="\uFEFF"+filas.map(f=>f.map(escaparCSV).join(";")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
-
   a.href=url;
-  a.download=nombre+"-"+fechaLocal(new Date())+".csv";
+  a.download=nombre+"-"+fechaHoy()+".csv";
   document.body.appendChild(a);
   a.click();
   a.remove();
-
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 function exportarCSV(pedidos,nombre){
-  const filas=[[
-    "ID","Fecha","Cliente","Telefono","Estado","Modalidad","Pago",
-    "Direccion","Zona","Costo envio","Observaciones","Producto",
-    "Opcion","Cantidad kg","Precio unitario","Subtotal","Total pedido"
-  ]];
-
+  const filas=[["ID","Fecha","Cliente","Telefono","Estado","Modalidad","Pago","Direccion","Zona","Costo envio","Observaciones","Producto","Opcion","Cantidad kg","Precio unitario","Subtotal","Total pedido"]];
   pedidos.forEach(p=>{
     const ds=p.pedido_detalles||[];
-
     if(!ds.length){
-      filas.push([
-        p.id,p.created_at,p.cliente_nombre,p.cliente_telefono,p.estado,
-        p.modalidad,p.metodo_pago,p.direccion,p.zona,p.costo_envio,
-        p.observaciones,"","","","","",p.total
-      ]);
+      filas.push([p.id,p.created_at,p.cliente_nombre,p.cliente_telefono,p.estado,p.modalidad,p.metodo_pago,p.direccion,p.zona,p.costo_envio,p.observaciones,"","","","","",p.total]);
     }else{
-      ds.forEach(d=>filas.push([
-        p.id,p.created_at,p.cliente_nombre,p.cliente_telefono,p.estado,
-        p.modalidad,p.metodo_pago,p.direccion,p.zona,p.costo_envio,
-        p.observaciones,d.producto_nombre,d.opcion,d.cantidad,
-        d.precio_unitario,d.subtotal,p.total
-      ]));
+      ds.forEach(d=>filas.push([p.id,p.created_at,p.cliente_nombre,p.cliente_telefono,p.estado,p.modalidad,p.metodo_pago,p.direccion,p.zona,p.costo_envio,p.observaciones,d.producto_nombre,d.opcion,d.cantidad,d.precio_unitario,d.subtotal,p.total]));
     }
   });
-
   descargarCSV(filas,nombre);
 }
 
 function exportarReporteCSV(){
   const r=reporteActual;
-
   if(!r||!r.pedidosPeriodo){
     alert("Generá el reporte antes de exportar.");
     return;
   }
-
-  const filas=[[
-    "Origen","ID","Fecha","Cliente/Detalle","Medio de pago",
-    "Estado","Modalidad","Cantidad kg","Importe"
-  ]];
-
+  const filas=[["Origen","ID","Fecha","Cliente/Detalle","Medio de pago","Estado","Modalidad","Cantidad kg","Importe"]];
   r.pedidosPeriodo.forEach(p=>(p.pedido_detalles||[{}]).forEach(d=>filas.push([
-    "Aplicación",
-    p.id,
-    p.created_at,
-    p.cliente_nombre,
-    p.metodo_pago,
-    p.estado,
-    p.modalidad,
-    d.cantidad??"",
-    p.total
+    "Aplicación",p.id,p.created_at,p.cliente_nombre,p.metodo_pago,p.estado,p.modalidad,d.cantidad??"",p.total
   ])));
-
   r.localesPeriodo.forEach(v=>{
     const ds=r.detalles.filter(d=>d.venta_id===v.id);
-
-    if(!ds.length){
-      filas.push([
-        "Presencial",v.id,v.fecha,"Venta local",v.medio_pago,"","","",v.total
-      ]);
-    }else{
-      ds.forEach(d=>filas.push([
-        "Presencial",
-        v.id,
-        v.fecha,
-        d.producto_nombre||d.producto_id,
-        v.medio_pago,
-        "",
-        "",
-        d.cantidad_kg,
-        d.subtotal
-      ]));
-    }
+    if(!ds.length)filas.push(["Presencial",v.id,fechaVentaLocal(v),"Venta local",v.medio_pago,"","","",v.total]);
+    else ds.forEach(d=>filas.push(["Presencial",v.id,fechaVentaLocal(v),d.producto_nombre||d.producto_id,v.medio_pago,"","",d.cantidad_kg,d.subtotal]));
   });
-
-  r.movimientosPeriodo.forEach(m=>filas.push([
-    "Movimiento caja",
-    "",
-    m.created_at,
-    m.concepto||m.categoria,
-    m.medio_pago,
-    m.tipo,
-    "",
-    "",
-    m.importe
-  ]));
-
+  r.movimientosPeriodo.forEach(m=>filas.push(["Movimiento caja","",m.created_at,m.concepto||m.categoria,m.medio_pago,m.tipo,"","",m.importe]));
   descargarCSV(filas,"migaja-reporte-integral");
 }
 
 function limpiarFiltros(){
-  ["busqueda","fEstado","fModalidad","fPago","fDesde","fHasta"]
-    .forEach(id=>$(id).value="");
+  ["busqueda","fEstado","fModalidad","fPago"].forEach(id=>$(id).value="");
   renderizarPedidos();
+}
+
+function limpiarFiltrosHistorial(){
+  ["histDesde","histHasta","histEstado","histModalidad","histPago","histBusqueda"].forEach(id=>$(id).value="");
+  renderizarHistorial();
 }
 
 async function cerrarSesion(){
   $("btnLogout").disabled=true;
-
   try{
     const {error}=await supabaseAdmin.auth.signOut();
     if(error)throw error;
-
     pedidosActuales=[];
     pedidosFiltrados=[];
+    pedidosHistorialFiltrados=[];
     productosActuales=[];
     ventasLocales=[];
     detallesLocales=[];
     movimientosCaja=[];
-
     $("lista").replaceChildren();
+    $("listaHistorial").replaceChildren();
     $("listaProductos").replaceChildren();
     mostrarLogin("Sesión cerrada.");
   }catch(e){
@@ -1643,29 +1578,26 @@ async function cerrarSesion(){
 
 function cambiarPanel(nombre){
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".tabs button").forEach(b=>
-    b.classList.toggle("active",b.dataset.tab===nombre)
-  );
-
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===nombre));
   $("panel-"+nombre).classList.add("active");
-
   if(nombre==="reportes")generarReporte();
+  if(nombre==="finanzas")generarFinanzas();
+  if(nombre==="historial")renderizarHistorial();
 }
 
-document.querySelectorAll(".tabs button").forEach(b=>
-  b.addEventListener("click",()=>cambiarPanel(b.dataset.tab))
-);
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>cambiarPanel(b.dataset.tab)));
 
 $("loginForm").addEventListener("submit",login);
 $("btnRefresh").addEventListener("click",cargarTodo);
 $("btnLogout").addEventListener("click",cerrarSesion);
-
-$("btnExportar").addEventListener("click",()=>
-  exportarCSV(pedidosFiltrados,"migaja-pedidos")
-);
-
+$("btnExportar").addEventListener("click",()=>exportarCSV(pedidosFiltrados,"migaja-pedidos-hoy"));
 $("btnImprimir").addEventListener("click",()=>window.print());
 $("btnLimpiar").addEventListener("click",limpiarFiltros);
+
+$("btnHistorialFiltrar").addEventListener("click",renderizarHistorial);
+$("btnHistorialLimpiar").addEventListener("click",limpiarFiltrosHistorial);
+$("btnHistorialCSV").addEventListener("click",()=>exportarCSV(pedidosHistorialFiltrados,"migaja-historial-pedidos"));
+
 $("btnNuevoProducto").addEventListener("click",()=>abrirProducto());
 $("btnActualizarProductos").addEventListener("click",cargarProductos);
 $("buscarProducto").addEventListener("input",renderizarProductos);
@@ -1677,23 +1609,30 @@ $("btnExportarReporte").addEventListener("click",exportarReporteCSV);
 $("btnImprimirReporte").addEventListener("click",()=>window.print());
 
 $("fechaResumen").addEventListener("change",generarResumenDiario);
-
 $("btnHoy").addEventListener("click",()=>{
-  $("fechaResumen").value=fechaLocal(new Date());
+  $("fechaResumen").value=fechaHoy();
   generarResumenDiario();
 });
-
 $("btnResumenCSV").addEventListener("click",exportarResumenDiario);
 $("btnImprimirDia").addEventListener("click",imprimirResumenDiario);
 
-["busqueda","fEstado","fModalidad","fPago","fDesde","fHasta"].forEach(id=>{
+["busqueda","fEstado","fModalidad","fPago"].forEach(id=>{
   $(id).addEventListener("input",renderizarPedidos);
   $(id).addEventListener("change",renderizarPedidos);
 });
 
-["reporteDesde","reporteHasta","reportePago"].forEach(id=>
-  $(id).addEventListener("change",generarReporte)
-);
+["histDesde","histHasta","histEstado","histModalidad","histPago","histBusqueda"].forEach(id=>{
+  $(id).addEventListener("input",renderizarHistorial);
+  $(id).addEventListener("change",renderizarHistorial);
+});
+
+$("btnFinHoy").addEventListener("click",()=>establecerPeriodoFinanzas("hoy"));
+$("btnFinMes").addEventListener("click",()=>establecerPeriodoFinanzas("mes"));
+$("btnFinAplicar").addEventListener("click",generarFinanzas);
+$("btnFinCSV").addEventListener("click",exportarFinanzasCSV);
+["finDesde","finHasta","finPago"].forEach(id=>$(id).addEventListener("change",generarFinanzas));
+
+["reporteDesde","reporteHasta","reportePago"].forEach(id=>$(id).addEventListener("change",generarReporte));
 
 $("modalProducto").addEventListener("click",e=>{
   if(e.target===$("modalProducto"))cerrarModalProducto();
@@ -1701,9 +1640,11 @@ $("modalProducto").addEventListener("click",e=>{
 
 async function iniciarPanel(){
   try{
+    $("fechaResumen").value=fechaHoy();
+    $("finDesde").value=fechaHoy();
+    $("finHasta").value=fechaHoy();
     if(await verificarAdministrador()){
       mostrarPanel();
-      $("fechaResumen").value=fechaLocal(new Date());
       await cargarTodo();
     }
   }catch(e){
