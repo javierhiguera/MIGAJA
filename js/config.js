@@ -1,3 +1,4 @@
+
 const SUPABASE_URL = "https://ynncndundoooinkdrtiw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_kSu1cHcql8zIEd-oxqOngA_CI908kyy";
 
@@ -37,7 +38,7 @@ const CONFIG = {
     ]
   },
 
-  hoursText: "Lun a Vie: 10:00–14:00 y 17:00–20:00 | Sáb: 10:00–14:00 | Dom: Cerrado",
+  hoursText: "Lun a Sáb: 10:00–14:00 y 17:00–20:00 | Dom: Cerrado",
 
   orderHours: {
     timezone: "America/Argentina/Buenos_Aires",
@@ -63,7 +64,8 @@ const CONFIG = {
         { from: "17:00", to: "20:00" }
       ],
       6: [
-        { from: "10:00", to: "14:00" }
+        { from: "10:00", to: "14:00" },
+        { from: "17:00", to: "20:00" }
       ]
     }
   },
@@ -135,19 +137,19 @@ const PRODUCTOS = [
     disponible: true
   },
   {
-  id: "nuggets",
-  nombre: "Nuggets",
-  categoria: "Nuggets",
-  descripcion: "Nuggets de pollo.",
-  precio: 10000,
-  foto: "assets/img/nuggets.webp",
-  venta: {
-    unidad: "kg",
-    etiqueta: "el kilo"
+    id: "nuggets",
+    nombre: "Nuggets",
+    categoria: "Nuggets",
+    descripcion: "Nuggets de pollo.",
+    precio: 10000,
+    foto: "assets/img/nuggets.webp",
+    venta: {
+      unidad: "kg",
+      etiqueta: "el kilo"
+    },
+    opciones: ["Única"],
+    disponible: true
   },
-  opciones: ["Única"],
-  disponible: true
-},
   {
     id: "rellena",
     nombre: "Rellena",
