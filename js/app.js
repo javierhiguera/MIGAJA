@@ -66,9 +66,9 @@
     var estados = producto.opciones_disponibilidad || {};
     var buscada = String(opcion || "").trim().toLowerCase();
 
-    var clave = Object.keys(estados).filter(function (k) {
-      return k.trim().toLowerCase() === buscada;
-    })[0];
+    var clave = Object.keys(estados).find(function (k) {
+      return String(k).trim().toLowerCase() === buscada;
+    });
 
     return clave === undefined || estados[clave] !== false;
   }
@@ -412,14 +412,7 @@
           ? S.favs.indexOf(p.id) > -1
           : p.categoria === S.cat);
 
-      var tieneOpcionesDisponibles = p.opciones.some(function (op) {
-        return opcionDisponible(p, op);
-      });
-
-      return okc && (
-        p.disponible === false ||
-        tieneOpcionesDisponibles
-      );
+      return okc;
     });
 
     contenedor.innerHTML = v.length ? v.map(function (p) {
@@ -427,8 +420,7 @@
         return opcionDisponible(p, op);
       });
 
-      var off = p.disponible === false ||
-        opcionesDisponibles.length === 0;
+      var off = p.disponible === false;
 
       var fav = S.favs.indexOf(p.id) > -1;
       var currentFoto = p.foto;
@@ -448,19 +440,33 @@
         }
       }
 
-      var opts = opcionesDisponibles.map(function (op) {
+      var opts = p.opciones.map(function (op) {
+        var disponible = !off && opcionDisponible(p, op);
+
+        if (!disponible) {
+          return '<div class="opt">' +
+            '<span>' +
+            esc(p.opciones.length > 1 ? op : "Cantidad") +
+            '</span>' +
+            '<span class="tag">Reponiendo stock</span>' +
+            '</div>';
+        }
+
         var l = line("p", p.id, op);
         var cant = l ? l.n : 0;
 
         return '<div class="opt"><span>' +
           esc(p.opciones.length > 1 ? op : "Cantidad") +
-          '</span><div class="st"><button type="button" data-a="add" data-t="p" data-id="' +
-          esc(p.id) + '" data-op="' + esc(op) + '" data-d="-1" aria-label="Restar"' +
-          (off || cant <= 0 ? " disabled" : "") +
+          '</span><div class="st">' +
+          '<button type="button" data-a="add" data-t="p" data-id="' +
+          esc(p.id) + '" data-op="' + esc(op) +
+          '" data-d="-1" aria-label="Restar"' +
+          (cant <= 0 ? " disabled" : "") +
           '>−</button><span>' + cant +
           ' kg</span><button type="button" data-a="add" data-t="p" data-id="' +
-          esc(p.id) + '" data-op="' + esc(op) + '" data-d="1" aria-label="Sumar"' +
-          (off ? " disabled" : "") + ">+</button></div></div>";
+          esc(p.id) + '" data-op="' + esc(op) +
+          '" data-d="1" aria-label="Sumar">+</button>' +
+          '</div></div>';
       }).join("");
 
       var kgProducto = opcionesDisponibles.reduce(function (a, op) {
@@ -484,7 +490,7 @@
         '</p><div class="price">' + money(p.precio) +
         " <small>" + esc(p.venta.etiqueta) + "</small></div>" +
         (off
-          ? '<div class="tag">No disponible</div>'
+          ? '<div class="tag">Reponiendo stock</div>'
           : opts + subHtml) +
         "</div></article>";
     }).join("") : '<p class="tag">No encontramos ese producto.</p>';
