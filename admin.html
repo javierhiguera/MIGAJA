@@ -1,3 +1,4 @@
+```html
 <!doctype html>
 <html lang="es">
 <head>
@@ -7,587 +8,110 @@
 <title>Administración | Migaja</title>
 <link rel="icon" href="assets/favicon/MIGAJA.png" type="image/png">
 <style>
-@font-face{
-  font-family:"Inclusive Sans";
-  src:url("assets/fonts/InclusiveSans-VariableFont_wght.ttf") format("truetype");
-  font-weight:100 900;
-  font-display:swap
-}
-@font-face{
-  font-family:"Wangi";
-  src:url("assets/fonts/Wangi.ttf") format("truetype");
-  font-weight:400;
-  font-display:swap
-}
-:root{
-  --primary:#D1E535;
-  --accent:#2C3522;
-  --surface:#D8C5E4;
-  --bg:#000;
-  --text:#fff;
-  --muted:#D2CAB8;
-  --border:#4A5244;
-  --danger:#B83220;
-  --white:#101010;
-  --input:#252D20;
-  --radius:15px;
-  --shadow:0 4px 18px rgba(0,0,0,.3);
-  --font-body:"Inclusive Sans",system-ui,sans-serif
-}
-*{
-  box-sizing:border-box
-}
-body{
-  margin:0;
-  padding:22px 14px;
-  background:var(--bg);
-  color:var(--text);
-  font-family:var(--font-body);
-  font-size:1rem;
-  line-height:1.5
-}
-button,input,select,textarea{
-  font:inherit
-}
-button,.top-actions a{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:7px;
-  border:1px solid transparent;
-  border-radius:9px;
-  padding:10px 14px;
-  background:var(--primary);
-  color:var(--accent);
-  font-size:.95rem;
-  font-weight:800;
-  text-decoration:none;
-  cursor:pointer;
-  transition:opacity .2s
-}
-button:hover,.top-actions a:hover{
-  opacity:.86
-}
-button:disabled{
-  opacity:.5;
-  cursor:wait
-}
-input,select,textarea{
-  width:100%;
-  min-width:0;
-  padding:10px 11px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  background:var(--input);
-  color:var(--text);
-  font-size:1rem;
-  outline:none;
-  color-scheme:dark
-}
-input::placeholder,textarea::placeholder{
-  color:var(--muted);
-  opacity:.75
-}
-input:focus,select:focus,textarea:focus{
-  border-color:var(--primary);
-  box-shadow:0 0 0 2px rgba(209,229,53,.14)
-}
-textarea{
-  min-height:85px;
-  resize:vertical
-}
-.container{
-  max-width:1250px;
-  margin:auto
-}
-.card{
-  background:var(--white);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:18px;
-  margin-bottom:16px;
-  box-shadow:var(--shadow)
-}
-h1,h2,h3,p{
-  margin-top:0
-}
-h1,h2,h3{
-  font-weight:900;
-  color:var(--primary);
-  letter-spacing:0
-}
-h1{
-  font-size:clamp(2rem,4vw,2.8rem);
-  line-height:1.05;
-  margin-bottom:8px
-}
-h2{
-  font-size:clamp(1.35rem,2.8vw,1.8rem);
-  line-height:1.1;
-  margin-bottom:15px
-}
-h3{
-  font-size:1.2rem;
-  line-height:1.15
-}
-.muted{
-  font-size:.875rem;
-  color:var(--muted)
-}
-#login{
-  max-width:430px;
-  margin:90px auto;
-  text-align:center
-}
-#login input{
-  margin:7px 0
-}
-#login button{
-  width:100%;
-  margin-top:8px
-}
-#app{
-  display:none
-}
-.error-msg{
-  color:#FF8D80;
-  font-size:.875rem;
-  font-weight:800
-}
-.topbar{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:14px;
-  flex-wrap:wrap
-}
-.top-actions,.toolbar,.tabs,.actions{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  align-items:center
-}
-.btn-secondary,.btn-blue,.top-actions a.btn-secondary{
-  background:var(--surface);
-  color:#1B2317;
-  border-color:#B8A2C8
-}
-.btn-dark{
-  background:var(--accent);
-  color:#fff;
-  border-color:var(--border)
-}
-.btn-danger{
-  background:#4A211D;
-  color:#FFD8D2;
-  border-color:#8D4036
-}
-.stats{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:12px;
-  margin-top:20px
-}
-.stat{
-  padding:15px;
-  border:1px solid var(--border);
-  border-radius:10px;
-  background:#191919;
-  min-width:0
-}
-.stat-label{
-  display:block;
-  font-size:.75rem;
-  color:var(--muted);
-  margin-bottom:7px
-}
-.stat-value{
-  display:block;
-  font-size:1.45rem;
-  font-weight:900;
-  line-height:1.2;
-  color:var(--primary);
-  overflow-wrap:anywhere
-}
-.stat-detail{
-  display:block;
-  font-size:.75rem;
-  color:var(--muted);
-  margin-top:4px
-}
-.tabs{
-  margin:0 0 16px
-}
-.tabs button{
-  background:var(--surface);
-  color:#1B2317;
-  border-color:#B8A2C8
-}
-.tabs button.active{
-  background:var(--primary);
-  color:var(--accent);
-  border-color:var(--primary)
-}
-.panel{
-  display:none
-}
-.panel.active{
-  display:block
-}
-.filters{
-  display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:10px;
-  margin-top:15px
-}
-.filter label,.field label{
-  display:block;
-  font-size:.75rem;
-  color:var(--muted);
-  font-weight:800;
-  margin-bottom:5px
-}
-.toolbar{
-  margin-top:14px
-}
-.toolbar input{
-  flex:1;
-  min-width:220px
-}
-.results-line{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-  color:var(--muted);
-  font-size:.875rem;
-  margin:15px 0
-}
-.pedido,.producto-card{
-  border:1px solid var(--border);
-  border-radius:15px;
-  padding:18px;
-  margin:12px 0;
-  background:var(--white);
-  box-shadow:var(--shadow);
-  break-inside:avoid
-}
-.pedido-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:12px;
-  flex-wrap:wrap;
-  padding-bottom:13px;
-  border-bottom:1px solid var(--border)
-}
-.cliente-nombre{
-  font-size:1rem;
-  font-weight:900;
-  color:var(--primary)
-}
-.pedido-id,.fecha{
-  font-size:.75rem;
-  color:var(--muted);
-  overflow-wrap:anywhere;
-  margin-top:5px
-}
-.estado{
-  display:inline-block;
-  padding:6px 10px;
-  border-radius:20px;
-  background:var(--surface);
-  color:#1B2317;
-  font-size:.75rem;
-  font-weight:900
-}
-.grid-datos{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:14px;
-  padding:15px 0
-}
-.dato{
-  min-width:0
-}
-.dato small{
-  display:block;
-  color:var(--muted);
-  font-size:.75rem;
-  margin-bottom:4px
-}
-.dato strong{
-  display:block;
-  font-size:.875rem;
-  overflow-wrap:anywhere
-}
-.seccion{
-  border-top:1px solid var(--border);
-  padding-top:13px;
-  margin-top:12px
-}
-.observaciones{
-  padding:11px;
-  background:var(--input);
-  border:1px solid var(--border);
-  border-radius:8px;
-  font-size:.875rem;
-  white-space:pre-wrap;
-  color:var(--text)
-}
-.producto-linea{
-  padding:11px;
-  margin:7px 0;
-  border-radius:8px;
-  background:var(--accent);
-  border:1px solid var(--border);
-  font-size:.875rem
-}
-.producto-info{
-  color:var(--muted);
-  line-height:1.7;
-  margin-top:4px
-}
-.total{
-  text-align:right;
-  font-size:1.4rem;
-  font-weight:900;
-  color:var(--primary);
-  margin-top:15px
-}
-.actions{
-  justify-content:flex-end;
-  margin-top:13px
-}
-.actions button{
-  font-size:.875rem;
-  padding:9px 11px
-}
-.status-select{
-  max-width:190px;
-  padding:7px;
-  font-size:.875rem
-}
-.vacio,.mensaje{
-  padding:25px 10px;
-  text-align:center;
-  color:var(--muted);
-  font-size:.875rem
-}
-.status-summary{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-top:13px
-}
-.status-chip{
-  padding:7px 10px;
-  background:var(--surface);
-  color:#1B2317;
-  border:1px solid #B8A2C8;
-  border-radius:8px;
-  font-size:.75rem;
-  font-weight:700
-}
-.table-wrap{
-  overflow-x:auto
-}
-table{
-  width:100%;
-  border-collapse:collapse;
-  font-size:.875rem
-}
-th,td{
-  text-align:left;
-  padding:11px;
-  border-bottom:1px solid var(--border);
-  vertical-align:middle;
-  white-space:normal
-}
-th{
-  background:var(--accent);
-  color:var(--primary);
-  font-weight:800
-}
-td{
-  color:var(--text)
-}
-td button{
-  margin:2px
-}
-.form-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px
-}
-.field{
-  min-width:0
-}
-.field.full{
-  grid-column:1/-1
-}
-.modal-backdrop{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.78);
-  z-index:100;
-  padding:15px;
-  overflow:auto
-}
-.modal{
-  max-width:650px;
-  margin:35px auto;
-  background:var(--white);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:20px;
-  box-shadow:0 15px 50px rgba(0,0,0,.6)
-}
-.modal-small{
-  max-width:430px
-}
-.modal-actions{
-  display:flex;
-  justify-content:flex-end;
-  gap:8px;
-  margin-top:16px;
-  flex-wrap:wrap
-}
-.footer-note{
-  text-align:center;
-  color:var(--muted);
-  font-size:.75rem;
-  padding:8px
-}
-.report-grid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:12px
-}
-.report-box{
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:13px;
-  margin:10px 0;
-  background:#191919;
-  min-width:0
-}
-.report-box h3{
-  margin-bottom:10px
-}
-.notice{
-  padding:12px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  background:#191919;
-  color:var(--muted);
-  font-size:.875rem;
-  margin:12px 0
-}
-.notice.error{
-  color:#FFB5AA;
-  border-color:#8D4036
-}
-@media(max-width:850px){
-  .stats{
-    grid-template-columns:repeat(2,minmax(0,1fr))
-  }
-  .filters{
-    grid-template-columns:repeat(3,minmax(0,1fr))
-  }
-  .report-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr))
-  }
-}
-@media(max-width:600px){
-  body{
-    padding:10px 8px
-  }
-  .card{
-    padding:14px
-  }
-  .topbar{
-    align-items:flex-start
-  }
-  .top-actions{
-    width:100%
-  }
-  .top-actions>*{
-    flex:1
-  }
-  .filters{
-    grid-template-columns:repeat(2,minmax(0,1fr))
-  }
-  .grid-datos{
-    grid-template-columns:repeat(2,minmax(0,1fr))
-  }
-  .toolbar input{
-    min-width:100%
-  }
-  .toolbar button{
-    width:100%
-  }
-  .stats{
-    gap:8px
-  }
-  .stat{
-    padding:11px
-  }
-  .stat-value{
-    font-size:1.2rem
-  }
-  .pedido{
-    padding:13px
-  }
-  .actions button{
-    flex:1
-  }
-  .form-grid{
-    grid-template-columns:1fr
-  }
-  .field.full{
-    grid-column:auto
-  }
-  .modal{
-    margin:15px auto;
-    padding:16px
-  }
-  .report-grid{
-    grid-template-columns:1fr
-  }
+@font-face{font-family:"Inclusive Sans";src:url("assets/fonts/InclusiveSans-VariableFont_wght.ttf") format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Wangi";src:url("assets/fonts/Wangi.ttf") format("truetype");font-weight:400;font-display:swap}
+:root{--primary:#D1E535;--accent:#2C3522;--surface:#D8C5E4;--bg:#000;--text:#fff;--muted:#D2CAB8;--border:#4A5244;--danger:#B83220;--white:#101010;--input:#252D20;--radius:15px;--shadow:0 4px 18px rgba(0,0,0,.3);--font-body:"Inclusive Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:22px 14px;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:1rem;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button,.top-actions a{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:9px;padding:10px 14px;background:var(--primary);color:var(--accent);font-size:.95rem;font-weight:800;text-decoration:none;cursor:pointer;transition:opacity .2s}
+button:hover,.top-actions a:hover{opacity:.86}
+button:disabled{opacity:.5;cursor:wait}
+input,select,textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--border);border-radius:9px;background:var(--input);color:var(--text);font-size:1rem;outline:none;color-scheme:dark}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(209,229,53,.14)}
+textarea{min-height:85px;resize:vertical}
+.container{max-width:1250px;margin:auto}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+h1,h2,h3,p{margin-top:0}
+h1,h2,h3{font-weight:900;color:var(--primary);letter-spacing:0}
+h1{font-size:clamp(2rem,4vw,2.8rem);line-height:1.05;margin-bottom:8px}
+h2{font-size:clamp(1.35rem,2.8vw,1.8rem);line-height:1.1;margin-bottom:15px}
+h3{font-size:1.2rem;line-height:1.15}
+.muted{font-size:.875rem;color:var(--muted)}
+#login{max-width:430px;margin:90px auto;text-align:center}
+#login input{margin:7px 0}
+#login button{width:100%;margin-top:8px}
+#app{display:none}
+.error-msg{color:#FF8D80;font-size:.875rem;font-weight:800}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.top-actions,.toolbar,.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn-secondary,.btn-blue,.top-actions a.btn-secondary{background:var(--surface);color:#1B2317;border-color:#B8A2C8}
+.btn-dark{background:var(--accent);color:#fff;border-color:var(--border)}
+.btn-danger{background:#4A211D;color:#FFD8D2;border-color:#8D4036}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.stat{padding:15px;border:1px solid var(--border);border-radius:10px;background:#191919;min-width:0}
+.stat-label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:7px}
+.stat-value{display:block;font-size:1.45rem;font-weight:900;line-height:1.2;color:var(--primary);overflow-wrap:anywhere}
+.stat-detail{display:block;font-size:.75rem;color:var(--muted);margin-top:4px}
+.tabs{margin:0 0 16px}
+.tabs button{background:var(--surface);color:#1B2317;border-color:#B8A2C8}
+.tabs button.active{background:var(--primary);color:var(--accent);border-color:var(--primary)}
+.panel{display:none}.panel.active{display:block}
+.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:15px}
+.filter label,.field label{display:block;font-size:.75rem;color:var(--muted);font-weight:800;margin-bottom:5px}
+.toolbar{margin-top:14px}.toolbar input{flex:1;min-width:220px}
+.results-line{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.875rem;margin:15px 0}
+.pedido,.producto-card{border:1px solid var(--border);border-radius:15px;padding:18px;margin:12px 0;background:var(--white);box-shadow:var(--shadow);break-inside:avoid}
+.pedido-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid var(--border)}
+.cliente-nombre{font-size:1rem;font-weight:900;color:var(--primary)}
+.pedido-id,.fecha{font-size:.75rem;color:var(--muted);overflow-wrap:anywhere;margin-top:5px}
+.estado{display:inline-block;padding:6px 10px;border-radius:20px;background:var(--surface);color:#1B2317;font-size:.75rem;font-weight:900}
+.grid-datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:15px 0}
+.dato{min-width:0}.dato small{display:block;color:var(--muted);font-size:.75rem;margin-bottom:4px}.dato strong{display:block;font-size:.875rem;overflow-wrap:anywhere}
+.seccion{border-top:1px solid var(--border);padding-top:13px;margin-top:12px}
+.observaciones{padding:11px;background:var(--input);border:1px solid var(--border);border-radius:8px;font-size:.875rem;white-space:pre-wrap;color:var(--text)}
+.producto-linea{padding:11px;margin:7px 0;border-radius:8px;background:var(--accent);border:1px solid var(--border);font-size:.875rem}
+.producto-info{color:var(--muted);line-height:1.7;margin-top:4px}
+.total{text-align:right;font-size:1.4rem;font-weight:900;color:var(--primary);margin-top:15px}
+.actions{justify-content:flex-end;margin-top:13px}.actions button{font-size:.875rem;padding:9px 11px}
+.status-select{max-width:190px;padding:7px;font-size:.875rem}
+.vacio,.mensaje{padding:25px 10px;text-align:center;color:var(--muted);font-size:.875rem}
+.status-summary{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.status-chip{padding:7px 10px;background:var(--surface);color:#1B2317;border:1px solid #B8A2C8;border-radius:8px;font-size:.75rem;font-weight:700}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border);vertical-align:middle;white-space:normal}
+th{background:var(--accent);color:var(--primary);font-weight:800}
+td{color:var(--text)}td button{margin:2px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{min-width:0}.field.full{grid-column:1/-1}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:100;padding:15px;overflow:auto}
+.modal{max-width:650px;margin:35px auto;background:var(--white);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:0 15px 50px rgba(0,0,0,.6)}
+.modal-small{max-width:430px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.footer-note{text-align:center;color:var(--muted);font-size:.75rem;padding:8px}
+.report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.report-box{border:1px solid var(--border);border-radius:10px;padding:13px;margin:10px 0;background:#191919;min-width:0}
+.report-box h3{margin-bottom:10px}
+.notice{padding:12px;border:1px solid var(--border);border-radius:9px;background:#191919;color:var(--muted);font-size:.875rem;margin:12px 0}
+.notice.error{color:#FFB5AA;border-color:#8D4036}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body{padding:10px 8px}.card{padding:14px}.topbar{align-items:flex-start}.top-actions{width:100%}.top-actions>*{flex:1}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-datos{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar input{min-width:100%}.toolbar button{width:100%}.stats{gap:8px}.stat{padding:11px}.stat-value{font-size:1.2rem}.pedido{padding:13px}.actions button{flex:1}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.modal{margin:15px auto;padding:16px}.report-grid{grid-template-columns:1fr}}
+@media print{
+body{background:#fff;color:#000;padding:0}
+.no-print,#login,.actions,.tabs{display:none!important}
+#app{display:block!important}
+.panel{display:block!important}
+.card,.pedido,.producto-card{background:#fff;color:#000;box-shadow:none;border:1px solid #ccc}
+h1,h2,h3,.cliente-nombre,.total,.stat-value,th,td,.dato strong{color:#000}
+.muted,.dato small,.pedido-id,.fecha{color:#444}
+.stat,.producto-linea,.observaciones,th,.report-box{background:#f2f2f2;color:#000}
 }
 @media print{
-  body{
-    background:#fff;
-    color:#000;
-    padding:0
-  }
-  .no-print,#login,.actions,.tabs{
-    display:none!important
-  }
-  #app{
-    display:block!important
-  }
-  .panel{
-    display:block!important
-  }
-  .card,.pedido,.producto-card{
-    background:#fff;
-    color:#000;
-    box-shadow:none;
-    border:1px solid #ccc
-  }
-  h1,h2,h3,.cliente-nombre,.total,.stat-value,th,td,.dato strong{
-    color:#000
-  }
-  .muted,.dato small,.pedido-id,.fecha{
-    color:#444
-  }
-  .stat,.producto-linea,.observaciones,th,.report-box{
-    background:#f2f2f2;
-    color:#000
-  }
+body.imprimir-dia #app>section:first-child,
+body.imprimir-dia .tabs,
+body.imprimir-dia #panel-productos,
+body.imprimir-dia #panel-reportes,
+body.imprimir-dia .footer-note{display:none!important}
+body.imprimir-dia #panel-pedidos{display:block!important}
+body.imprimir-dia #panel-pedidos>*{display:none!important}
+body.imprimir-dia #panel-pedidos>#panelResumenDiario{display:block!important;border:0;margin:0;padding:0}
+body.imprimir-dia #panelResumenDiario .no-print{display:none!important}
+body.imprimir-dia #panelResumenDiario .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.imprimir-dia #panelResumenDiario table{font-size:11px}
+body.imprimir-dia #panelResumenDiario th,
+body.imprimir-dia #panelResumenDiario td{color:#000!important;background:#fff!important;border:1px solid #ccc}
 }
 </style>
 </head>
@@ -607,10 +131,7 @@ td button{
 <div id="app" class="container">
 <section class="card">
   <div class="topbar">
-    <div>
-      <h1>Administración Migaja</h1>
-      <p class="muted">Panel integral de gestión y control</p>
-    </div>
+    <div><h1>Administración Migaja</h1><p class="muted">Panel integral de gestión y control</p></div>
     <div class="top-actions no-print">
       <a class="btn-secondary" href="caja.html">Caja</a>
       <button id="btnRefresh" class="btn-secondary" type="button">Actualizar</button>
@@ -618,42 +139,14 @@ td button{
     </div>
   </div>
   <div class="stats">
-    <div class="stat">
-      <span class="stat-label">Ventas aplicación</span>
-      <strong class="stat-value" id="statApp">$0</strong>
-      <span class="stat-detail">Acumulado no cancelado</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Ventas presenciales</span>
-      <strong class="stat-value" id="statLocal">$0</strong>
-      <span class="stat-detail">Registradas en ventas_local</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Total combinado</span>
-      <strong class="stat-value" id="statTotal">$0</strong>
-      <span class="stat-detail">Aplicación + presencial</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Promedio por operación</span>
-      <strong class="stat-value" id="statPromedio">$0</strong>
-      <span class="stat-detail">Pedidos y ventas locales</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Pedidos de aplicación</span>
-      <strong class="stat-value" id="statPedidos">0</strong>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Ventas presenciales</span>
-      <strong class="stat-value" id="statCantidadLocal">0</strong>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Pendientes</span>
-      <strong class="stat-value" id="statPendientes">0</strong>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Cancelados</span>
-      <strong class="stat-value" id="statCancelados">0</strong>
-    </div>
+    <div class="stat"><span class="stat-label">Ventas aplicación</span><strong class="stat-value" id="statApp">$0</strong><span class="stat-detail">Acumulado no cancelado</span></div>
+    <div class="stat"><span class="stat-label">Ventas presenciales</span><strong class="stat-value" id="statLocal">$0</strong><span class="stat-detail">Registradas en ventas_local</span></div>
+    <div class="stat"><span class="stat-label">Total combinado</span><strong class="stat-value" id="statTotal">$0</strong><span class="stat-detail">Aplicación + presencial</span></div>
+    <div class="stat"><span class="stat-label">Promedio por operación</span><strong class="stat-value" id="statPromedio">$0</strong><span class="stat-detail">Pedidos y ventas locales</span></div>
+    <div class="stat"><span class="stat-label">Pedidos de aplicación</span><strong class="stat-value" id="statPedidos">0</strong></div>
+    <div class="stat"><span class="stat-label">Ventas presenciales</span><strong class="stat-value" id="statCantidadLocal">0</strong></div>
+    <div class="stat"><span class="stat-label">Pendientes</span><strong class="stat-value" id="statPendientes">0</strong></div>
+    <div class="stat"><span class="stat-label">Cancelados</span><strong class="stat-value" id="statCancelados">0</strong></div>
   </div>
   <div id="resumenEstados" class="status-summary"></div>
   <div id="estadoCarga" class="notice">Los datos se actualizan al ingresar y al presionar Actualizar.</div>
@@ -675,33 +168,65 @@ td button{
       <button id="btnLimpiar" class="btn-secondary" type="button">Limpiar filtros</button>
     </div>
     <div class="filters">
-      <div class="filter">
-        <label for="fEstado">Estado</label>
-        <select id="fEstado"><option value="">Todos</option></select>
-      </div>
-      <div class="filter">
-        <label for="fModalidad">Modalidad</label>
-        <select id="fModalidad"><option value="">Todas</option></select>
-      </div>
-      <div class="filter">
-        <label for="fPago">Medio de pago</label>
-        <select id="fPago"><option value="">Todos</option></select>
-      </div>
-      <div class="filter">
-        <label for="fDesde">Desde</label>
-        <input type="date" id="fDesde">
-      </div>
-      <div class="filter">
-        <label for="fHasta">Hasta</label>
-        <input type="date" id="fHasta">
-      </div>
+      <div class="filter"><label for="fEstado">Estado</label><select id="fEstado"><option value="">Todos</option></select></div>
+      <div class="filter"><label for="fModalidad">Modalidad</label><select id="fModalidad"><option value="">Todas</option></select></div>
+      <div class="filter"><label for="fPago">Medio de pago</label><select id="fPago"><option value="">Todos</option></select></div>
+      <div class="filter"><label for="fDesde">Desde</label><input type="date" id="fDesde"></div>
+      <div class="filter"><label for="fHasta">Hasta</label><input type="date" id="fHasta"></div>
     </div>
   </div>
-  <div class="card">
-    <div class="results-line">
-      <strong>Pedidos de aplicación</strong>
-      <span id="contadorResultados">Cargando...</span>
+
+  <div class="card" id="panelResumenDiario">
+    <h2>Resumen diario de pedidos</h2>
+    <p class="muted">Los pedidos cancelados se muestran por separado. Los egresos de caja se descuentan de las ventas para calcular el neto diario por medio de pago.</p>
+    <div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+      <div class="filter">
+        <label for="fechaResumen">Fecha de consulta</label>
+        <input type="date" id="fechaResumen">
+      </div>
     </div>
+    <div class="toolbar no-print">
+      <button id="btnHoy" type="button">Hoy</button>
+      <button id="btnResumenCSV" class="btn-dark" type="button">Exportar día CSV</button>
+      <button id="btnImprimirDia" class="btn-secondary" type="button">Imprimir día</button>
+    </div>
+
+    <h3 class="seccion">Pedidos y ventas</h3>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">Pedidos registrados</span><strong class="stat-value" id="diaCantidad">0</strong></div>
+      <div class="stat"><span class="stat-label">Ventas no canceladas</span><strong class="stat-value" id="diaTotal">$0</strong></div>
+      <div class="stat"><span class="stat-label">Ventas en efectivo</span><strong class="stat-value" id="diaEfectivo">$0</strong></div>
+      <div class="stat"><span class="stat-label">Ventas por transferencia</span><strong class="stat-value" id="diaTransferencia">$0</strong></div>
+      <div class="stat"><span class="stat-label">Cancelados</span><strong class="stat-value" id="diaCancelados">0</strong></div>
+      <div class="stat"><span class="stat-label">Pendientes</span><strong class="stat-value" id="diaPendientes">0</strong></div>
+    </div>
+
+    <h3 class="seccion">Egresos registrados en caja</h3>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">Egresos en efectivo</span><strong class="stat-value" id="diaEgresosEfectivo">$0</strong></div>
+      <div class="stat"><span class="stat-label">Egresos por transferencia</span><strong class="stat-value" id="diaEgresosTransferencia">$0</strong></div>
+      <div class="stat"><span class="stat-label">Total de egresos</span><strong class="stat-value" id="diaEgresosTotal">$0</strong></div>
+    </div>
+
+    <h3 class="seccion">Neto del día después de egresos</h3>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">Neto en efectivo</span><strong class="stat-value" id="diaNetoEfectivo">$0</strong><span class="stat-detail">Ventas efectivo − egresos efectivo</span></div>
+      <div class="stat"><span class="stat-label">Neto en transferencia</span><strong class="stat-value" id="diaNetoTransferencia">$0</strong><span class="stat-detail">Ventas transferencia − egresos transferencia</span></div>
+      <div class="stat"><span class="stat-label">Neto total del día</span><strong class="stat-value" id="diaNetoTotal">$0</strong><span class="stat-detail">Ventas no canceladas − egresos</span></div>
+    </div>
+
+    <div class="seccion">
+      <h3>Operaciones del día</h3>
+      <div id="tablaResumenDiario" class="table-wrap"></div>
+    </div>
+    <div class="seccion">
+      <h3>Movimientos de caja del día</h3>
+      <div id="tablaMovimientosDiarios" class="table-wrap"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="results-line"><strong>Pedidos de aplicación</strong><span id="contadorResultados">Cargando...</span></div>
     <div id="lista" class="mensaje">Cargando pedidos...</div>
   </div>
 </section>
@@ -709,10 +234,7 @@ td button{
 <section id="panel-productos" class="panel">
   <div class="card">
     <div class="topbar">
-      <div>
-        <h2>Gestión de productos</h2>
-        <p class="muted">Pausar un producto no lo elimina del catálogo ni de la base de datos.</p>
-      </div>
+      <div><h2>Gestión de productos</h2><p class="muted">Pausar un producto no lo elimina del catálogo ni de la base de datos.</p></div>
       <button id="btnNuevoProducto" type="button">+ Nuevo producto</button>
     </div>
     <div class="notice">Al pausar un producto, el registro se conserva y su disponibilidad pasa a No disponible. Para volver a ofrecerlo, activalo nuevamente. No uses eliminación física.</div>
@@ -729,22 +251,9 @@ td button{
     <h2>Estadísticas y facturación interna</h2>
     <p class="muted">Las ventas se obtienen de pedidos no cancelados y ventas_local. Los movimientos de caja se informan aparte y no se suman como ventas.</p>
     <div class="filters">
-      <div class="filter">
-        <label for="reporteDesde">Desde</label>
-        <input type="date" id="reporteDesde">
-      </div>
-      <div class="filter">
-        <label for="reporteHasta">Hasta</label>
-        <input type="date" id="reporteHasta">
-      </div>
-      <div class="filter">
-        <label for="reportePago">Medio de pago</label>
-        <select id="reportePago">
-          <option value="">Todos</option>
-          <option value="Efectivo">Efectivo</option>
-          <option value="Transferencia">Transferencia</option>
-        </select>
-      </div>
+      <div class="filter"><label for="reporteDesde">Desde</label><input type="date" id="reporteDesde"></div>
+      <div class="filter"><label for="reporteHasta">Hasta</label><input type="date" id="reporteHasta"></div>
+      <div class="filter"><label for="reportePago">Medio de pago</label><select id="reportePago"><option value="">Todos</option><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option></select></div>
     </div>
     <div class="toolbar no-print">
       <button id="btnGenerarReporte" type="button">Generar reporte</button>
@@ -753,38 +262,14 @@ td button{
     </div>
 
     <div class="stats">
-      <div class="stat">
-        <span class="stat-label">Ventas totales</span>
-        <strong class="stat-value" id="repVentas">$0</strong>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Ventas aplicación</span>
-        <strong class="stat-value" id="repApp">$0</strong>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Ventas presenciales</span>
-        <strong class="stat-value" id="repLocal">$0</strong>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Operaciones</span>
-        <strong class="stat-value" id="repOperaciones">0</strong>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Promedio por operación</span>
-        <strong class="stat-value" id="repPromedio">$0</strong>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Envíos cobrados en app</span>
-        <strong class="stat-value" id="repEnvios">$0</strong>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Kg vendidos</span>
-        <strong class="stat-value" id="repKg">0 kg</strong>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Pedidos cancelados</span>
-        <strong class="stat-value" id="repCancelados">0</strong>
-      </div>
+      <div class="stat"><span class="stat-label">Ventas totales</span><strong class="stat-value" id="repVentas">$0</strong></div>
+      <div class="stat"><span class="stat-label">Ventas aplicación</span><strong class="stat-value" id="repApp">$0</strong></div>
+      <div class="stat"><span class="stat-label">Ventas presenciales</span><strong class="stat-value" id="repLocal">$0</strong></div>
+      <div class="stat"><span class="stat-label">Operaciones</span><strong class="stat-value" id="repOperaciones">0</strong></div>
+      <div class="stat"><span class="stat-label">Promedio por operación</span><strong class="stat-value" id="repPromedio">$0</strong></div>
+      <div class="stat"><span class="stat-label">Envíos cobrados en app</span><strong class="stat-value" id="repEnvios">$0</strong></div>
+      <div class="stat"><span class="stat-label">Kg vendidos</span><strong class="stat-value" id="repKg">0 kg</strong></div>
+      <div class="stat"><span class="stat-label">Pedidos cancelados</span><strong class="stat-value" id="repCancelados">0</strong></div>
     </div>
 
     <div class="seccion">
@@ -827,41 +312,14 @@ td button{
     <h2 id="tituloModalProducto">Nuevo producto</h2>
     <form id="formProducto">
       <div class="form-grid">
-        <div class="field">
-          <label for="prodId">ID (sin espacios)</label>
-          <input id="prodId" required>
-        </div>
-        <div class="field">
-          <label for="prodNombre">Nombre</label>
-          <input id="prodNombre" required>
-        </div>
-        <div class="field">
-          <label for="prodCategoria">Categoría</label>
-          <input id="prodCategoria" required>
-        </div>
-        <div class="field">
-          <label for="prodPrecio">Precio por kg</label>
-          <input id="prodPrecio" type="number" min="0" step="0.01" required>
-        </div>
-        <div class="field full">
-          <label for="prodDescripcion">Descripción</label>
-          <textarea id="prodDescripcion"></textarea>
-        </div>
-        <div class="field full">
-          <label for="prodFoto">Ruta o URL de fotografía</label>
-          <input id="prodFoto" placeholder="assets/img/producto.webp">
-        </div>
-        <div class="field full">
-          <label for="prodOpciones">Opciones (JSON array)</label>
-          <textarea id="prodOpciones" placeholder='["Con sal","Sin sal"]'></textarea>
-        </div>
-        <div class="field">
-          <label for="prodDisponible">Disponibilidad</label>
-          <select id="prodDisponible">
-            <option value="true">Disponible</option>
-            <option value="false">No disponible - reponiendo stock</option>
-          </select>
-        </div>
+        <div class="field"><label for="prodId">ID (sin espacios)</label><input id="prodId" required></div>
+        <div class="field"><label for="prodNombre">Nombre</label><input id="prodNombre" required></div>
+        <div class="field"><label for="prodCategoria">Categoría</label><input id="prodCategoria" required></div>
+        <div class="field"><label for="prodPrecio">Precio por kg</label><input id="prodPrecio" type="number" min="0" step="0.01" required></div>
+        <div class="field full"><label for="prodDescripcion">Descripción</label><textarea id="prodDescripcion"></textarea></div>
+        <div class="field full"><label for="prodFoto">Ruta o URL de fotografía</label><input id="prodFoto" placeholder="assets/img/producto.webp"></div>
+        <div class="field full"><label for="prodOpciones">Opciones (JSON array)</label><textarea id="prodOpciones" placeholder='["Con sal","Sin sal"]'></textarea></div>
+        <div class="field"><label for="prodDisponible">Disponibilidad</label><select id="prodDisponible"><option value="true">Disponible</option><option value="false">No disponible - reponiendo stock</option></select></div>
       </div>
       <p id="errorProducto" class="error-msg"></p>
       <div class="modal-actions">
@@ -905,12 +363,7 @@ let reporteActual={};
 let accionConfirmada=null;
 let erroresDatos=[];
 
-const moneda=v=>new Intl.NumberFormat("es-AR",{
-  style:"currency",
-  currency:"ARS",
-  maximumFractionDigits:2
-}).format(Number(v||0));
-
+const moneda=v=>new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:2}).format(Number(v||0));
 const numero=v=>Number.isFinite(Number(v))?Number(v):0;
 
 function elemento(tag,clase,contenido){
@@ -923,20 +376,20 @@ function elemento(tag,clase,contenido){
 function mostrarLogin(m=""){
   $("app").style.display="none";
   $("login").style.display="block";
-  $("error").textContent=m
+  $("error").textContent=m;
 }
 
 function mostrarPanel(){
   $("login").style.display="none";
   $("app").style.display="block";
-  $("error").textContent=""
+  $("error").textContent="";
 }
 
 async function verificarAdministrador(){
   const {data,error}=await supabaseAdmin.auth.getSession();
   if(error||!data.session){
     mostrarLogin();
-    return false
+    return false;
   }
   if(data.session.user.id!==ADMIN_UID){
     await supabaseAdmin.auth.signOut();
@@ -969,7 +422,7 @@ async function login(event){
     mostrarLogin(e.message==="Usuario sin autorización."?e.message:"Correo o contraseña incorrectos.");
   }finally{
     btn.disabled=false;
-    btn.textContent="Entrar"
+    btn.textContent="Entrar";
   }
 }
 
@@ -983,6 +436,7 @@ async function cargarTodo(){
     cargarMovimientos()
   ]);
   actualizarDashboard();
+  generarResumenDiario();
   generarReporte();
   mostrarErroresCarga();
 }
@@ -999,6 +453,7 @@ async function cargarPedidos(){
     pedidosActuales=data||[];
     actualizarFiltros();
     renderizarPedidos();
+    generarResumenDiario();
   }catch(e){
     erroresDatos.push("pedidos: "+e.message);
     $("lista").textContent="Error al cargar pedidos: "+e.message;
@@ -1076,7 +531,7 @@ function llenarSelect(id,valores,inicial){
   valores.forEach(v=>{
     const o=elemento("option","",v);
     o.value=v;
-    s.appendChild(o)
+    s.appendChild(o);
   });
   if(valores.includes(actual))s.value=actual;
 }
@@ -1099,10 +554,6 @@ function fechaLocal(valor){
   }).format(d);
 }
 
-function rangoFecha(desde,hasta,campo){
-  return true;
-}
-
 function dentroPeriodo(valor,desde,hasta){
   const f=fechaLocal(valor);
   return !!f&&(!desde||f>=desde)&&(!hasta||f<=hasta);
@@ -1110,12 +561,19 @@ function dentroPeriodo(valor,desde,hasta){
 
 function filtrarPedidos(){
   const termino=$("busqueda").value.trim().toLowerCase();
-  const estado=$("fEstado").value,modalidad=$("fModalidad").value,pago=$("fPago").value;
-  const desde=$("fDesde").value,hasta=$("fHasta").value;
+  const estado=$("fEstado").value;
+  const modalidad=$("fModalidad").value;
+  const pago=$("fPago").value;
+  const desde=$("fDesde").value;
+  const hasta=$("fHasta").value;
+
   return pedidosActuales.filter(p=>{
-    const texto=[p.id,p.cliente_nombre,p.cliente_telefono].some(v=>String(v||"").toLowerCase().includes(termino));
-    return texto&&(!estado||p.estado===estado)&&(!modalidad||p.modalidad===modalidad)&&
-      (!pago||p.metodo_pago===pago)&&dentroPeriodo(p.created_at,desde,hasta);
+    const texto=[p.id,p.cliente_nombre,p.cliente_telefono]
+      .some(v=>String(v||"").toLowerCase().includes(termino));
+    return texto&&(!estado||p.estado===estado)&&
+      (!modalidad||p.modalidad===modalidad)&&
+      (!pago||p.metodo_pago===pago)&&
+      dentroPeriodo(p.created_at,desde,hasta);
   });
 }
 
@@ -1124,6 +582,7 @@ function actualizarDashboard(){
   const totalApp=app.reduce((s,p)=>s+numero(p.total),0);
   const totalLocal=ventasLocales.reduce((s,v)=>s+numero(v.total),0);
   const operaciones=app.length+ventasLocales.length;
+
   $("statApp").textContent=moneda(totalApp);
   $("statLocal").textContent=moneda(totalLocal);
   $("statTotal").textContent=moneda(totalApp+totalLocal);
@@ -1132,31 +591,46 @@ function actualizarDashboard(){
   $("statCantidadLocal").textContent=ventasLocales.length;
   $("statPendientes").textContent=pedidosActuales.filter(p=>p.estado==="pendiente").length;
   $("statCancelados").textContent=pedidosActuales.filter(p=>p.estado==="cancelado").length;
+
   const conteo={};
   pedidosActuales.forEach(p=>{
     const e=p.estado||"Sin estado";
-    conteo[e]=(conteo[e]||0)+1
+    conteo[e]=(conteo[e]||0)+1;
   });
   $("resumenEstados").replaceChildren();
-  Object.entries(conteo).forEach(([e,n])=>$("resumenEstados").appendChild(elemento("span","status-chip",`${e}: ${n}`)));
+  Object.entries(conteo).forEach(([e,n])=>{
+    $("resumenEstados").appendChild(elemento("span","status-chip",`${e}: ${n}`));
+  });
 }
 
 function dato(contenedor,titulo,valor){
   const b=elemento("div","dato");
-  b.append(elemento("small","",titulo),elemento("strong","",valor==null||valor===""?"No informado":String(valor)));
+  b.append(
+    elemento("small","",titulo),
+    elemento("strong","",valor==null||valor===""?"No informado":String(valor))
+  );
   contenedor.appendChild(b);
 }
 
 function crearTarjetaPedido(p){
-  const tarjeta=elemento("article","pedido"),header=elemento("div","pedido-header"),ident=elemento("div");
-  ident.append(elemento("div","cliente-nombre",p.cliente_nombre||"Cliente sin nombre"),elemento("div","pedido-id","ID: "+p.id));
+  const tarjeta=elemento("article","pedido");
+  const header=elemento("div","pedido-header");
+  const ident=elemento("div");
+
+  ident.append(
+    elemento("div","cliente-nombre",p.cliente_nombre||"Cliente sin nombre"),
+    elemento("div","pedido-id","ID: "+p.id)
+  );
+
   const ef=elemento("div");
   ef.append(
     elemento("div","estado",p.estado||"Sin estado"),
     elemento("div","fecha",p.created_at?new Date(p.created_at).toLocaleString("es-AR"):"Fecha no disponible")
   );
+
   header.append(ident,ef);
   tarjeta.appendChild(header);
+
   const datos=elemento("div","grid-datos");
   dato(datos,"Teléfono",p.cliente_telefono);
   dato(datos,"Modalidad",p.modalidad);
@@ -1165,11 +639,17 @@ function crearTarjetaPedido(p){
   dato(datos,"Zona",p.zona);
   dato(datos,"Costo de envío",moneda(p.costo_envio));
   tarjeta.appendChild(datos);
+
   const obs=elemento("div","seccion");
-  obs.append(elemento("h3","","Observaciones"),elemento("div","observaciones",p.observaciones||"Sin observaciones."));
+  obs.append(
+    elemento("h3","","Observaciones"),
+    elemento("div","observaciones",p.observaciones||"Sin observaciones.")
+  );
   tarjeta.appendChild(obs);
+
   const detalles=elemento("div","seccion");
-  detalles.append(elemento("h3","","Detalle de productos"));
+  detalles.appendChild(elemento("h3","","Detalle de productos"));
+
   (p.pedido_detalles||[]).forEach(d=>{
     const linea=elemento("div","producto-linea");
     linea.append(
@@ -1178,35 +658,52 @@ function crearTarjetaPedido(p){
     );
     detalles.appendChild(linea);
   });
-  if(!(p.pedido_detalles||[]).length)detalles.appendChild(elemento("p","muted","Sin detalles registrados."));
+
+  if(!(p.pedido_detalles||[]).length){
+    detalles.appendChild(elemento("p","muted","Sin detalles registrados."));
+  }
+
   tarjeta.append(detalles,elemento("div","total","Total del pedido: "+moneda(p.total)));
-  const acciones=elemento("div","actions no-print"),select=elemento("select","status-select");
+
+  const acciones=elemento("div","actions no-print");
+  const select=elemento("select","status-select");
+
   ESTADOS.forEach(e=>{
     const o=elemento("option","",e);
     o.value=e;
-    select.appendChild(o)
+    select.appendChild(o);
   });
+
   select.value=ESTADOS.includes(p.estado)?p.estado:"pendiente";
   select.setAttribute("aria-label","Cambiar estado del pedido");
+
   const guardar=elemento("button","btn-secondary","Guardar estado");
   guardar.type="button";
   guardar.addEventListener("click",()=>cambiarEstado(p.id,select.value,guardar));
+
   const editar=elemento("button","btn-blue","Editar datos");
   editar.type="button";
   editar.addEventListener("click",()=>editarPedido(p));
+
   const borrar=elemento("button","btn-danger","Eliminar pedido");
   borrar.type="button";
-  borrar.addEventListener("click",()=>confirmarEliminacion("Eliminar pedido",`¿Eliminar definitivamente el pedido de ${p.cliente_nombre||"este cliente"}?`,()=>eliminarPedido(p)));
+  borrar.addEventListener("click",()=>confirmarEliminacion(
+    "Eliminar pedido",
+    `¿Eliminar definitivamente el pedido de ${p.cliente_nombre||"este cliente"}?`,
+    ()=>eliminarPedido(p)
+  ));
+
   const copiar=elemento("button","btn-secondary","Copiar ID");
   copiar.type="button";
   copiar.addEventListener("click",async()=>{
     try{
       await navigator.clipboard.writeText(String(p.id));
-      copiar.textContent="Copiado"
+      copiar.textContent="Copiado";
     }catch{
-      alert("No se pudo copiar el ID")
+      alert("No se pudo copiar el ID");
     }
   });
+
   acciones.append(select,guardar,editar,borrar,copiar);
   tarjeta.appendChild(acciones);
   return tarjeta;
@@ -1220,11 +717,12 @@ async function cambiarEstado(id,estado,boton){
     if(error)throw error;
     await cargarPedidos();
     actualizarDashboard();
+    generarResumenDiario();
     generarReporte();
   }catch(e){
-    alert("No se pudo actualizar el estado: "+e.message)
+    alert("No se pudo actualizar el estado: "+e.message);
   }finally{
-    boton.disabled=false
+    boton.disabled=false;
   }
 }
 
@@ -1245,11 +743,13 @@ async function editarPedido(p){
   if(envio===null)return;
   const observaciones=prompt("Observaciones:",p.observaciones||"");
   if(observaciones===null)return;
+
   const costo=Number(envio);
   if(!nombre.trim()||!telefono.trim()||!Number.isFinite(costo)||costo<0){
     alert("Datos inválidos.");
-    return
+    return;
   }
+
   try{
     const {error}=await supabaseAdmin.from("pedidos").update({
       cliente_nombre:nombre.trim(),
@@ -1261,13 +761,15 @@ async function editarPedido(p){
       costo_envio:costo,
       observaciones:observaciones.trim()||null
     }).eq("id",p.id);
+
     if(error)throw error;
     await cargarPedidos();
     actualizarDashboard();
+    generarResumenDiario();
     generarReporte();
     alert("Datos del pedido actualizados.");
   }catch(e){
-    alert("No se pudo editar el pedido: "+e.message)
+    alert("No se pudo editar el pedido: "+e.message);
   }
 }
 
@@ -1280,29 +782,32 @@ function abrirConfirmacion(titulo,texto,accion){
 
 function cerrarConfirmacion(){
   $("modalConfirmacion").style.display="none";
-  accionConfirmada=null
+  accionConfirmada=null;
 }
 
 function confirmarEliminacion(t,txt,a){
-  abrirConfirmacion(t,txt,a)
+  abrirConfirmacion(t,txt,a);
 }
 
 $("btnCancelarConfirmacion").addEventListener("click",cerrarConfirmacion);
+
 $("btnAceptarConfirmacion").addEventListener("click",async()=>{
   if(!accionConfirmada)return;
-  const btn=$("btnAceptarConfirmacion"),accion=accionConfirmada;
+  const btn=$("btnAceptarConfirmacion");
+  const accion=accionConfirmada;
   btn.disabled=true;
   btn.textContent="Procesando...";
   try{
     cerrarConfirmacion();
-    await accion()
+    await accion();
   }finally{
     btn.disabled=false;
-    btn.textContent="Confirmar"
+    btn.textContent="Confirmar";
   }
 });
+
 $("modalConfirmacion").addEventListener("click",e=>{
-  if(e.target===$("modalConfirmacion"))cerrarConfirmacion()
+  if(e.target===$("modalConfirmacion"))cerrarConfirmacion();
 });
 
 async function eliminarPedido(p){
@@ -1311,10 +816,11 @@ async function eliminarPedido(p){
     if(error)throw error;
     await cargarPedidos();
     actualizarDashboard();
+    generarResumenDiario();
     generarReporte();
     alert("Pedido eliminado.");
   }catch(e){
-    alert("No se pudo eliminar el pedido: "+e.message)
+    alert("No se pudo eliminar el pedido: "+e.message);
   }
 }
 
@@ -1323,59 +829,324 @@ function renderizarPedidos(){
   actualizarDashboard();
   $("contadorResultados").textContent=`${pedidosFiltrados.length} de ${pedidosActuales.length} pedidos`;
   $("lista").replaceChildren();
+
   if(!pedidosFiltrados.length){
-    $("lista").appendChild(elemento("div","vacio",pedidosActuales.length?"No se encontraron pedidos con esos filtros.":"Todavía no hay pedidos registrados."));
+    $("lista").appendChild(elemento(
+      "div",
+      "vacio",
+      pedidosActuales.length?"No se encontraron pedidos con esos filtros.":"Todavía no hay pedidos registrados."
+    ));
     return;
   }
+
   pedidosFiltrados.forEach(p=>$("lista").appendChild(crearTarjetaPedido(p)));
+}
+
+function obtenerPedidosDelDia(fecha){
+  return pedidosActuales.filter(p=>fechaLocal(p.created_at)===fecha);
+}
+
+function obtenerMovimientosDelDia(fecha){
+  return movimientosCaja.filter(m=>fechaLocal(m.created_at)===fecha);
+}
+
+function calcularResumenFinancieroDiario(fecha){
+  const pedidos=obtenerPedidosDelDia(fecha);
+  const movimientos=obtenerMovimientosDelDia(fecha);
+
+  const ventasValidas=pedidos.filter(p=>String(p.estado||"").toLowerCase()!=="cancelado");
+
+  const ventasEfectivo=ventasValidas
+    .filter(p=>normalizarMedio(p.metodo_pago)==="Efectivo")
+    .reduce((s,p)=>s+numero(p.total),0);
+
+  const ventasTransferencia=ventasValidas
+    .filter(p=>normalizarMedio(p.metodo_pago)==="Transferencia")
+    .reduce((s,p)=>s+numero(p.total),0);
+
+  const egresos=movimientos.filter(m=>String(m.tipo||"").trim().toLowerCase()==="egreso");
+
+  const egresosEfectivo=egresos
+    .filter(m=>normalizarMedio(m.medio_pago)==="Efectivo")
+    .reduce((s,m)=>s+numero(m.importe),0);
+
+  const egresosTransferencia=egresos
+    .filter(m=>normalizarMedio(m.medio_pago)==="Transferencia")
+    .reduce((s,m)=>s+numero(m.importe),0);
+
+  const totalVentas=ventasValidas.reduce((s,p)=>s+numero(p.total),0);
+  const totalEgresos=egresos.reduce((s,m)=>s+numero(m.importe),0);
+
+  return {
+    pedidos,
+    movimientos,
+    ventasValidas,
+    egresos,
+    ventasEfectivo,
+    ventasTransferencia,
+    totalVentas,
+    egresosEfectivo,
+    egresosTransferencia,
+    totalEgresos,
+    netoEfectivo:ventasEfectivo-egresosEfectivo,
+    netoTransferencia:ventasTransferencia-egresosTransferencia,
+    netoTotal:totalVentas-totalEgresos
+  };
+}
+
+function generarResumenDiario(){
+  const campo=$("fechaResumen");
+  if(!campo||!campo.value)return;
+
+  const fecha=campo.value;
+  const resumen=calcularResumenFinancieroDiario(fecha);
+  const pedidos=resumen.pedidos;
+
+  const cancelados=pedidos.filter(p=>String(p.estado||"").toLowerCase()==="cancelado");
+  const pendientes=pedidos.filter(p=>String(p.estado||"").toLowerCase()==="pendiente");
+
+  $("diaCantidad").textContent=String(pedidos.length);
+  $("diaTotal").textContent=moneda(resumen.totalVentas);
+  $("diaEfectivo").textContent=moneda(resumen.ventasEfectivo);
+  $("diaTransferencia").textContent=moneda(resumen.ventasTransferencia);
+  $("diaCancelados").textContent=String(cancelados.length);
+  $("diaPendientes").textContent=String(pendientes.length);
+
+  $("diaEgresosEfectivo").textContent=moneda(resumen.egresosEfectivo);
+  $("diaEgresosTransferencia").textContent=moneda(resumen.egresosTransferencia);
+  $("diaEgresosTotal").textContent=moneda(resumen.totalEgresos);
+
+  $("diaNetoEfectivo").textContent=moneda(resumen.netoEfectivo);
+  $("diaNetoTransferencia").textContent=moneda(resumen.netoTransferencia);
+  $("diaNetoTotal").textContent=moneda(resumen.netoTotal);
+
+  const filas=pedidos.map(p=>{
+    const productos=(p.pedido_detalles||[])
+      .map(d=>`${d.producto_nombre||d.producto_id||"Producto"} (${numero(d.cantidad)} kg)`)
+      .join(" / ")||"Sin detalle";
+
+    const hora=p.created_at
+      ?new Date(p.created_at).toLocaleTimeString("es-AR",{
+        timeZone:"America/Argentina/Buenos_Aires",
+        hour:"2-digit",
+        minute:"2-digit"
+      })
+      :"";
+
+    return [
+      hora,
+      String(p.id),
+      p.cliente_nombre||"Sin nombre",
+      productos,
+      p.metodo_pago||"No informado",
+      p.modalidad||"",
+      p.estado||"Sin estado",
+      moneda(p.total)
+    ];
+  });
+
+  tablaResumen(
+    "tablaResumenDiario",
+    filas,
+    ["Hora","ID","Cliente","Productos","Pago","Modalidad","Estado","Total"]
+  );
+
+  const filasMovimientos=resumen.movimientos.map(m=>{
+    const hora=m.created_at
+      ?new Date(m.created_at).toLocaleTimeString("es-AR",{
+        timeZone:"America/Argentina/Buenos_Aires",
+        hour:"2-digit",
+        minute:"2-digit"
+      })
+      :"";
+
+    return [
+      hora,
+      m.tipo||"Sin tipo",
+      m.categoria||"",
+      m.concepto||"",
+      m.medio_pago||"No informado",
+      moneda(m.importe),
+      m.observaciones||""
+    ];
+  });
+
+  tablaResumen(
+    "tablaMovimientosDiarios",
+    filasMovimientos,
+    ["Hora","Tipo","Categoría","Concepto","Medio de pago","Importe","Observaciones"]
+  );
+}
+
+function exportarResumenDiario(){
+  const fecha=$("fechaResumen").value;
+  if(!fecha)return;
+
+  const resumen=calcularResumenFinancieroDiario(fecha);
+  const filas=[
+    ["RESUMEN FINANCIERO DIARIO"],
+    ["Fecha",fecha],
+    [],
+    ["Concepto","Importe"],
+    ["Pedidos registrados",resumen.pedidos.length],
+    ["Ventas no canceladas",resumen.totalVentas],
+    ["Ventas efectivo",resumen.ventasEfectivo],
+    ["Ventas transferencia",resumen.ventasTransferencia],
+    ["Egresos efectivo",resumen.egresosEfectivo],
+    ["Egresos transferencia",resumen.egresosTransferencia],
+    ["Total egresos",resumen.totalEgresos],
+    ["Neto efectivo",resumen.netoEfectivo],
+    ["Neto transferencia",resumen.netoTransferencia],
+    ["Neto total",resumen.netoTotal],
+    ["Pedidos cancelados",resumen.pedidos.filter(p=>String(p.estado||"").toLowerCase()==="cancelado").length],
+    ["Pedidos pendientes",resumen.pedidos.filter(p=>String(p.estado||"").toLowerCase()==="pendiente").length],
+    [],
+    ["DETALLE DE PEDIDOS"],
+    ["Fecha","Hora","ID","Cliente","Teléfono","Estado","Modalidad","Medio de pago","Producto","Opción","Cantidad kg","Precio unitario","Subtotal","Total pedido"]
+  ];
+
+  resumen.pedidos.forEach(p=>{
+    const hora=p.created_at
+      ?new Date(p.created_at).toLocaleTimeString("es-AR",{
+        timeZone:"America/Argentina/Buenos_Aires",
+        hour:"2-digit",
+        minute:"2-digit"
+      })
+      :"";
+
+    const detalles=p.pedido_detalles||[];
+
+    if(!detalles.length){
+      filas.push([
+        fecha,hora,p.id,p.cliente_nombre,p.cliente_telefono,p.estado,
+        p.modalidad,p.metodo_pago,"","","","","",p.total
+      ]);
+      return;
+    }
+
+    detalles.forEach(d=>{
+      filas.push([
+        fecha,hora,p.id,p.cliente_nombre,p.cliente_telefono,p.estado,
+        p.modalidad,p.metodo_pago,d.producto_nombre||d.producto_id,
+        d.opcion,d.cantidad,d.precio_unitario,d.subtotal,p.total
+      ]);
+    });
+  });
+
+  filas.push([]);
+  filas.push(["DETALLE DE MOVIMIENTOS DE CAJA"]);
+  filas.push(["Fecha","Hora","Tipo","Categoría","Concepto","Medio de pago","Importe","Observaciones"]);
+
+  resumen.movimientos.forEach(m=>{
+    const hora=m.created_at
+      ?new Date(m.created_at).toLocaleTimeString("es-AR",{
+        timeZone:"America/Argentina/Buenos_Aires",
+        hour:"2-digit",
+        minute:"2-digit"
+      })
+      :"";
+
+    filas.push([
+      fecha,
+      hora,
+      m.tipo,
+      m.categoria,
+      m.concepto,
+      m.medio_pago,
+      m.importe,
+      m.observaciones
+    ]);
+  });
+
+  descargarCSV(filas,"migaja-resumen-diario-"+fecha);
+}
+
+function imprimirResumenDiario(){
+  if(!$("fechaResumen").value)return;
+  generarResumenDiario();
+  document.body.classList.add("imprimir-dia");
+  try{
+    window.print();
+  }finally{
+    document.body.classList.remove("imprimir-dia");
+  }
 }
 
 function renderizarProductos(){
   const termino=$("buscarProducto").value.trim().toLowerCase();
-  const productos=productosActuales.filter(p=>[p.id,p.nombre,p.categoria].some(v=>String(v||"").toLowerCase().includes(termino)));
+  const productos=productosActuales.filter(p=>
+    [p.id,p.nombre,p.categoria].some(v=>String(v||"").toLowerCase().includes(termino))
+  );
+
   const cont=$("listaProductos");
   cont.replaceChildren();
+
   if(!productos.length){
     cont.appendChild(elemento("div","vacio","No hay productos para mostrar."));
-    return
+    return;
   }
-  const tabla=document.createElement("table"),thead=document.createElement("thead"),tr=document.createElement("tr");
-  ["Producto","Categoría","Precio/kg","Disponibilidad","Disponibilidad por opción","Acciones"].forEach(t=>tr.appendChild(elemento("th","",t)));
+
+  const tabla=document.createElement("table");
+  const thead=document.createElement("thead");
+  const tr=document.createElement("tr");
+
+  ["Producto","Categoría","Precio/kg","Disponibilidad","Disponibilidad por opción","Acciones"]
+    .forEach(t=>tr.appendChild(elemento("th","",t)));
+
   thead.appendChild(tr);
   tabla.appendChild(thead);
+
   const tbody=document.createElement("tbody");
+
   productos.forEach(p=>{
     const fila=document.createElement("tr");
     fila.appendChild(elemento("td","",`${p.nombre} (${p.id})`));
     fila.appendChild(elemento("td","",p.categoria||""));
     fila.appendChild(elemento("td","",moneda(p.precio)));
     fila.appendChild(elemento("td","",p.disponible===false?"Reponiendo stock":"Disponible"));
+
     const tdOpc=document.createElement("td");
-    const disponibilidad=p.opciones_disponibilidad&&typeof p.opciones_disponibilidad==="object"?p.opciones_disponibilidad:{};
+    const disponibilidad=p.opciones_disponibilidad&&typeof p.opciones_disponibilidad==="object"
+      ?p.opciones_disponibilidad
+      :{};
+
     (p.opciones||[]).forEach(op=>{
       const linea=elemento("div");
       linea.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0";
       const activa=disponibilidad[op]!==false;
+
       linea.appendChild(elemento("span","",op));
+
       const b=elemento("button",activa?"btn-blue":"btn-secondary",activa?"Disponible":"Reponiendo stock");
       b.type="button";
       b.addEventListener("click",()=>cambiarDisponibilidadOpcion(p,op));
+
       linea.appendChild(b);
       tdOpc.appendChild(linea);
     });
+
     if(!(p.opciones||[]).length)tdOpc.textContent="Sin opciones configuradas";
     fila.appendChild(tdOpc);
+
     const td=document.createElement("td");
+
     const editar=elemento("button","btn-secondary","Editar");
     editar.type="button";
     editar.addEventListener("click",()=>abrirProducto(p));
-    const toggle=elemento("button",p.disponible===false?"btn-blue":"btn-secondary",p.disponible===false?"Reactivar":"Pausar venta");
+
+    const toggle=elemento(
+      "button",
+      p.disponible===false?"btn-blue":"btn-secondary",
+      p.disponible===false?"Reactivar":"Pausar venta"
+    );
     toggle.type="button";
     toggle.addEventListener("click",()=>cambiarDisponibilidad(p));
+
     td.append(editar,toggle);
     fila.appendChild(td);
     tbody.appendChild(fila);
   });
+
   tabla.appendChild(tbody);
   cont.appendChild(tabla);
 }
@@ -1408,21 +1179,34 @@ async function guardarProducto(event){
   const btn=$("btnGuardarProducto");
   btn.disabled=true;
   $("errorProducto").textContent="";
+
   try{
-    const id=$("prodId").value.trim().toLowerCase(),nombre=$("prodNombre").value.trim();
-    const categoria=$("prodCategoria").value.trim(),precio=Number($("prodPrecio").value);
+    const id=$("prodId").value.trim().toLowerCase();
+    const nombre=$("prodNombre").value.trim();
+    const categoria=$("prodCategoria").value.trim();
+    const precio=Number($("prodPrecio").value);
+
     let opciones;
     try{
-      opciones=JSON.parse($("prodOpciones").value||"[]")
+      opciones=JSON.parse($("prodOpciones").value||"[]");
     }catch{
-      throw new Error("Las opciones deben tener formato JSON válido.")
+      throw new Error("Las opciones deben tener formato JSON válido.");
     }
-    if(!/^[a-z0-9_-]+$/.test(id))throw new Error("El ID solo puede contener letras minúsculas, números, guion y guion bajo.");
+
+    if(!/^[a-z0-9_-]+$/.test(id)){
+      throw new Error("El ID solo puede contener letras minúsculas, números, guion y guion bajo.");
+    }
     if(!nombre||!categoria)throw new Error("Nombre y categoría son obligatorios.");
     if(!Number.isFinite(precio)||precio<0)throw new Error("Precio inválido.");
-    if(!Array.isArray(opciones)||!opciones.every(op=>typeof op==="string"))throw new Error("Las opciones deben ser un array de textos.");
+    if(!Array.isArray(opciones)||!opciones.every(op=>typeof op==="string")){
+      throw new Error("Las opciones deben ser un array de textos.");
+    }
+
     const anterior=productoEditando?.opciones_disponibilidad||{};
-    const opciones_disponibilidad=Object.fromEntries(opciones.map(op=>[op,anterior[op]!==false]));
+    const opciones_disponibilidad=Object.fromEntries(
+      opciones.map(op=>[op,anterior[op]!==false])
+    );
+
     const registro={
       id,
       nombre,
@@ -1434,76 +1218,109 @@ async function guardarProducto(event){
       opciones_disponibilidad,
       disponible:$("prodDisponible").value==="true"
     };
+
     const consulta=productoEditando
       ?supabaseAdmin.from("productos").update(registro).eq("id",productoEditando.id)
       :supabaseAdmin.from("productos").insert(registro);
+
     const {error}=await consulta;
     if(error)throw error;
+
     cerrarModalProducto();
     await cargarProductos();
     alert("Producto guardado correctamente.");
   }catch(e){
-    $("errorProducto").textContent=e.message
+    $("errorProducto").textContent=e.message;
   }finally{
-    btn.disabled=false
+    btn.disabled=false;
   }
 }
 
 async function cambiarDisponibilidadOpcion(p,opcion){
   const disponibilidad={...(p.opciones_disponibilidad||{})};
   disponibilidad[opcion]=disponibilidad[opcion]===false;
+
   try{
-    const {error}=await supabaseAdmin.from("productos").update({opciones_disponibilidad:disponibilidad}).eq("id",p.id);
+    const {error}=await supabaseAdmin.from("productos")
+      .update({opciones_disponibilidad:disponibilidad})
+      .eq("id",p.id);
     if(error)throw error;
     await cargarProductos();
   }catch(e){
-    alert("No se pudo cambiar la disponibilidad de la opción: "+e.message)
+    alert("No se pudo cambiar la disponibilidad de la opción: "+e.message);
   }
 }
 
 async function cambiarDisponibilidad(p){
   const nuevo=p.disponible===false;
-  const texto=nuevo?`¿Volver a ofrecer ${p.nombre}?`:`¿Pausar la venta de ${p.nombre}? El producto permanecerá en el catálogo y no será eliminado.`;
+  const texto=nuevo
+    ?`¿Volver a ofrecer ${p.nombre}?`
+    :`¿Pausar la venta de ${p.nombre}? El producto permanecerá en el catálogo y no será eliminado.`;
+
   if(!confirm(texto))return;
+
   try{
-    const {error}=await supabaseAdmin.from("productos").update({disponible:nuevo}).eq("id",p.id);
+    const {error}=await supabaseAdmin.from("productos")
+      .update({disponible:nuevo})
+      .eq("id",p.id);
     if(error)throw error;
     await cargarProductos();
   }catch(e){
-    alert("No se pudo cambiar la disponibilidad: "+e.message)
+    alert("No se pudo cambiar la disponibilidad: "+e.message);
   }
 }
 
 function tablaResumen(id,filas,columnas){
   const cont=$(id);
   cont.replaceChildren();
+
   if(!filas.length){
     cont.appendChild(elemento("p","muted","Sin datos para el período seleccionado."));
-    return
+    return;
   }
-  const tabla=document.createElement("table"),head=document.createElement("thead"),tr=document.createElement("tr");
+
+  const tabla=document.createElement("table");
+  const head=document.createElement("thead");
+  const tr=document.createElement("tr");
+
   columnas.forEach(c=>tr.appendChild(elemento("th","",c)));
   head.appendChild(tr);
   tabla.appendChild(head);
+
   const body=document.createElement("tbody");
+
   filas.forEach(f=>{
     const row=document.createElement("tr");
     f.forEach(v=>row.appendChild(elemento("td","",String(v))));
-    body.appendChild(row)
+    body.appendChild(row);
   });
+
   tabla.appendChild(body);
   cont.appendChild(tabla);
 }
 
 function obtenerReporte(){
-  const desde=$("reporteDesde").value,hasta=$("reporteHasta").value,pago=$("reportePago").value;
+  const desde=$("reporteDesde").value;
+  const hasta=$("reporteHasta").value;
+  const pago=$("reportePago").value;
+
   const pedidosPeriodo=pedidosActuales.filter(p=>dentroPeriodo(p.created_at,desde,hasta));
-  const pedidosVenta=pedidosPeriodo.filter(p=>p.estado!=="cancelado"&&(!pago||p.metodo_pago===pago));
+  const pedidosVenta=pedidosPeriodo.filter(p=>
+    p.estado!=="cancelado"&&(!pago||p.metodo_pago===pago)
+  );
   const cancelados=pedidosPeriodo.filter(p=>p.estado==="cancelado");
-  const localesPeriodo=ventasLocales.filter(v=>dentroPeriodo(v.fecha||v.created_at,desde,hasta)&&(!pago||v.medio_pago===pago));
-  const movimientosPeriodo=movimientosCaja.filter(m=>dentroPeriodo(m.created_at,desde,hasta)&&(!pago||m.medio_pago===pago));
+
+  const localesPeriodo=ventasLocales.filter(v=>
+    dentroPeriodo(v.fecha||v.created_at,desde,hasta)&&(!pago||v.medio_pago===pago)
+  );
+
+  const movimientosPeriodo=movimientosCaja.filter(m=>
+    dentroPeriodo(m.created_at,desde,hasta)&&(!pago||m.medio_pago===pago)
+  );
+
   const idsLocales=new Set(localesPeriodo.map(v=>v.id));
   const detalles=detallesLocales.filter(d=>idsLocales.has(d.venta_id));
+
   return {
     desde,
     hasta,
@@ -1520,13 +1337,18 @@ function obtenerReporte(){
 function generarReporte(){
   const r=obtenerReporte();
   reporteActual=r;
+
   const totalApp=r.pedidosVenta.reduce((s,p)=>s+numero(p.total),0);
   const totalLocal=r.localesPeriodo.reduce((s,v)=>s+numero(v.total),0);
   const total=totalApp+totalLocal;
   const operaciones=r.pedidosVenta.length+r.localesPeriodo.length;
   const envios=r.pedidosVenta.reduce((s,p)=>s+numero(p.costo_envio),0);
-  const kgApp=r.pedidosVenta.reduce((s,p)=>s+(p.pedido_detalles||[]).reduce((a,d)=>a+numero(d.cantidad),0),0);
+
+  const kgApp=r.pedidosVenta.reduce((s,p)=>
+    s+(p.pedido_detalles||[]).reduce((a,d)=>a+numero(d.cantidad),0),0
+  );
   const kgLocal=r.detalles.reduce((s,d)=>s+numero(d.cantidad_kg),0);
+
   $("repVentas").textContent=moneda(total);
   $("repApp").textContent=moneda(totalApp);
   $("repLocal").textContent=moneda(totalLocal);
@@ -1536,67 +1358,122 @@ function generarReporte(){
   $("repKg").textContent=(kgApp+kgLocal).toLocaleString("es-AR",{maximumFractionDigits:3})+" kg";
   $("repCancelados").textContent=r.cancelados.length;
 
-  const medios={Efectivo:{app:0,local:0},Transferencia:{app:0,local:0}};
+  const medios={
+    Efectivo:{app:0,local:0},
+    Transferencia:{app:0,local:0}
+  };
+
   r.pedidosVenta.forEach(p=>{
     const k=normalizarMedio(p.metodo_pago);
-    if(medios[k])medios[k].app+=numero(p.total)
+    if(medios[k])medios[k].app+=numero(p.total);
   });
+
   r.localesPeriodo.forEach(v=>{
     const k=normalizarMedio(v.medio_pago);
-    if(medios[k])medios[k].local+=numero(v.total)
+    if(medios[k])medios[k].local+=numero(v.total);
   });
-  tablaResumen("tablaMedios",Object.entries(medios).map(([m,v])=>[m,moneda(v.app),moneda(v.local),moneda(v.app+v.local)]),["Medio","Ventas app","Ventas presenciales","Total ventas"]);
 
-  const mov={Efectivo:{ingreso:0,egreso:0,retiro:0},Transferencia:{ingreso:0,egreso:0,retiro:0}};
+  tablaResumen(
+    "tablaMedios",
+    Object.entries(medios).map(([m,v])=>[
+      m,
+      moneda(v.app),
+      moneda(v.local),
+      moneda(v.app+v.local)
+    ]),
+    ["Medio","Ventas app","Ventas presenciales","Total ventas"]
+  );
+
+  const mov={
+    Efectivo:{ingreso:0,egreso:0,retiro:0},
+    Transferencia:{ingreso:0,egreso:0,retiro:0}
+  };
+
   r.movimientosPeriodo.forEach(m=>{
-    const k=normalizarMedio(m.medio_pago),tipo=String(m.tipo||"").toLowerCase();
-    if(mov[k]&&Object.prototype.hasOwnProperty.call(mov[k],tipo))mov[k][tipo]+=numero(m.importe);
+    const k=normalizarMedio(m.medio_pago);
+    const tipo=String(m.tipo||"").toLowerCase();
+    if(mov[k]&&Object.prototype.hasOwnProperty.call(mov[k],tipo)){
+      mov[k][tipo]+=numero(m.importe);
+    }
   });
-  tablaResumen("tablaMovimientos",Object.entries(mov).map(([medio,v])=>[
-    medio,moneda(v.ingreso),moneda(v.egreso),moneda(v.retiro)
-  ]),["Medio de pago","Otros ingresos","Egresos","Retiros"]);
+
+  tablaResumen(
+    "tablaMovimientos",
+    Object.entries(mov).map(([medio,v])=>[
+      medio,
+      moneda(v.ingreso),
+      moneda(v.egreso),
+      moneda(v.retiro)
+    ]),
+    ["Medio de pago","Otros ingresos","Egresos","Retiros"]
+  );
 
   const productos={};
+
   r.pedidosVenta.forEach(p=>(p.pedido_detalles||[]).forEach(d=>{
     const nombre=d.producto_nombre||d.producto_id||"Producto";
     if(!productos[nombre])productos[nombre]={kg:0,total:0};
     productos[nombre].kg+=numero(d.cantidad);
     productos[nombre].total+=numero(d.subtotal);
   }));
+
   r.detalles.forEach(d=>{
     const nombre=d.producto_nombre||d.producto_id||"Producto";
     if(!productos[nombre])productos[nombre]={kg:0,total:0};
     productos[nombre].kg+=numero(d.cantidad_kg);
     productos[nombre].total+=numero(d.subtotal);
   });
-  tablaResumen("ventasProductos",Object.entries(productos).sort((a,b)=>b[1].kg-a[1].kg).map(([n,v])=>[n,v.kg.toLocaleString("es-AR")+" kg",moneda(v.total)]),["Producto","Cantidad vendida","Importe"]);
+
+  tablaResumen(
+    "ventasProductos",
+    Object.entries(productos)
+      .sort((a,b)=>b[1].kg-a[1].kg)
+      .map(([n,v])=>[
+        n,
+        v.kg.toLocaleString("es-AR")+" kg",
+        moneda(v.total)
+      ]),
+    ["Producto","Cantidad vendida","Importe"]
+  );
 
   const estados={},modalidades={};
+
   r.pedidosPeriodo.forEach(p=>{
     const e=p.estado||"Sin estado";
     estados[e]=(estados[e]||0)+1;
     const m=p.modalidad||"Sin modalidad";
-    modalidades[m]=(modalidades[m]||0)+1
+    modalidades[m]=(modalidades[m]||0)+1;
   });
+
   renderChips("ventasEstados",estados);
   renderChips("ventasModalidades",modalidades);
 
-  tablaResumen("tablaPedidosPeriodo",r.pedidosPeriodo.map(p=>[
-    fechaLocal(p.created_at),
-    p.cliente_nombre||"Sin nombre",
-    (p.pedido_detalles||[]).map(d=>`${d.producto_nombre||d.producto_id||"Producto"} ${numero(d.cantidad)} kg`).join(" / "),
-    moneda(p.total),
-    p.modalidad||"",
-    p.metodo_pago||"",
-    p.estado||""
-  ]),["Fecha","Cliente","Productos y cantidades","Importe","Modalidad","Pago","Estado"]);
+  tablaResumen(
+    "tablaPedidosPeriodo",
+    r.pedidosPeriodo.map(p=>[
+      fechaLocal(p.created_at),
+      p.cliente_nombre||"Sin nombre",
+      (p.pedido_detalles||[]).map(d=>
+        `${d.producto_nombre||d.producto_id||"Producto"} ${numero(d.cantidad)} kg`
+      ).join(" / "),
+      moneda(p.total),
+      p.modalidad||"",
+      p.metodo_pago||"",
+      p.estado||""
+    ]),
+    ["Fecha","Cliente","Productos y cantidades","Importe","Modalidad","Pago","Estado"]
+  );
 
-  tablaResumen("tablaVentasLocales",r.localesPeriodo.map(v=>[
-    fechaLocal(v.fecha||v.created_at),
-    v.medio_pago||"",
-    moneda(v.total),
-    v.observaciones||""
-  ]),["Fecha","Medio de pago","Total","Observaciones"]);
+  tablaResumen(
+    "tablaVentasLocales",
+    r.localesPeriodo.map(v=>[
+      fechaLocal(v.fecha||v.created_at),
+      v.medio_pago||"",
+      moneda(v.total),
+      v.observaciones||""
+    ]),
+    ["Fecha","Medio de pago","Total","Observaciones"]
+  );
 }
 
 function normalizarMedio(m){
@@ -1609,100 +1486,185 @@ function normalizarMedio(m){
 function renderChips(id,obj){
   const el=$(id);
   el.replaceChildren();
+
   if(!Object.keys(obj).length){
     el.appendChild(elemento("span","muted","Sin datos."));
-    return
+    return;
   }
-  Object.entries(obj).forEach(([k,v])=>el.appendChild(elemento("span","status-chip",`${k}: ${v}`)));
+
+  Object.entries(obj).forEach(([k,v]=>
+    el.appendChild(elemento("span","status-chip",`${k}: ${v}`))
+  ));
 }
 
 function escaparCSV(v){
-  return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'
+  return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';
 }
 
 function descargarCSV(filas,nombre){
   if(!filas.length){
     alert("No hay datos para exportar.");
-    return
+    return;
   }
+
   const csv="\uFEFF"+filas.map(f=>f.map(escaparCSV).join(";")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+
   a.href=url;
   a.download=nombre+"-"+fechaLocal(new Date())+".csv";
   document.body.appendChild(a);
   a.click();
   a.remove();
+
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 function exportarCSV(pedidos,nombre){
-  const filas=[["ID","Fecha","Cliente","Telefono","Estado","Modalidad","Pago","Direccion","Zona","Costo envio","Observaciones","Producto","Opcion","Cantidad kg","Precio unitario","Subtotal","Total pedido"]];
+  const filas=[[
+    "ID","Fecha","Cliente","Telefono","Estado","Modalidad","Pago",
+    "Direccion","Zona","Costo envio","Observaciones","Producto",
+    "Opcion","Cantidad kg","Precio unitario","Subtotal","Total pedido"
+  ]];
+
   pedidos.forEach(p=>{
     const ds=p.pedido_detalles||[];
-    if(!ds.length)filas.push([p.id,p.created_at,p.cliente_nombre,p.cliente_telefono,p.estado,p.modalidad,p.metodo_pago,p.direccion,p.zona,p.costo_envio,p.observaciones,"","","","","",p.total]);
-    else ds.forEach(d=>filas.push([p.id,p.created_at,p.cliente_nombre,p.cliente_telefono,p.estado,p.modalidad,p.metodo_pago,p.direccion,p.zona,p.costo_envio,p.observaciones,d.producto_nombre,d.opcion,d.cantidad,d.precio_unitario,d.subtotal,p.total]));
+
+    if(!ds.length){
+      filas.push([
+        p.id,p.created_at,p.cliente_nombre,p.cliente_telefono,p.estado,
+        p.modalidad,p.metodo_pago,p.direccion,p.zona,p.costo_envio,
+        p.observaciones,"","","","","",p.total
+      ]);
+    }else{
+      ds.forEach(d=>filas.push([
+        p.id,p.created_at,p.cliente_nombre,p.cliente_telefono,p.estado,
+        p.modalidad,p.metodo_pago,p.direccion,p.zona,p.costo_envio,
+        p.observaciones,d.producto_nombre,d.opcion,d.cantidad,
+        d.precio_unitario,d.subtotal,p.total
+      ]));
+    }
   });
+
   descargarCSV(filas,nombre);
 }
 
 function exportarReporteCSV(){
   const r=reporteActual;
+
   if(!r||!r.pedidosPeriodo){
     alert("Generá el reporte antes de exportar.");
-    return
+    return;
   }
-  const filas=[["Origen","ID","Fecha","Cliente/Detalle","Medio de pago","Estado","Modalidad","Cantidad kg","Importe"]];
+
+  const filas=[[
+    "Origen","ID","Fecha","Cliente/Detalle","Medio de pago",
+    "Estado","Modalidad","Cantidad kg","Importe"
+  ]];
+
   r.pedidosPeriodo.forEach(p=>(p.pedido_detalles||[{}]).forEach(d=>filas.push([
-    "Aplicación",p.id,p.created_at,p.cliente_nombre,p.metodo_pago,p.estado,p.modalidad,d.cantidad??"",p.total
+    "Aplicación",
+    p.id,
+    p.created_at,
+    p.cliente_nombre,
+    p.metodo_pago,
+    p.estado,
+    p.modalidad,
+    d.cantidad??"",
+    p.total
   ])));
+
   r.localesPeriodo.forEach(v=>{
     const ds=r.detalles.filter(d=>d.venta_id===v.id);
-    if(!ds.length)filas.push(["Presencial",v.id,v.fecha,"Venta local",v.medio_pago,"","", "",v.total]);
-    else ds.forEach(d=>filas.push(["Presencial",v.id,v.fecha,d.producto_nombre||d.producto_id,v.medio_pago,"","",d.cantidad_kg,d.subtotal]));
+
+    if(!ds.length){
+      filas.push([
+        "Presencial",v.id,v.fecha,"Venta local",v.medio_pago,"","","",v.total
+      ]);
+    }else{
+      ds.forEach(d=>filas.push([
+        "Presencial",
+        v.id,
+        v.fecha,
+        d.producto_nombre||d.producto_id,
+        v.medio_pago,
+        "",
+        "",
+        d.cantidad_kg,
+        d.subtotal
+      ]));
+    }
   });
-  r.movimientosPeriodo.forEach(m=>filas.push(["Movimiento caja","",m.created_at,m.concepto||m.categoria,m.medio_pago,m.tipo,"","",m.importe]));
+
+  r.movimientosPeriodo.forEach(m=>filas.push([
+    "Movimiento caja",
+    "",
+    m.created_at,
+    m.concepto||m.categoria,
+    m.medio_pago,
+    m.tipo,
+    "",
+    "",
+    m.importe
+  ]));
+
   descargarCSV(filas,"migaja-reporte-integral");
 }
 
 function limpiarFiltros(){
-  ["busqueda","fEstado","fModalidad","fPago","fDesde","fHasta"].forEach(id=>$(id).value="");
+  ["busqueda","fEstado","fModalidad","fPago","fDesde","fHasta"]
+    .forEach(id=>$(id).value="");
   renderizarPedidos();
 }
 
 async function cerrarSesion(){
   $("btnLogout").disabled=true;
+
   try{
     const {error}=await supabaseAdmin.auth.signOut();
     if(error)throw error;
+
     pedidosActuales=[];
     pedidosFiltrados=[];
     productosActuales=[];
     ventasLocales=[];
     detallesLocales=[];
     movimientosCaja=[];
+
     $("lista").replaceChildren();
     $("listaProductos").replaceChildren();
     mostrarLogin("Sesión cerrada.");
   }catch(e){
-    alert("No se pudo cerrar la sesión: "+e.message)
+    alert("No se pudo cerrar la sesión: "+e.message);
   }finally{
-    $("btnLogout").disabled=false
+    $("btnLogout").disabled=false;
   }
 }
 
 function cambiarPanel(nombre){
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===nombre));
+  document.querySelectorAll(".tabs button").forEach(b=>
+    b.classList.toggle("active",b.dataset.tab===nombre)
+  );
+
   $("panel-"+nombre).classList.add("active");
+
   if(nombre==="reportes")generarReporte();
 }
 
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>cambiarPanel(b.dataset.tab)));
+document.querySelectorAll(".tabs button").forEach(b=>
+  b.addEventListener("click",()=>cambiarPanel(b.dataset.tab))
+);
+
 $("loginForm").addEventListener("submit",login);
 $("btnRefresh").addEventListener("click",cargarTodo);
 $("btnLogout").addEventListener("click",cerrarSesion);
-$("btnExportar").addEventListener("click",()=>exportarCSV(pedidosFiltrados,"migaja-pedidos"));
+
+$("btnExportar").addEventListener("click",()=>
+  exportarCSV(pedidosFiltrados,"migaja-pedidos")
+);
+
 $("btnImprimir").addEventListener("click",()=>window.print());
 $("btnLimpiar").addEventListener("click",limpiarFiltros);
 $("btnNuevoProducto").addEventListener("click",()=>abrirProducto());
@@ -1710,28 +1672,46 @@ $("btnActualizarProductos").addEventListener("click",cargarProductos);
 $("buscarProducto").addEventListener("input",renderizarProductos);
 $("formProducto").addEventListener("submit",guardarProducto);
 $("btnCancelarProducto").addEventListener("click",cerrarModalProducto);
+
 $("btnGenerarReporte").addEventListener("click",generarReporte);
 $("btnExportarReporte").addEventListener("click",exportarReporteCSV);
 $("btnImprimirReporte").addEventListener("click",()=>window.print());
+
+$("fechaResumen").addEventListener("change",generarResumenDiario);
+
+$("btnHoy").addEventListener("click",()=>{
+  $("fechaResumen").value=fechaLocal(new Date());
+  generarResumenDiario();
+});
+
+$("btnResumenCSV").addEventListener("click",exportarResumenDiario);
+$("btnImprimirDia").addEventListener("click",imprimirResumenDiario);
+
 ["busqueda","fEstado","fModalidad","fPago","fDesde","fHasta"].forEach(id=>{
   $(id).addEventListener("input",renderizarPedidos);
   $(id).addEventListener("change",renderizarPedidos);
 });
-["reporteDesde","reporteHasta","reportePago"].forEach(id=>$(id).addEventListener("change",generarReporte));
+
+["reporteDesde","reporteHasta","reportePago"].forEach(id=>
+  $(id).addEventListener("change",generarReporte)
+);
+
 $("modalProducto").addEventListener("click",e=>{
-  if(e.target===$("modalProducto"))cerrarModalProducto()
+  if(e.target===$("modalProducto"))cerrarModalProducto();
 });
 
 async function iniciarPanel(){
   try{
     if(await verificarAdministrador()){
       mostrarPanel();
-      await cargarTodo()
+      $("fechaResumen").value=fechaLocal(new Date());
+      await cargarTodo();
     }
   }catch(e){
-    mostrarLogin("No se pudo iniciar el panel: "+e.message)
+    mostrarLogin("No se pudo iniciar el panel: "+e.message);
   }
 }
+
 iniciarPanel();
 </script>
 </body>
