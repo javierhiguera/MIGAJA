@@ -329,12 +329,12 @@
       return "No se pudo verificar el estado del local. Intentá nuevamente más tarde.";
     }
 
-    var prox = proximaApertura();
-
+    // Cierre manual: no mostrar el próximo horario habitual.
     if (estadoLocal.cerradoManual) {
-      return "Cerrado temporalmente" +
-        (prox ? " · abrimos " + prox : ".");
+      return "Volvemos mañana.";
     }
+
+    var prox = proximaApertura();
 
     return "La toma de pedidos está cerrada" +
       (prox ? " · abrimos " + prox : ".");
@@ -676,7 +676,6 @@
     }, 0);
 
     var abierto = horarioPedidosAbierto();
-    var prox = abierto ? "" : proximaApertura();
 
     var cnt = $("#cnt");
     var barCount = $("#barCount");
