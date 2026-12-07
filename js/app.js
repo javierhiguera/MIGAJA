@@ -1,3 +1,4 @@
+
 (function () {
   "use strict";
 
@@ -35,6 +36,12 @@
 
   var catalogo = PRODUCTOS.slice();
   var supabase = null;
+
+  var estadoLocal = {
+    cerradoManual: false,
+    cargado: false,
+    cargando: false
+  };
 
   function obtenerSupabase() {
     if (supabase) return supabase;
@@ -226,7 +233,51 @@
     }, 1600);
   };
 
-  function horarioPedidosAbierto() {
+  async function cargarEstadoLocal() {
+    if (estadoLocal.cargando) return;
+
+    estadoLocal.cargando = true;
+
+    try {
+      var db = obtenerSupabase();
+
+      var resultado = await db
+        .from("estado_local")
+        .select("cerrado_manual")
+        .eq("id", 1)
+        .single();
+
+      if (resultado.error) throw resultado.error;
+
+      if (!resultado.data ||
+          typeof resultado.data.cerrado_manual !== "boolean") {
+        throw new Error("Supabase devolvió un estado local inválido.");
+      }
+
+      var eraPrimeraCarga = !estadoLocal.cargado;
+      var cambioEstado =
+        estadoLocal.cerradoManual !== resultado.data.cerrado_manual;
+
+      estadoLocal.cerradoManual = resultado.data.cerrado_manual;
+      estadoLocal.cargado = true;
+
+      if (eraPrimeraCarga || cambioEstado) {
+        refrescar();
+      }
+
+    } catch (err) {
+      console.error("Error consultando el estado del local:", err);
+
+      if (!estadoLocal.cargado) {
+        refrescar();
+      }
+
+    } finally {
+      estadoLocal.cargando = false;
+    }
+  }
+
+  function horarioRegularAbierto() {
     var cfg = CONFIG.orderHours;
     if (!cfg || !cfg.days) return false;
 
@@ -244,8 +295,13 @@
     });
 
     var days = {
-      Sun: 0, Mon: 1, Tue: 2, Wed: 3,
-      Thu: 4, Fri: 5, Sat: 6
+      Sun: 0,
+      Mon: 1,
+      Tue: 2,
+      Wed: 3,
+      Thu: 4,
+      Fri: 5,
+      Sat: 6
     };
 
     var day = days[values.weekday];
@@ -263,8 +319,26 @@
     });
   }
 
+  function horarioPedidosAbierto() {
+    return estadoLocal.cargado &&
+      !estadoLocal.cerradoManual &&
+      horarioRegularAbierto();
+  }
+
   function mensajeHorarioPedidos() {
-    return "La toma de pedidos está cerrada. Horarios: lunes a viernes de 10:00 a 14:00 y de 17:00 a 20:00; sábados de 10:00 a 14:00. Domingos cerrado.";
+    if (!estadoLocal.cargado) {
+      return "No se pudo verificar el estado del local. Intentá nuevamente más tarde.";
+    }
+
+    var prox = proximaApertura();
+
+    if (estadoLocal.cerradoManual) {
+      return "Cerrado temporalmente" +
+        (prox ? " · abrimos " + prox : ".");
+    }
+
+    return "La toma de pedidos está cerrada" +
+      (prox ? " · abrimos " + prox : ".");
   }
 
   var qtxt = function (p, n) {
@@ -530,7 +604,15 @@
       v[p.type] = p.value;
     });
 
-    var days = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    var days = {
+      Sun: 0,
+      Mon: 1,
+      Tue: 2,
+      Wed: 3,
+      Thu: 4,
+      Fri: 5,
+      Sat: 6
+    };
 
     return {
       day: days[v.weekday],
@@ -543,7 +625,15 @@
     if (!cfg || !cfg.days) return "";
 
     var now = ahoraAR();
-    var nombres = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+    var nombres = [
+      "domingo",
+      "lunes",
+      "martes",
+      "miércoles",
+      "jueves",
+      "viernes",
+      "sábado"
+    ];
 
     for (var k = 0; k <= 7; k++) {
       var d = (now.day + k) % 7;
@@ -554,7 +644,12 @@
           Number(slots[i].from.slice(3, 5));
 
         if (k > 0 || from > now.min) {
-          var cuando = k === 0 ? "hoy" : k === 1 ? "mañana" : "el " + nombres[d];
+          var cuando = k === 0
+            ? "hoy"
+            : k === 1
+              ? "mañana"
+              : "el " + nombres[d];
+
           return cuando + " " + slots[i].from;
         }
       }
@@ -577,7 +672,10 @@
   function renderBar() {
     var c = calcularTotales();
     var n = S.cart.length;
-    var kg = S.cart.reduce(function (a, l) { return a + l.n; }, 0);
+    var kg = S.cart.reduce(function (a, l) {
+      return a + l.n;
+    }, 0);
+
     var abierto = horarioPedidosAbierto();
     var prox = abierto ? "" : proximaApertura();
 
@@ -595,8 +693,9 @@
       barTxt.innerHTML = esc("Ver pedido · " + kg + " kg") +
         (abierto
           ? ""
-          : '<small class="bn-sub">Cerrado ahora' +
-            (prox ? " · abrimos " + esc(prox) : "") + "</small>");
+          : '<small class="bn-sub">' +
+            esc(mensajeHorarioPedidos()) +
+            "</small>");
     }
 
     if (barTot) barTot.textContent = money(c.total);
@@ -605,7 +704,7 @@
     if (pill) {
       pill.textContent = abierto
         ? "Abierto ahora"
-        : "Cerrado ahora" + (prox ? " · abrimos " + prox : "");
+        : mensajeHorarioPedidos();
 
       pill.classList.toggle("off", !abierto);
     }
@@ -704,7 +803,13 @@
       t.push("Abonás en efectivo al retirar o recibir el pedido.");
     }
 
-    t.push("", "*ESTADO*", "Pedido registrado. Pendiente de confirmación.", "", "*Gracias por elegir Migaja.*");
+    t.push(
+      "",
+      "*ESTADO*",
+      "Pedido registrado. Pendiente de confirmación.",
+      "",
+      "*Gracias por elegir Migaja.*"
+    );
 
     return "https://wa.me/" + CONFIG.whatsapp +
       "?text=" + encodeURIComponent(t.join("\n"));
@@ -714,7 +819,9 @@
     var f = S.f;
     var c = calcularTotales();
 
-    if (!horarioPedidosAbierto()) return mensajeHorarioPedidos();
+    if (!horarioPedidosAbierto()) {
+      return mensajeHorarioPedidos();
+    }
 
     if (step === 0 && !c.L.length) {
       return "Tu carrito está vacío.";
@@ -722,7 +829,9 @@
 
     if (step === 1) {
       if (!f.nombre.trim()) return "Escribí tu nombre y apellido.";
-      if (f.tel.replace(/\D/g, "").length < 8) return "Escribí un teléfono válido.";
+      if (f.tel.replace(/\D/g, "").length < 8) {
+        return "Escribí un teléfono válido.";
+      }
 
       if (f.modo === "Envío") {
         if (!CONFIG.envio.habilitado || !CONFIG.envio.zonas.length) {
@@ -730,6 +839,7 @@
         }
 
         if (!zona()) return "Elegí tu zona de entrega.";
+
         if (!f.calle.trim() || !f.altura.trim()) {
           return "Completá calle y altura.";
         }
@@ -748,7 +858,9 @@
     var c = calcularTotales();
     var h = "";
 
-    if (pt) pt.textContent = S.done ? "Pedido listo" : STEPS[S.step];
+    if (pt) {
+      pt.textContent = S.done ? "Pedido listo" : STEPS[S.step];
+    }
 
     if (S.done) {
       h = "<p><b>" + esc(S.done.id) + "</b></p>" +
@@ -1203,6 +1315,9 @@
   renderChips();
   renderInfo();
   refrescar();
+
+  cargarEstadoLocal();
+  setInterval(cargarEstadoLocal, 20000);
 
   setInterval(renderBar, 60000);
 
