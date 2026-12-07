@@ -324,13 +324,14 @@
       horarioRegularAbierto();
   }
 
-  if (!estadoLocal.cargado) {
-  return "No se pudo verificar el estado del local.<br>Intentá nuevamente más tarde.";
-}
+  function mensajeHorarioPedidos() {
+    if (!estadoLocal.cargado) {
+      return "No se pudo verificar el estado del local.\nIntentá nuevamente más tarde.";
+    }
 
-   if (estadoLocal.cerradoManual) {
-  return "Hoy no estamos tomando pedidos.<br>¡Te esperamos mañana!";
-}
+    if (estadoLocal.cerradoManual) {
+      return "Hoy no estamos tomando pedidos.\n¡Te esperamos mañana!";
+    }
 
     var prox = proximaApertura();
 
@@ -690,7 +691,7 @@
         (abierto
           ? ""
           : '<small class="bn-sub">' +
-            esc(mensajeHorarioPedidos()) +
+            esc(mensajeHorarioPedidos()).replace(/\n/g, "<br>") +
             "</small>");
     }
 
@@ -698,9 +699,9 @@
     if (bottomNav) bottomNav.hidden = n === 0 || S.open;
 
     if (pill) {
-      pill.textContent = abierto
+      pill.innerHTML = abierto
         ? "Abierto ahora"
-        : mensajeHorarioPedidos();
+        : esc(mensajeHorarioPedidos()).replace(/\n/g, "<br>");
 
       pill.classList.toggle("off", !abierto);
     }
@@ -981,7 +982,8 @@
 
     if (!horarioPedidosAbierto()) {
       h = '<div class="box" role="status">' +
-        esc(mensajeHorarioPedidos()) + "</div>" + h;
+        esc(mensajeHorarioPedidos()).replace(/\n/g, "<br>") +
+        "</div>" + h;
     }
 
     pb.innerHTML = h;
