@@ -38,6 +38,14 @@ h3{font-size:1.2rem;line-height:1.15}
 .btn-secondary,.btn-blue,.top-actions a.btn-secondary{background:var(--surface);color:#1B2317;border-color:#B8A2C8}
 .btn-dark{background:var(--accent);color:#fff;border-color:var(--border)}
 .btn-danger{background:#4A211D;color:#FFD8D2;border-color:#8D4036}
+
+.local-control{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding:14px;border:1px solid var(--border);border-radius:10px;background:#191919}
+.local-control-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.local-control-info strong{color:var(--primary);font-size:1rem}
+.local-control-actions{display:flex;gap:8px;flex-wrap:wrap}
+.local-status{font-size:.9rem;font-weight:900;color:var(--primary)}
+.local-status.closed{color:#FF8D80}
+
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
 .stat{padding:15px;border:1px solid var(--border);border-radius:10px;background:#191919;min-width:0}
 .stat-label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:7px}
@@ -88,7 +96,7 @@ td{color:var(--text)}td button{margin:2px}
 .finance-table td:last-child,.finance-table th:last-child{text-align:right}
 .positive{color:#D1E535!important}.negative{color:#FF8D80!important}
 @media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){body{padding:10px 8px}.card{padding:14px}.topbar{align-items:flex-start}.top-actions{width:100%}.top-actions>*{flex:1}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-datos{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar input{min-width:100%}.toolbar button{width:100%}.stats{gap:8px}.stat{padding:11px}.stat-value{font-size:1.2rem}.pedido{padding:13px}.actions button{flex:1}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.modal{margin:15px auto;padding:16px}.report-grid{grid-template-columns:1fr}}
+@media(max-width:600px){body{padding:10px 8px}.card{padding:14px}.topbar{align-items:flex-start}.top-actions{width:100%}.top-actions>*{flex:1}.local-control{align-items:flex-start}.local-control-actions{width:100%}.local-control-actions button{flex:1}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-datos{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar input{min-width:100%}.toolbar button{width:100%}.stats{gap:8px}.stat{padding:11px}.stat-value{font-size:1.2rem}.pedido{padding:13px}.actions button{flex:1}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.modal{margin:15px auto;padding:16px}.report-grid{grid-template-columns:1fr}}
 @media print{
 body{background:#fff;color:#000;padding:0}
 .no-print,#login,.actions,.tabs{display:none!important}
@@ -140,6 +148,19 @@ body.imprimir-dia #panelResumenDiario th,body.imprimir-dia #panelResumenDiario t
       <button id="btnLogout" class="btn-danger" type="button">Cerrar sesión</button>
     </div>
   </div>
+
+  <div class="local-control no-print">
+    <div class="local-control-info">
+      <strong>Recepción de pedidos</strong>
+      <div id="estadoLocalTexto" class="local-status">Consultando estado...</div>
+      <span class="muted">Control manual independiente del horario habitual.</span>
+    </div>
+    <div class="local-control-actions">
+      <button id="btnLocalAbierto" type="button" class="btn-secondary" disabled>ABRIR PEDIDOS</button>
+      <button id="btnLocalCerrado" type="button" class="btn-danger" disabled>CERRAR PEDIDOS</button>
+    </div>
+  </div>
+
   <div class="stats">
     <div class="stat"><span class="stat-label">Ventas aplicación</span><strong class="stat-value" id="statApp">$0</strong><span class="stat-detail">Acumulado no cancelado</span></div>
     <div class="stat"><span class="stat-label">Ventas presenciales</span><strong class="stat-value" id="statLocal">$0</strong><span class="stat-detail">Registradas en ventas_local</span></div>
@@ -396,6 +417,7 @@ let reporteActual={};
 let finanzasActuales={};
 let accionConfirmada=null;
 let erroresDatos=[];
+let estadoLocal=null;
 
 const moneda=v=>new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:2}).format(Number(v||0));
 const numero=v=>Number.isFinite(Number(v))?Number(v):0;
@@ -495,6 +517,78 @@ async function login(event){
   }
 }
 
+/* CONTROL MANUAL DE RECEPCIÓN DE PEDIDOS */
+
+async function cargarEstadoLocal(){
+  try{
+    const {data,error}=await supabaseAdmin
+      .from("estado_local")
+      .select("id,cerrado_manual,updated_at")
+      .eq("id",1)
+      .single();
+
+    if(error)throw error;
+    if(!data)throw new Error("No existe el registro de estado_local.");
+
+    estadoLocal=data;
+    renderizarEstadoLocal();
+  }catch(e){
+    estadoLocal=null;
+    $("estadoLocalTexto").textContent="Estado no disponible";
+    $("estadoLocalTexto").classList.remove("closed");
+    $("btnLocalAbierto").disabled=true;
+    $("btnLocalCerrado").disabled=true;
+    erroresDatos.push("estado_local: "+e.message);
+  }
+}
+
+function renderizarEstadoLocal(){
+  const disponible=estadoLocal!==null;
+
+  $("btnLocalAbierto").disabled=
+    !disponible||estadoLocal.cerrado_manual===false;
+
+  $("btnLocalCerrado").disabled=
+    !disponible||estadoLocal.cerrado_manual===true;
+
+  const texto=$("estadoLocalTexto");
+
+  texto.textContent=!disponible
+    ?"Estado no disponible"
+    :estadoLocal.cerrado_manual
+      ?"CERRADO MANUALMENTE"
+      :"ABIERTO · SUJETO AL HORARIO HABITUAL";
+
+  texto.classList.toggle("closed",!!estadoLocal?.cerrado_manual);
+}
+
+async function cambiarEstadoLocal(cerrado){
+  if(estadoLocal===null)return;
+
+  const botones=[$("btnLocalAbierto"),$("btnLocalCerrado")];
+  botones.forEach(b=>b.disabled=true);
+
+  try{
+    const {data,error}=await supabaseAdmin
+      .from("estado_local")
+      .update({cerrado_manual:cerrado})
+      .eq("id",1)
+      .select("id,cerrado_manual,updated_at")
+      .single();
+
+    if(error)throw error;
+    if(!data)throw new Error("No se pudo confirmar el cambio.");
+
+    estadoLocal=data;
+    renderizarEstadoLocal();
+  }catch(e){
+    alert("No se pudo cambiar el estado de recepción: "+e.message);
+    await cargarEstadoLocal();
+  }finally{
+    renderizarEstadoLocal();
+  }
+}
+
 async function cargarTodo(){
   if(!await verificarAdministrador())return;
   erroresDatos=[];
@@ -503,7 +597,8 @@ async function cargarTodo(){
     cargarPedidos(),
     cargarProductos(),
     cargarVentasLocales(),
-    cargarMovimientos()
+    cargarMovimientos(),
+    cargarEstadoLocal()
   ]);
   actualizarFiltros();
   actualizarDashboard();
@@ -1564,9 +1659,14 @@ async function cerrarSesion(){
     ventasLocales=[];
     detallesLocales=[];
     movimientosCaja=[];
+    estadoLocal=null;
     $("lista").replaceChildren();
     $("listaHistorial").replaceChildren();
     $("listaProductos").replaceChildren();
+    $("estadoLocalTexto").textContent="Estado no disponible";
+    $("estadoLocalTexto").classList.remove("closed");
+    $("btnLocalAbierto").disabled=true;
+    $("btnLocalCerrado").disabled=true;
     mostrarLogin("Sesión cerrada.");
   }catch(e){
     alert("No se pudo cerrar la sesión: "+e.message);
@@ -1592,6 +1692,16 @@ $("btnLogout").addEventListener("click",cerrarSesion);
 $("btnExportar").addEventListener("click",()=>exportarCSV(pedidosFiltrados,"migaja-pedidos-hoy"));
 $("btnImprimir").addEventListener("click",()=>window.print());
 $("btnLimpiar").addEventListener("click",limpiarFiltros);
+
+/* BOTONES DE CONTROL MANUAL */
+
+$("btnLocalAbierto").addEventListener("click",()=>{
+  cambiarEstadoLocal(false);
+});
+
+$("btnLocalCerrado").addEventListener("click",()=>{
+  cambiarEstadoLocal(true);
+});
 
 $("btnHistorialFiltrar").addEventListener("click",renderizarHistorial);
 $("btnHistorialLimpiar").addEventListener("click",limpiarFiltrosHistorial);
