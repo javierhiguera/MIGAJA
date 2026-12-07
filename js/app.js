@@ -324,13 +324,12 @@
       horarioRegularAbierto();
   }
 
-  function mensajeHorarioPedidos() {
-    if (!estadoLocal.cargado) {
-      return "No se pudo verificar el estado del local. Intentá nuevamente más tarde.";
-    }
+  if (!estadoLocal.cargado) {
+  return "No se pudo verificar el estado del local.<br>Intentá nuevamente más tarde.";
+}
 
    if (estadoLocal.cerradoManual) {
-  return "Hoy no estamos tomando pedidos. ¡Te esperamos mañana!";
+  return "Hoy no estamos tomando pedidos.<br>¡Te esperamos mañana!";
 }
 
     var prox = proximaApertura();
