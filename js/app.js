@@ -329,10 +329,9 @@
       return "No se pudo verificar el estado del local. Intentá nuevamente más tarde.";
     }
 
-    // Cierre manual: no mostrar el próximo horario habitual.
-    if (estadoLocal.cerradoManual) {
-      return "Volvemos mañana.";
-    }
+   if (estadoLocal.cerradoManual) {
+  return "Hoy no estamos tomando pedidos. ¡Te esperamos mañana!";
+}
 
     var prox = proximaApertura();
 
