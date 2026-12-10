@@ -112,7 +112,7 @@
         float glow = smoothstep(0.8, 0.0, dist) * 0.3;
         col += u_colors[1] * glow;
 
-        col = mix(col * 0.2, col, vignette);
+        col = mix(col * 0.94, col, vignette);
 
         gl_FragColor = vec4(col, 1.0);
       }
@@ -167,8 +167,8 @@
     const colorsLocation = gl.getUniformLocation(program, "u_colors[0]");
     const bgLocation = gl.getUniformLocation(program, "u_bg");
 
-    const COLORS = ["#D1E535", "#D8C5E4", "#2C3522", "#EDE6DC"];
-    const BG_COLOR = "#1B2317";
+    const COLORS = ["#DCEB7A", "#DCCBE8", "#C9D1B4", "#F6F1E8"];
+    const BG_COLOR = "#EFE8DD";
 
     function hexToRgb(hex) {
       const value = hex.replace("#", "");
