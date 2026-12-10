@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es-AR">
 <head>
@@ -235,42 +236,6 @@
         .linea input:disabled, .linea select:disabled {
             opacity: .7;
             cursor: not-allowed;
-        }
-
-        .linea .peso-rapido {
-            margin-top: 6px;
-            font-size: .85rem;
-        }
-
-        .peso-dropdown {
-            position: relative;
-            margin-top: 6px;
-        }
-
-        .peso-dropdown summary {
-            cursor: pointer;
-            color: var(--primary);
-            font-size: .8rem;
-            font-weight: 800;
-            padding: 5px 0;
-            user-select: none;
-        }
-
-        .peso-atajos {
-            display: flex;
-            gap: 4px;
-            flex-wrap: wrap;
-            padding: 8px;
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            margin-top: 5px;
-        }
-
-        .peso-atajos button {
-            padding: 5px 8px;
-            font-size: .78rem;
-            border-radius: 7px;
         }
 
         .tabs {
@@ -523,7 +488,7 @@
 
                 <section class="card">
                     <h2>Registrar venta presencial</h2>
-                    <p class="muted">Ingresá el peso real de la balanza. Los atajos son opcionales.</p>
+                    <p class="muted">Ingresá el peso real de la balanza en gramos o kilogramos. Podés seleccionar una sugerencia o escribir el valor manualmente.</p>
 
                     <div id="lineas"></div>
 
@@ -741,6 +706,15 @@
         </div>
     </div>
 </main>
+
+<datalist id="pesos-rapidos">
+    <option value="0,500"></option>
+    <option value="1,000"></option>
+    <option value="1,500"></option>
+    <option value="2,000"></option>
+    <option value="2,500"></option>
+    <option value="3,000"></option>
+</datalist>
 
 <div id="editVentaModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="editVentaTitle">
     <section class="modal-panel">
@@ -1673,19 +1647,10 @@ function addLinea() {
             <input class="kg"
                 type="text"
                 inputmode="decimal"
+                list="pesos-rapidos"
                 value="0,500"
                 placeholder="Ej. 890 g o 0,890 kg"
                 required>
-
-            <select class="peso-rapido" aria-label="Seleccionar peso rápido">
-                <option value="">Pesos rápidos...</option>
-                <option value="0,500">½ kg</option>
-                <option value="1,000">1 kg</option>
-                <option value="1,500">1½ kg</option>
-                <option value="2,000">2 kg</option>
-                <option value="2,500">2½ kg</option>
-                <option value="3,000">3 kg</option>
-            </select>
         </div>
 
         <div class="field precio-field hidden">
@@ -1707,22 +1672,8 @@ function addLinea() {
     d.querySelector('.modalidad').onchange = () => cambiarModalidad(d);
 
     const inputPeso = d.querySelector('.kg');
-    const pesoRapido = d.querySelector('.peso-rapido');
 
     inputPeso.oninput = () => {
-        if (d.querySelector('.modalidad').value === 'peso') {
-            actualizarImportePorPeso(d);
-        }
-
-        calcular();
-    };
-
-    pesoRapido.onchange = () => {
-        if (!pesoRapido.value) return;
-
-        inputPeso.value = pesoRapido.value;
-        pesoRapido.value = '';
-
         if (d.querySelector('.modalidad').value === 'peso') {
             actualizarImportePorPeso(d);
         }
@@ -1768,7 +1719,6 @@ function cambiarModalidad(d) {
     const mod = d.querySelector('.modalidad').value;
     const pSel = d.querySelector('.prod');
     const kg = d.querySelector('.kg');
-    const pesoRapido = d.querySelector('.peso-rapido');
     const imp = d.querySelector('.importe');
 
     d.querySelector('.precio-field').classList.add('hidden');
@@ -1787,7 +1737,6 @@ function cambiarModalidad(d) {
 
         kg.value = '2,000';
         kg.disabled = true;
-        pesoRapido.disabled = true;
 
         imp.value = '12000';
         imp.readOnly = true;
@@ -1796,7 +1745,6 @@ function cambiarModalidad(d) {
         pSel.disabled = false;
 
         kg.disabled = false;
-        pesoRapido.disabled = false;
 
         if (!parsePesoKg(kg.value)) {
             kg.value = '0,500';
