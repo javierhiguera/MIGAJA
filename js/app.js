@@ -192,11 +192,6 @@
       tel: "",
       email: "",
       modo: "Retiro",
-      zona: "",
-      calle: "",
-      altura: "",
-      piso: "",
-      ref: "",
       pago: CONFIG.pagos[0],
       obs: ""
     }
@@ -208,11 +203,6 @@
     })[0];
   };
 
-  var zona = function () {
-    return CONFIG.envio.zonas.filter(function (z) {
-      return z.nombre === S.f.zona;
-    })[0];
-  };
 
   var save = function () {
     ls.set("mg-cart", S.cart);
@@ -366,17 +356,11 @@
       });
     });
 
-    var envio = 0;
-
-    if (S.f.modo === "Envío" && zona()) {
-      envio = zona().costo;
-    }
-
     return {
       L: lineas,
       sub: subtotal,
-      env: envio,
-      total: subtotal + envio
+      env: 0,
+      total: subtotal
     };
   }
 
@@ -574,9 +558,9 @@
 
     var b = [
       ["Cómo comprar", "Elegí tus milanesas, armá el carrito, completá tus datos y confirmá. Se abrirá WhatsApp con el resumen de tu pedido para que puedas enviarlo."],
-      ["Entregas y retiros", "Retiro sin cargo en <b>Av. Obispo Jorge Novak 2076</b>.<br><br>Envíos únicamente en <b>La Esmeralda, Villa Vatteone y San Jorge</b>, con un costo de <b>$1.500</b>."],
+      ["Retiro de pedidos", "Todos los pedidos se retiran sin cargo en <b>Av. Obispo Jorge Novak 2076, Florencio Varela</b>. Coordiná el horario al confirmar tu compra."],
       ["Medios de pago", "Aceptamos transferencia y efectivo.<br><br><b>Alias:</b> migaja.com.ar<br><b>Titular:</b> Pedro Javier Higuera Marin.<br><button type='button' class='copy-btn' data-a='copy'>Copiar alias</button>"],
-      ["Horarios de pedidos, entregas y retiros", "<span class='hrow' data-d='1,2,3,4,5'><b>Lunes a viernes:</b> 10:00 a 14:00 y 17:00 a 20:00 hs.</span><span class='hrow' data-d='6'><b>Sábados:</b> 10:00 a 14:00 hs.</span><span class='hrow' data-d='0'><b>Domingos:</b> Cerrado.</span>"],
+      ["Horarios de retiro", "<span class='hrow' data-d='1,2,3,4,5'><b>Lunes a viernes:</b> 10:00 a 14:00 y 17:00 a 20:00 hs.</span><span class='hrow' data-d='6'><b>Sábados:</b> 10:00 a 14:00 hs.</span><span class='hrow' data-d='0'><b>Domingos:</b> Cerrado.</span>"],
       ["Conservación", "Mantené las milanesas refrigeradas hasta el momento de prepararlas. Cocinalas completamente antes de consumirlas."],
       ["Contacto", "Para consultas o pedidos, comunicate con nosotros por WhatsApp.<br><br><a href='https://wa.me/" + CONFIG.whatsapp + "' target='_blank'><b>WhatsApp:</b> " + CONFIG.telefono + "</a>"]
     ];
@@ -718,16 +702,11 @@
     }
   }
 
-  var STEPS = ["Tu carrito", "Datos y entrega", "Resumen"];
+  var STEPS = ["Tu carrito", "Programá tu retiro", "Resumen"];
 
   function totHtml(c) {
     var h = '<div class="tot"><div class="row"><span>Subtotal</span><span>' +
       money(c.sub) + "</span></div>";
-
-    if (S.f.modo === "Envío" && S.step >= 1 && zona()) {
-      h += '<div class="row"><span>Envío</span><span>' +
-        money(c.env) + "</span></div>";
-    }
 
     h += '<div class="row t"><span>Total</span><b>' +
       money(c.total) + "</b></div></div>";
@@ -753,7 +732,6 @@
 
   function waUrl(id, c) {
     var f = S.f;
-
     var t = [
       "*NUEVO PEDIDO · MIGAJA*",
       "*Pedido:* " + id,
@@ -761,34 +739,18 @@
       "*Cliente:* " + f.nombre,
       "*Teléfono:* " + f.tel,
       "",
-      "*ENTREGA*",
-      "Modalidad: " + f.modo
+      "*RETIRO*",
+      "Dirección: " + CONFIG.direccionRetiro,
+      "Horario: A coordinar al confirmar",
+      "",
+      "*PEDIDO*"
     ];
-
-    if (f.modo === "Envío") {
-      t.push(
-        "Dirección: " + f.calle + " " + f.altura +
-        (f.piso ? ", " + f.piso : "") +
-        " (" + f.zona + ")" +
-        (f.ref ? " - " + f.ref : "")
-      );
-    } else {
-      t.push("Dirección: " + CONFIG.direccionRetiro);
-    }
-
-    t.push("Horario: Dentro del horario de atención", "", "*PEDIDO*");
 
     c.L.forEach(function (x) {
       t.push("• " + x.q + " de " + x.txt + " — " + money(x.m));
     });
 
-    t.push("", "*RESUMEN*", "Subtotal: " + money(c.sub));
-
-    if (f.modo === "Envío") {
-      t.push("Envío: " + money(c.env));
-    }
-
-    t.push("*TOTAL: " + money(c.total) + "*", "", "*PAGO*", "Método: " + f.pago);
+    t.push("", "*TOTAL: " + money(c.total) + "*", "", "*PAGO*", "Método: " + f.pago);
 
     if (f.pago === "Transferencia") {
       t.push(
@@ -797,16 +759,12 @@
         "Enviá el comprobante por este medio."
       );
     } else {
-      t.push("Abonás en efectivo al retirar o recibir el pedido.");
+      t.push("Abonás en efectivo al retirar el pedido.");
     }
 
-    t.push(
-      "",
-      "*ESTADO*",
-      "Pedido registrado. Pendiente de confirmación.",
-      "",
-      "*Gracias por elegir Migaja.*"
-    );
+    if (f.obs.trim()) t.push("", "*OBSERVACIONES*", f.obs.trim());
+
+    t.push("", "*ESTADO*", "Pedido registrado. Pendiente de confirmación.", "", "*Gracias por elegir Migaja.*");
 
     return "https://wa.me/" + CONFIG.whatsapp +
       "?text=" + encodeURIComponent(t.join("\n"));
@@ -830,17 +788,6 @@
         return "Escribí un teléfono válido.";
       }
 
-      if (f.modo === "Envío") {
-        if (!CONFIG.envio.habilitado || !CONFIG.envio.zonas.length) {
-          return "Por ahora no hacemos envíos. Elegí retiro.";
-        }
-
-        if (!zona()) return "Elegí tu zona de entrega.";
-
-        if (!f.calle.trim() || !f.altura.trim()) {
-          return "Completá calle y altura.";
-        }
-      }
     }
 
     return "";
@@ -887,46 +834,16 @@
       h += '<label class="fld">Teléfono<input data-f="tel" type="tel" autocomplete="tel" value="' +
         esc(f.tel) + '"></label>';
 
-      h += '<div class="seg">' +
-        '<button type="button" data-a="modo" data-v="Retiro" class="' +
-        (f.modo === "Retiro" ? "on" : "") + '">Retiro</button>' +
-        '<button type="button" data-a="modo" data-v="Envío" class="' +
-        (f.modo === "Envío" ? "on" : "") + '">Envío</button></div>';
-
-      if (f.modo === "Retiro") {
-        h += '<div class="box">Retiro en: <b>' +
-          esc(CONFIG.direccionRetiro) + "</b><br>" +
-          esc(CONFIG.condicionesRetiro) + "</div>";
-      } else {
-        h += '<label class="fld">Zona de entrega<select data-f="zona">' +
-          '<option value="">Elegí tu zona</option>' +
-          CONFIG.envio.zonas.map(function (z) {
-            return '<option value="' + esc(z.nombre) + '"' +
-              (f.zona === z.nombre ? " selected" : "") + ">" +
-              esc(z.nombre) + " · Envío " + money(z.costo) +
-              "</option>";
-          }).join("") +
-          '</select></label>';
-
-        h += '<label class="fld">Calle<input data-f="calle" value="' +
-          esc(f.calle) + '"></label>';
-
-        h += '<label class="fld">Altura<input data-f="altura" inputmode="numeric" value="' +
-          esc(f.altura) + '"></label>';
-
-        h += '<label class="fld">Piso / depto (opcional)<input data-f="piso" value="' +
-          esc(f.piso) + '"></label>';
-
-        h += '<label class="fld">Referencias (opcional)<input data-f="ref" value="' +
-          esc(f.ref) + '"></label>';
-      }
-
-      h += '<div class="box" style="background:#E3DCD3; border:none; margin-top:20px;">' +
-        '<b>Horarios de entrega y retiro</b><br>' +
+      h += '<div class="pickup-card">' +
+        '<span class="pickup-card-label">MODALIDAD DE COMPRA</span>' +
+        '<h3>Retiro en nuestro punto de venta</h3>' +
+        '<p><b>' + esc(CONFIG.direccionRetiro) + '</b></p>' +
+        '<p>' + esc(CONFIG.condicionesRetiro) + '</p>' +
+        '<div class="pickup-card-hours"><b>Horarios</b><br>' +
         'Lunes a viernes: 10:00 a 14:00 y 17:00 a 20:00 hs.<br>' +
         'Sábados: 10:00 a 14:00 hs.<br>' +
-        'Domingos: cerrado.<br><br>' +
-        'La entrega o el retiro se coordina por WhatsApp dentro de estos horarios.</div>';
+        'Domingos: cerrado.</div>' +
+        '</div>';
 
       h += '<div class="seg">' +
         CONFIG.pagos.map(function (p) {
@@ -941,7 +858,7 @@
           "</b><br>Importe: <b>" + money(c.total) +
           '</b><br>Enviá el comprobante por WhatsApp.</div>';
       } else {
-        h += '<div class="box">Pago en efectivo al retirar o recibir el pedido.</div>';
+        h += '<div class="box">Pago en efectivo al retirar el pedido.</div>';
       }
 
       h += '<label class="fld">Observaciones (opcional)<textarea data-f="obs" rows="3">' +
@@ -959,12 +876,8 @@
       h = '<p class="steps">Paso ' + S.step + " de 2</p>";
 
       h += "<p><b>" + esc(f.nombre) + "</b> · " + esc(f.tel) +
-        "<br>" + esc(f.modo) +
-        (f.modo === "Envío"
-          ? ": " + esc(f.calle + " " + f.altura +
-            (f.piso ? ", " + f.piso : "") + " (" + f.zona + ")")
-          : ": " + esc(CONFIG.direccionRetiro)) +
-        "<br>Entrega o retiro dentro del horario de atención<br>Pago: " +
+        "<br>Retiro en: " + esc(CONFIG.direccionRetiro) +
+        "<br>Horario a coordinar al confirmar<br>Pago: " +
         esc(f.pago) + (f.obs ? "<br>Obs.: " + esc(f.obs) : "") +
         "</p>" + itemsHtml(c, false);
 
@@ -1041,15 +954,6 @@
       var direccion = null;
       var zonaEntrega = null;
 
-      if (S.f.modo === "Envío") {
-        direccion = S.f.calle.trim() + " " + S.f.altura.trim();
-
-        if (S.f.piso.trim()) direccion += ", " + S.f.piso.trim();
-        if (S.f.ref.trim()) direccion += ". Referencia: " + S.f.ref.trim();
-
-        zonaEntrega = S.f.zona;
-      }
-
       var detallesArray = S.cart.map(function (l) {
         return {
           producto_id: l.id,
@@ -1080,11 +984,11 @@
       }
 
       var id = data.pedido_id;
-      c.env = Number(data.costo_envio);
+      c.env = 0;
       c.total = Number(data.total);
-      c.sub = c.total - c.env;
+      c.sub = c.total;
 
-      if (!Number.isFinite(c.total) || !Number.isFinite(c.env)) {
+      if (!Number.isFinite(c.total)) {
         throw new Error("Supabase devolvió importes inválidos.");
       }
 
@@ -1189,11 +1093,6 @@
       S.cart = [];
       save();
       refrescar();
-
-    } else if (a === "modo") {
-      S.f.modo = v;
-      S.error = "";
-      renderPanel();
 
     } else if (a === "pago") {
       S.f.pago = v;
