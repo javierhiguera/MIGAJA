@@ -77,70 +77,40 @@
 .bn-cart #barTxt{text-align:left}
 .bn-sub{display:block;font-size:12px;font-weight:500;opacity:.8;line-height:1.2}
 
-/* Comunidad: WhatsApp, Instagram y agenda */
-.community {
-  position: relative;
-  z-index: 2;
-  margin: 24px 12px;
-  padding: 34px 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: linear-gradient(145deg, #F4EFE7 0%, var(--muted) 100%);
-  color: var(--text);
-  text-align: center;
-}
-.community-content { width: 100%; max-width: 680px; margin: 0 auto; }
-.community-label { display: block; margin-bottom: 9px; color: var(--text-muted); font-size: 11px; font-weight: 800; letter-spacing: 1.6px; }
-.community h2 { margin: 0 0 10px; color: var(--accent); font-size: clamp(25px, 6vw, 36px); line-height: 1.15; }
-.community p { max-width: 470px; margin: 0 auto 22px; color: var(--text-muted); font-size: 15px; line-height: 1.55; }
-.community-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.community-action {
-  display: flex;
-  min-width: 0;
-  min-height: 76px;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border: 0;
-  border-radius: 16px;
-  color: #fff;
-  text-align: left;
-  text-decoration: none;
-  box-shadow: 0 8px 18px rgba(28,35,22,.12);
-  transition: transform .18s ease, box-shadow .18s ease;
-}
-.community-action:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(28,35,22,.17); }
-.community-action-whatsapp { background: #167B4B; }
-.community-action-instagram { background: linear-gradient(115deg, #7138A8 0%, #C13584 52%, #E66B43 100%); }
-.community-action > svg { width: 29px; height: 29px; flex: 0 0 29px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.community-action-whatsapp > svg { fill: currentColor; stroke: none; }
-.community-action .instagram-dot { fill: currentColor; stroke: none; }
-.community-action > span:nth-child(2) { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
-.community-action b { font-size: 14px; line-height: 1.2; }
-.community-action small { font-size: 11px; line-height: 1.3; opacity: .9; }
-.community-action-arrow { font-size: 22px; line-height: 1; }
-/* Resumen de retiro en checkout */
-.pickup-card {
-  margin: 16px 0 20px;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--muted);
-}
-.pickup-card-label { color: var(--text-muted); font-size: 10px; font-weight: 800; letter-spacing: 1.3px; }
-.pickup-card h3 { margin: 5px 0 8px; color: var(--accent); font-size: 18px; }
-.pickup-card p { margin: 5px 0; }
-.pickup-card-hours { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.6; }
+/* Contacto integrado en el bloque de información */
+.info-social{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.info-social-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px;border-radius:10px;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+.info-whatsapp{background:#167B4B}
+.info-instagram{background:#A73579}
 
-@media (max-width: 599px) {
-  .community { margin: 20px 12px; padding: 29px 15px; }
-  .community-actions { grid-template-columns: 1fr; }
-  .community-action { min-height: 72px; }
-}
-@media (min-width: 768px) {
-  .community { max-width: 1100px; margin: 36px auto; padding: 46px 28px; }
-}
+/* Checkout compacto */
+.panel{max-height:calc(100dvh - 24px);overflow-y:auto}
+#pb{padding-bottom:4px}
+#pb .row{padding:7px 0;gap:8px;font-size:14px}
+#pb .tot{margin:12px 0;padding:10px 0}
+#pb .nav{gap:8px;margin:14px 0 8px}
+#pb .btn{min-height:44px;padding:10px 14px}
+#pb .fld{margin:10px 0;font-size:13px}
+#pb .fld input,#pb .fld select,#pb .fld textarea{min-height:42px;padding:9px 11px}
+#pb .pickup-card{margin:10px 0;padding:12px 14px}
+#pb .pickup-card h3{margin:3px 0 5px;font-size:16px}
+#pb .pickup-schedule{margin:10px 0;padding:12px 14px}
+#pb .pickup-schedule h3{margin-bottom:8px;font-size:16px}
+#pb .pickup-schedule .fld{margin:8px 0}
+#pb .pickup-schedule select{min-height:42px;margin-top:4px}
+#pb .seg{margin:10px 0}
+#pb .box{margin:9px 0;padding:11px 13px;font-size:13px;line-height:1.45}
+#pb .steps{margin:0 0 8px;font-size:12px}
+#pb .err:empty{display:none}
 
+@media(max-width:599px){
+  .info{gap:0;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:4px 14px;box-shadow:var(--shadow)}
+  .info>div{background:transparent;border:0;border-radius:0;box-shadow:none;padding:13px 0;border-bottom:1px solid var(--border)}
+  .info>div:last-child{border-bottom:0}
+  .info-social{display:grid;grid-template-columns:1fr}
+  .info-social-link{width:100%}
+  #pb .nav .btn{flex:1}
+}
 
 /* Selector de día y horario para retiro */
 .pickup-schedule{margin:16px 0 20px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--muted)}
