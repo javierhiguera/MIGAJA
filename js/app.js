@@ -192,6 +192,8 @@
       tel: "",
       email: "",
       modo: "Retiro",
+      fechaRetiro: "",
+      horaRetiro: "",
       pago: CONFIG.pagos[0],
       obs: ""
     }
@@ -202,6 +204,7 @@
       return p.id === id;
     })[0];
   };
+
 
   var save = function () {
     ls.set("mg-cart", S.cart);
@@ -480,52 +483,75 @@
       var fav = S.favs.indexOf(p.id) > -1;
       var currentFoto = p.foto;
 
-      var opcionFoto = S.fotoOpcionSeleccionada[p.id];
+      if (p.fotos_opciones && opcionesDisponibles.length) {
+        var opSeleccionada =
+          S.fotoOpcionSeleccionada[p.id] || opcionesDisponibles[0];
 
-      if (opcionFoto) {
-        currentFoto = buscarFotoAlternativa(p, opcionFoto) || p.foto;
+        if (!opcionDisponible(p, opSeleccionada)) {
+          opSeleccionada = opcionesDisponibles[0];
+        }
+
+        var fotoOpcion = buscarFotoAlternativa(p, opSeleccionada);
+
+        if (fotoOpcion) {
+          currentFoto = fotoOpcion;
+        }
       }
 
-      return '<article class="card' + (off ? " off" : "") + '">' +
+      var opts = p.opciones.map(function (op) {
+        var disponible = !off && opcionDisponible(p, op);
+
+        if (!disponible) {
+          return '<div class="opt">' +
+            '<span>' +
+            esc(p.opciones.length > 1 ? op : "Cantidad") +
+            '</span>' +
+            '<span class="tag">Reponiendo stock</span>' +
+            '</div>';
+        }
+
+        var l = line("p", p.id, op);
+        var cant = l ? l.n : 0;
+
+        return '<div class="opt"><span>' +
+          esc(p.opciones.length > 1 ? op : "Cantidad") +
+          '</span><div class="st">' +
+          '<button type="button" data-a="add" data-t="p" data-id="' +
+          esc(p.id) + '" data-op="' + esc(op) +
+          '" data-d="-1" aria-label="Restar"' +
+          (cant <= 0 ? " disabled" : "") +
+          '>−</button><span>' + cant +
+          ' kg</span><button type="button" data-a="add" data-t="p" data-id="' +
+          esc(p.id) + '" data-op="' + esc(op) +
+          '" data-d="1" aria-label="Sumar">+</button>' +
+          '</div></div>';
+      }).join("");
+
+      var kgProducto = opcionesDisponibles.reduce(function (a, op) {
+        var l = line("p", p.id, op);
+        return a + (l ? l.n : 0);
+      }, 0);
+
+      var subHtml = kgProducto > 0
+        ? '<div class="sub-line">' + kgProducto + " kg · " +
+          money(kgProducto * p.precio) + "</div>"
+        : "";
+
+      return '<article class="card">' +
         foto(currentFoto, p.nombre) +
-        '<div class="cb">' +
-        '<div class="card-head">' +
-        '<h3>' + esc(p.nombre) + '</h3>' +
+        '<div class="cb"><h3>' + esc(p.nombre) +
         '<button type="button" class="fav' + (fav ? " on" : "") +
         '" data-a="fav" data-id="' + esc(p.id) +
-        '" aria-label="Agregar a favoritos">' + IC.heart + '</button>' +
-        '</div>' +
-        '<p>' + esc(p.descripcion) + '</p>' +
-        '<div class="price">' + money(p.precio) +
-        ' <small>/ ' + esc(p.venta.etiqueta) + '</small></div>' +
+        '" aria-label="Favorito: ' + esc(p.nombre) +
+        '" aria-pressed="' + fav + '">' + IC.heart +
+        "</button></h3><p>" + esc(p.descripcion) +
+        '</p><div class="price">' + money(p.precio) +
+        " <small>" + esc(p.venta.etiqueta) + "</small></div>" +
         (off
-          ? '<span class="tag">No disponible</span>'
-          : '<div class="opt">' +
-            (opcionesDisponibles.length > 1
-              ? '<select aria-label="Elegir variedad" data-opcion="' +
-                esc(p.id) + '">' +
-                opcionesDisponibles.map(function (op) {
-                  return '<option value="' + esc(op) + '">' +
-                    esc(op) + '</option>';
-                }).join("") +
-                '</select>'
-              : '<span class="sub-line">' +
-                esc(opcionesDisponibles[0] || "Única") +
-                '</span>') +
-            '</div>' +
-            '<div class="st">' +
-            '<button type="button" data-a="add" data-t="p" data-id="' +
-            esc(p.id) + '" data-op="' +
-            esc(opcionesDisponibles[0] || "Única") +
-            '" data-d="-1" aria-label="Quitar">−</button>' +
-            '<span>Agregar al pedido</span>' +
-            '<button type="button" data-a="add" data-t="p" data-id="' +
-            esc(p.id) + '" data-op="' +
-            esc(opcionesDisponibles[0] || "Única") +
-            '" data-d="1" aria-label="Agregar">+</button>' +
-            '</div>') +
-        '</div></article>';
-    }).join("") : '<p class="empty">No hay productos en esta categoría.</p>';
+          ? '<div class="tag">Reponiendo stock</div>'
+          : opts + subHtml) +
+        "</div></article>";
+    }).join("") : '<p class="tag">No encontramos ese producto.</p>';
   }
 
   function renderInfo() {
@@ -533,40 +559,35 @@
     if (!contenedor) return;
 
     var b = [
-      ["Cómo comprar", "Elegí tus milanesas, armá el carrito y completá tus datos. Podés elegir retiro en nuestro punto de venta. Al confirmar, se registrará tu pedido y podrás enviar el resumen por WhatsApp."],
-      ["Retiro", CONFIG.direccionRetiro + ". " + CONFIG.condicionesRetiro],
-      ["Horarios", CONFIG.hoursText],
-      ["Medios de pago", CONFIG.pagos.join(" y ")],
-      ["Conservación", CONFIG.storageNote]
+      ["Cómo comprar", "Elegí tus milanesas, armá el carrito, completá tus datos y confirmá. Se abrirá WhatsApp con el resumen de tu pedido para que puedas enviarlo."],
+      ["Retiro de pedidos", "Todos los pedidos se retiran sin cargo en <b>Av. Obispo Jorge Novak 2076, Florencio Varela</b>. Coordiná el horario al confirmar tu compra."],
+      ["Medios de pago", "Aceptamos transferencia y efectivo.<br><br><b>Alias:</b> migaja.com.ar<br><b>Titular:</b> Pedro Javier Higuera Marin.<br><button type='button' class='copy-btn' data-a='copy'>Copiar alias</button>"],
+      ["Horarios de retiro", "<span class='hrow' data-d='1,2,3,4,5,6'><b>Lunes a sábado:</b> 10:00 a 22:00 hs.</span><span class='hrow' data-d='0'><b>Domingos:</b> Cerrado.</span>"],
+      ["Conservación", "Mantené las milanesas refrigeradas hasta el momento de prepararlas. Cocinalas completamente antes de consumirlas."],
     ];
 
     contenedor.innerHTML = b.map(function (x) {
-      return '<div><h3>' + esc(x[0]) + '</h3><p>' +
-        esc(x[1]) + '</p></div>';
+      return "<div><h3>" + esc(x[0]) + "</h3><p>" + x[1] + "</p></div>";
     }).join("");
   }
 
-  function proximaApertura() {
-    var cfg = CONFIG.orderHours;
-    if (!cfg || !cfg.days) return "";
-
-    var ahora = new Date();
-    var timeZone = cfg.timezone || "America/Argentina/Buenos_Aires";
+  function ahoraAR() {
+    var cfg = CONFIG.orderHours || {};
 
     var parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: timeZone,
+      timeZone: cfg.timezone || "America/Argentina/Buenos_Aires",
       weekday: "short",
       hour: "2-digit",
       minute: "2-digit",
       hourCycle: "h23"
-    }).formatToParts(ahora);
+    }).formatToParts(new Date());
 
-    var values = {};
-    parts.forEach(function (part) {
-      values[part.type] = part.value;
+    var v = {};
+    parts.forEach(function (p) {
+      v[p.type] = p.value;
     });
 
-    var dias = {
+    var days = {
       Sun: 0,
       Mon: 1,
       Tue: 2,
@@ -576,176 +597,315 @@
       Sat: 6
     };
 
-    var diaActual = dias[values.weekday];
-    var minutosActuales = Number(values.hour) * 60 + Number(values.minute);
+    return {
+      day: days[v.weekday],
+      min: Number(v.hour) * 60 + Number(v.minute)
+    };
+  }
 
-    for (var i = 0; i < 8; i++) {
-      var dia = (diaActual + i) % 7;
-      var franjas = cfg.days[dia] || [];
+  function proximaApertura() {
+    var cfg = CONFIG.orderHours;
+    if (!cfg || !cfg.days) return "";
 
-      for (var j = 0; j < franjas.length; j++) {
-        var apertura = Number(franjas[j].from.slice(0, 2)) * 60 +
-          Number(franjas[j].from.slice(3, 5));
+    var now = ahoraAR();
+    var nombres = [
+      "domingo",
+      "lunes",
+      "martes",
+      "miércoles",
+      "jueves",
+      "viernes",
+      "sábado"
+    ];
 
-        if (i === 0 && apertura <= minutosActuales) continue;
+    for (var k = 0; k <= 7; k++) {
+      var d = (now.day + k) % 7;
+      var slots = cfg.days[d] || [];
 
-        var nombres = [
-          "domingo", "lunes", "martes", "miércoles",
-          "jueves", "viernes", "sábado"
-        ];
+      for (var i = 0; i < slots.length; i++) {
+        var from = Number(slots[i].from.slice(0, 2)) * 60 +
+          Number(slots[i].from.slice(3, 5));
 
-        return nombres[dia] + " a las " + franjas[j].from;
+        if (k > 0 || from > now.min) {
+          var cuando = k === 0
+            ? "hoy"
+            : k === 1
+              ? "mañana"
+              : "el " + nombres[d];
+
+          return cuando + " " + slots[i].from;
+        }
       }
     }
 
     return "";
   }
 
+  function marcarHoy() {
+    var hoy = String(ahoraAR().day);
+
+    document.querySelectorAll(".hrow").forEach(function (el) {
+      el.classList.toggle(
+        "hoy",
+        el.getAttribute("data-d").split(",").indexOf(hoy) > -1
+      );
+    });
+  }
+
   function renderBar() {
-    var nav = $(".bottom-nav");
-    var txt = $("#barTxt");
-    var tot = $("#barTot");
-    var count = $("#barCount");
-    var cnt = $("#cnt");
-
-    if (!nav || !txt || !tot) return;
-
     var c = calcularTotales();
-    var cantidad = S.cart.reduce(function (a, l) {
+    var n = S.cart.length;
+    var kg = S.cart.reduce(function (a, l) {
       return a + l.n;
     }, 0);
 
-    nav.hidden = !S.cart.length;
+    var abierto = horarioPedidosAbierto();
 
-    if (cnt) cnt.textContent = cantidad;
-    if (count) count.textContent = cantidad;
+    var cnt = $("#cnt");
+    var barCount = $("#barCount");
+    var barTxt = $("#barTxt");
+    var barTot = $("#barTot");
+    var bottomNav = $(".bottom-nav");
+    var pill = $("#openPill");
 
-    txt.innerHTML = esc("Programá tu retiro · " + cantidad + " kg");
-    tot.textContent = money(c.total);
+    if (cnt) cnt.textContent = n;
+    if (barCount) barCount.textContent = n;
+
+    if (barTxt) {
+      barTxt.innerHTML = esc("Programá tu retiro · " + kg + " kg") +
+        (abierto
+          ? ""
+          : '<small class="bn-sub">' +
+            esc(mensajeHorarioPedidos()).replace(/\n/g, "<br>") +
+            "</small>");
+    }
+
+    if (barTot) barTot.textContent = money(c.total);
+    if (bottomNav) bottomNav.hidden = n === 0 || S.open;
+
+    if (pill) {
+      pill.innerHTML = abierto
+        ? "Abierto ahora"
+        : esc(mensajeHorarioPedidos()).replace(/\n/g, "<br>");
+
+      pill.classList.toggle("off", !abierto);
+    }
+
+    marcarHoy();
   }
 
   function refrescar() {
     renderLista();
     renderBar();
-    renderPanel();
-    renderEstado();
+
+    if (S.open) {
+      renderPanel();
+    }
   }
 
-  function renderEstado() {
-    var pill = $("#openPill");
-    if (!pill) return;
+  var STEPS = ["Tu carrito", "Programá tu retiro", "Resumen"];
 
-    var abierto = horarioPedidosAbierto();
+  function totHtml(c) {
+    var h = '<div class="tot"><div class="row"><span>Subtotal</span><span>' +
+      money(c.sub) + "</span></div>";
 
-    pill.classList.toggle("off", !abierto);
-    pill.textContent = abierto
-      ? "Tomando pedidos"
-      : "Pedidos cerrados";
+    h += '<div class="row t"><span>Total</span><b>' +
+      money(c.total) + "</b></div></div>";
+
+    return h;
+  }
+
+  function itemsHtml(c, edit) {
+    return c.L.map(function (x) {
+      return '<div class="row"><span>' + esc(x.txt) + " · " + esc(x.q) +
+        "</span>" +
+        (edit
+          ? '<span><button type="button" class="ib" data-a="line" data-i="' + x.idx +
+            '" data-d="-1" aria-label="Restar">−</button> ' +
+            '<button type="button" class="ib" data-a="line" data-i="' + x.idx +
+            '" data-d="1" aria-label="Sumar">+</button> ' +
+            '<button type="button" class="ib" data-a="del" data-i="' + x.idx +
+            '" aria-label="Eliminar">' + IC.x + "</button></span>"
+          : "<b>" + money(x.m) + "</b>") +
+        "</div>";
+    }).join("");
   }
 
   function waUrl(id, c) {
-    var texto = [
-      "Hola MIGAJA, confirmo mi pedido.",
-      "Pedido #" + id,
-      "Nombre: " + S.f.nombre,
-      "Teléfono: " + S.f.tel,
-      "Modalidad: Retiro",
-      "Dirección de retiro: " + CONFIG.direccionRetiro,
-      "Pago: " + S.f.pago,
+    var f = S.f;
+    var t = [
+      "*NUEVO PEDIDO · MIGAJA*",
+      "*Pedido:* " + id,
       "",
-      "Detalle:"
+      "*Cliente:* " + f.nombre,
+      "*Teléfono:* " + f.tel,
+      "",
+      "*RETIRO*",
+      "Dirección: " + CONFIG.direccionRetiro,
+      "Día: " + f.fechaRetiro.split("-").reverse().join("/"),
+      "Horario: " + f.horaRetiro + " hs.",
+      "",
+      "*PEDIDO*"
     ];
 
-    c.L.forEach(function (l) {
-      texto.push("- " + l.txt + " · " + l.q + " · " + money(l.m));
+    c.L.forEach(function (x) {
+      t.push("• " + x.q + " de " + x.txt + " — " + money(x.m));
     });
 
-    texto.push("");
-    texto.push("Total: " + money(c.total));
+    t.push("", "*TOTAL: " + money(c.total) + "*", "", "*PAGO*", "Método: " + f.pago);
 
-    if (S.f.obs) {
-      texto.push("Observaciones: " + S.f.obs);
+    if (f.pago === "Transferencia") {
+      t.push(
+        "Alias: " + CONFIG.alias,
+        "Titular: " + CONFIG.titular,
+        "Enviá el comprobante por este medio."
+      );
+    } else {
+      t.push("Abonás en efectivo al retirar el pedido.");
     }
 
-    if (S.f.pago === "Transferencia") {
-      texto.push("Alias: " + CONFIG.alias);
-      texto.push("Titular: " + CONFIG.titular);
-    }
+    if (f.obs.trim()) t.push("", "*OBSERVACIONES*", f.obs.trim());
+
+    t.push("", "*ESTADO*", "Pedido registrado. Pendiente de confirmación.", "", "*Gracias por elegir Migaja.*");
 
     return "https://wa.me/" + CONFIG.whatsapp +
-      "?text=" + encodeURIComponent(texto.join("\n"));
+      "?text=" + encodeURIComponent(t.join("\n"));
+  }
+
+  function fechaLocalAR(offset) {
+    var cfg = CONFIG.orderHours || {};
+    var parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: cfg.timezone || "America/Argentina/Buenos_Aires",
+      year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(new Date());
+    var v = {};
+    parts.forEach(function (p) { v[p.type] = p.value; });
+    var base = new Date(Date.UTC(Number(v.year), Number(v.month) - 1, Number(v.day)));
+    base.setUTCDate(base.getUTCDate() + (offset || 0));
+    return base.getUTCFullYear() + "-" + String(base.getUTCMonth() + 1).padStart(2, "0") + "-" + String(base.getUTCDate()).padStart(2, "0");
+  }
+
+  function fechaValidaRetiro(fecha) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || "")) return false;
+    var p = fecha.split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    if (d.getUTCFullYear() !== p[0] || d.getUTCMonth() !== p[1] - 1 || d.getUTCDate() !== p[2]) return false;
+    var dia = d.getUTCDay();
+    var cfg = CONFIG.schedule && CONFIG.schedule.pickup;
+    if (!cfg || cfg.days.indexOf(dia) < 0) return false;
+    var hoy = fechaLocalAR(0);
+    var max = fechaLocalAR(Number(CONFIG.schedule.daysAhead || 14));
+    if (fecha < hoy || fecha > max) return false;
+    return (CONFIG.schedule.blocked || []).indexOf(fecha) < 0;
+  }
+
+  function opcionesFechasRetiro() {
+    var cfg = CONFIG.schedule || {};
+    var dias = cfg.pickup && cfg.pickup.days || [1, 2, 3, 4, 5, 6];
+    var nombres = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+    var opciones = [];
+    for (var i = 0; i <= Number(cfg.daysAhead || 14); i++) {
+      var fecha = fechaLocalAR(i);
+      var p = fecha.split("-").map(Number);
+      var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+      if (dias.indexOf(d.getUTCDay()) < 0 || (cfg.blocked || []).indexOf(fecha) > -1) continue;
+      opciones.push({ value: fecha, label: nombres[d.getUTCDay()] + " " + p[2] + "/" + String(p[1]).padStart(2, "0") });
+    }
+    return opciones;
+  }
+
+  function opcionesHorasRetiro(fecha) {
+    var cfg = CONFIG.schedule || {};
+    var pickup = cfg.pickup || {};
+    var slots = pickup.slots || [{ from: "10:00", to: "22:00" }];
+    var paso = Number(cfg.slotMinutes || 30);
+    var minimo = Date.now() + Number(cfg.leadHours || 2) * 60 * 60 * 1000;
+    var fechaHoy = fechaLocalAR(0);
+    var ahora = new Date();
+    var partes = new Intl.DateTimeFormat("en-CA", { timeZone: cfg.timezone || "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(ahora);
+    var horaAR = {};
+    partes.forEach(function (p) { horaAR[p.type] = p.value; });
+    var minHoy = Number(horaAR.hour) * 60 + Number(horaAR.minute);
+    var earliest = fecha === fechaHoy ? Math.ceil((minHoy + Number(cfg.leadHours || 2) * 60) / paso) * paso : 0;
+    var out = [];
+    slots.forEach(function (slot) {
+      var desde = Number(slot.from.slice(0, 2)) * 60 + Number(slot.from.slice(3, 5));
+      var hasta = Number(slot.to.slice(0, 2)) * 60 + Number(slot.to.slice(3, 5));
+      for (var min = desde; min < hasta; min += paso) {
+        if (fecha === fechaHoy && min < earliest) continue;
+        var hh = String(Math.floor(min / 60)).padStart(2, "0");
+        var mm = String(min % 60).padStart(2, "0");
+        out.push(hh + ":" + mm);
+      }
+    });
+    return out;
+  }
+
+  function renderSelectorRetiro() {
+    var fechas = opcionesFechasRetiro();
+    var fecha = S.f.fechaRetiro;
+    if (!fecha || !fechas.some(function (x) { return x.value === fecha; })) fecha = "";
+    var horas = fecha ? opcionesHorasRetiro(fecha) : [];
+    if (S.f.horaRetiro && horas.indexOf(S.f.horaRetiro) < 0) S.f.horaRetiro = "";
+    var h = '<div class="pickup-schedule"><h3>¿Cuándo pasás a retirar?</h3>';
+    h += '<label class="fld">Día de retiro<select data-f="fechaRetiro"><option value="">Elegí un día</option>';
+    h += fechas.map(function (x) { return '<option value="' + x.value + '"' + (fecha === x.value ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join("");
+    h += '</select></label>';
+    h += '<label class="fld">Horario de retiro<select data-f="horaRetiro"' + (!fecha ? ' disabled' : '') + '><option value="">' + (fecha ? 'Elegí un horario' : 'Primero elegí el día') + '</option>';
+    h += horas.map(function (x) { return '<option value="' + x + '"' + (S.f.horaRetiro === x ? ' selected' : '') + '>' + x + ' hs.</option>'; }).join("");
+    h += '</select></label><small>Retiros de lunes a sábado, de 10:00 a 22:00. Programá con al menos ' + Number((CONFIG.schedule || {}).leadHours || 2) + ' horas de anticipación.</small></div>';
+    return h;
   }
 
   function validar(step) {
     var f = S.f;
+    var c = calcularTotales();
 
-    if (step === 0 && !S.cart.length) {
-      return "Agregá al menos un producto.";
+    if (!horarioPedidosAbierto()) {
+      return mensajeHorarioPedidos();
+    }
+
+    if (step === 0 && !c.L.length) {
+      return "Tu carrito está vacío.";
     }
 
     if (step === 1) {
-      if (!f.nombre.trim()) return "Ingresá tu nombre y apellido.";
-      if (!/^[0-9+\s()-]{8,20}$/.test(f.tel.trim())) {
-        return "Ingresá un teléfono válido.";
+      if (!f.nombre.trim()) return "Escribí tu nombre y apellido.";
+      if (f.tel.replace(/\D/g, "").length < 8) {
+        return "Escribí un teléfono válido.";
       }
+      if (!fechaValidaRetiro(f.fechaRetiro)) return "Elegí un día válido para retirar el pedido.";
+      if (opcionesHorasRetiro(f.fechaRetiro).indexOf(f.horaRetiro) < 0) return "Elegí un horario disponible para retirar el pedido.";
+
     }
 
     return "";
   }
 
-  function itemsHtml(c, editable) {
-    return '<div class="items">' + c.L.map(function (l) {
-      return '<div class="item">' +
-        '<div><b>' + esc(l.txt) + '</b><small>' +
-        esc(l.q) + ' · ' + money(l.pu) + '/kg</small></div>' +
-        '<strong>' + money(l.m) + '</strong>' +
-        (editable
-          ? '<div class="item-actions">' +
-            '<button type="button" data-a="line" data-i="' + l.idx +
-            '" data-d="-1">−</button>' +
-            '<button type="button" data-a="line" data-i="' + l.idx +
-            '" data-d="1">+</button>' +
-            '<button type="button" data-a="del" data-i="' + l.idx +
-            '">Eliminar</button></div>'
-          : '') +
-        '</div>';
-    }).join("") + '</div>';
-  }
-
-  function totHtml(c) {
-    return '<div class="total">' +
-      '<span>Total</span><strong>' + money(c.total) + '</strong>' +
-      '</div>';
-  }
-
   function renderPanel() {
     var pb = $("#pb");
+    if (!pb) return;
+
     var pt = $("#pt");
-
-    if (!pb || !pt || !S.open) return;
-
-    pt.textContent = S.done ? "Pedido registrado" : "Tu pedido";
-
-    if (S.done) {
-      pb.innerHTML = '<div class="success">' +
-        '<h3>¡Gracias por elegir MIGAJA!</h3>' +
-        '<p>Tu pedido quedó registrado.</p>' +
-        '<p>Número de pedido: <b>#' + esc(S.done.id) + '</b></p>' +
-        '<p>Coordiná el horario de retiro por WhatsApp.</p>' +
-        '<a class="btn r" href="' + esc(S.done.url) +
-        '" target="_blank" rel="noopener noreferrer">Enviar pedido por WhatsApp</a>' +
-        '<button type="button" class="btn o" data-a="fin">Seguir comprando</button>' +
-        '</div>';
-      return;
-    }
-
-    var c = calcularTotales();
     var f = S.f;
+    var c = calcularTotales();
     var h = "";
 
-    if (S.step === 0) {
+    if (pt) {
+      pt.textContent = S.done ? "Pedido listo" : STEPS[S.step];
+    }
+
+    if (S.done) {
+      h = "<p><b>" + esc(S.done.id) + "</b></p>" +
+        "<p>El pedido fue registrado en el sistema. Abrí WhatsApp y tocá <b>Enviar</b> para comunicarlo al negocio. La confirmación comercial queda pendiente.</p>" +
+        '<a class="btn y" target="_blank" rel="noopener" href="' +
+        esc(S.done.url) + '">Abrir WhatsApp</a> ' +
+        '<button type="button" class="btn r" data-a="fin">Volver al catálogo</button>';
+
+    } else if (S.step === 0) {
       if (!c.L.length) {
-        h = '<div class="empty">Tu carrito está vacío.</div>';
+        h = '<p>Tu carrito está vacío.</p>' +
+          '<button type="button" class="btn y" data-a="fin">Explorar productos</button>';
       } else {
         h = itemsHtml(c, true) + totHtml(c) +
           '<div class="nav">' +
@@ -772,6 +932,8 @@
         'Lunes a sábado: 10:00 a 22:00 hs.<br>' +
         'Domingos: cerrado.</div>' +
         '</div>';
+
+      h += renderSelectorRetiro();
 
       h += '<div class="seg">' +
         CONFIG.pagos.map(function (p) {
@@ -805,7 +967,8 @@
 
       h += "<p><b>" + esc(f.nombre) + "</b> · " + esc(f.tel) +
         "<br>Retiro en: " + esc(CONFIG.direccionRetiro) +
-        "<br>Horario a coordinar al confirmar<br>Pago: " +
+        "<br>Día de retiro: " + esc((f.fechaRetiro || "").split("-").reverse().join("/")) +
+        "<br>Horario: " + esc(f.horaRetiro) + " hs.<br>Pago: " +
         esc(f.pago) + (f.obs ? "<br>Obs.: " + esc(f.obs) : "") +
         "</p>" + itemsHtml(c, false);
 
@@ -897,7 +1060,10 @@
         p_cliente_telefono: S.f.tel.trim(),
         p_metodo_pago: S.f.pago,
         p_modalidad: S.f.modo,
-        p_observaciones: S.f.obs.trim() || null,
+        p_observaciones: [
+          "Retiro programado: " + S.f.fechaRetiro.split("-").reverse().join("/") + " a las " + S.f.horaRetiro + " hs.",
+          S.f.obs.trim()
+        ].filter(Boolean).join("\n"),
         p_direccion: direccion,
         p_zona: zonaEntrega,
         p_detalles: detallesArray
@@ -1081,6 +1247,7 @@
 
       if (k && e.target.tagName === "SELECT") {
         S.f[k] = e.target.value;
+        if (k === "fechaRetiro") S.f.horaRetiro = "";
         renderPanel();
       }
     });
