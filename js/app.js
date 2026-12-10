@@ -203,7 +203,6 @@
     })[0];
   };
 
-
   var save = function () {
     ls.set("mg-cart", S.cart);
   };
@@ -481,75 +480,52 @@
       var fav = S.favs.indexOf(p.id) > -1;
       var currentFoto = p.foto;
 
-      if (p.fotos_opciones && opcionesDisponibles.length) {
-        var opSeleccionada =
-          S.fotoOpcionSeleccionada[p.id] || opcionesDisponibles[0];
+      var opcionFoto = S.fotoOpcionSeleccionada[p.id];
 
-        if (!opcionDisponible(p, opSeleccionada)) {
-          opSeleccionada = opcionesDisponibles[0];
-        }
-
-        var fotoOpcion = buscarFotoAlternativa(p, opSeleccionada);
-
-        if (fotoOpcion) {
-          currentFoto = fotoOpcion;
-        }
+      if (opcionFoto) {
+        currentFoto = buscarFotoAlternativa(p, opcionFoto) || p.foto;
       }
 
-      var opts = p.opciones.map(function (op) {
-        var disponible = !off && opcionDisponible(p, op);
-
-        if (!disponible) {
-          return '<div class="opt">' +
-            '<span>' +
-            esc(p.opciones.length > 1 ? op : "Cantidad") +
-            '</span>' +
-            '<span class="tag">Reponiendo stock</span>' +
-            '</div>';
-        }
-
-        var l = line("p", p.id, op);
-        var cant = l ? l.n : 0;
-
-        return '<div class="opt"><span>' +
-          esc(p.opciones.length > 1 ? op : "Cantidad") +
-          '</span><div class="st">' +
-          '<button type="button" data-a="add" data-t="p" data-id="' +
-          esc(p.id) + '" data-op="' + esc(op) +
-          '" data-d="-1" aria-label="Restar"' +
-          (cant <= 0 ? " disabled" : "") +
-          '>−</button><span>' + cant +
-          ' kg</span><button type="button" data-a="add" data-t="p" data-id="' +
-          esc(p.id) + '" data-op="' + esc(op) +
-          '" data-d="1" aria-label="Sumar">+</button>' +
-          '</div></div>';
-      }).join("");
-
-      var kgProducto = opcionesDisponibles.reduce(function (a, op) {
-        var l = line("p", p.id, op);
-        return a + (l ? l.n : 0);
-      }, 0);
-
-      var subHtml = kgProducto > 0
-        ? '<div class="sub-line">' + kgProducto + " kg · " +
-          money(kgProducto * p.precio) + "</div>"
-        : "";
-
-      return '<article class="card">' +
+      return '<article class="card' + (off ? " off" : "") + '">' +
         foto(currentFoto, p.nombre) +
-        '<div class="cb"><h3>' + esc(p.nombre) +
+        '<div class="cb">' +
+        '<div class="card-head">' +
+        '<h3>' + esc(p.nombre) + '</h3>' +
         '<button type="button" class="fav' + (fav ? " on" : "") +
         '" data-a="fav" data-id="' + esc(p.id) +
-        '" aria-label="Favorito: ' + esc(p.nombre) +
-        '" aria-pressed="' + fav + '">' + IC.heart +
-        "</button></h3><p>" + esc(p.descripcion) +
-        '</p><div class="price">' + money(p.precio) +
-        " <small>" + esc(p.venta.etiqueta) + "</small></div>" +
+        '" aria-label="Agregar a favoritos">' + IC.heart + '</button>' +
+        '</div>' +
+        '<p>' + esc(p.descripcion) + '</p>' +
+        '<div class="price">' + money(p.precio) +
+        ' <small>/ ' + esc(p.venta.etiqueta) + '</small></div>' +
         (off
-          ? '<div class="tag">Reponiendo stock</div>'
-          : opts + subHtml) +
-        "</div></article>";
-    }).join("") : '<p class="tag">No encontramos ese producto.</p>';
+          ? '<span class="tag">No disponible</span>'
+          : '<div class="opt">' +
+            (opcionesDisponibles.length > 1
+              ? '<select aria-label="Elegir variedad" data-opcion="' +
+                esc(p.id) + '">' +
+                opcionesDisponibles.map(function (op) {
+                  return '<option value="' + esc(op) + '">' +
+                    esc(op) + '</option>';
+                }).join("") +
+                '</select>'
+              : '<span class="sub-line">' +
+                esc(opcionesDisponibles[0] || "Única") +
+                '</span>') +
+            '</div>' +
+            '<div class="st">' +
+            '<button type="button" data-a="add" data-t="p" data-id="' +
+            esc(p.id) + '" data-op="' +
+            esc(opcionesDisponibles[0] || "Única") +
+            '" data-d="-1" aria-label="Quitar">−</button>' +
+            '<span>Agregar al pedido</span>' +
+            '<button type="button" data-a="add" data-t="p" data-id="' +
+            esc(p.id) + '" data-op="' +
+            esc(opcionesDisponibles[0] || "Única") +
+            '" data-d="1" aria-label="Agregar">+</button>' +
+            '</div>') +
+        '</div></article>';
+    }).join("") : '<p class="empty">No hay productos en esta categoría.</p>';
   }
 
   function renderInfo() {
@@ -557,36 +533,40 @@
     if (!contenedor) return;
 
     var b = [
-      ["Cómo comprar", "Elegí tus milanesas, armá el carrito, completá tus datos y confirmá. Se abrirá WhatsApp con el resumen de tu pedido para que puedas enviarlo."],
-      ["Retiro de pedidos", "Todos los pedidos se retiran sin cargo en <b>Av. Obispo Jorge Novak 2076, Florencio Varela</b>. Coordiná el horario al confirmar tu compra."],
-      ["Medios de pago", "Aceptamos transferencia y efectivo.<br><br><b>Alias:</b> migaja.com.ar<br><b>Titular:</b> Pedro Javier Higuera Marin.<br><button type='button' class='copy-btn' data-a='copy'>Copiar alias</button>"],
-      ["Horarios de retiro", "<span class='hrow' data-d='1,2,3,4,5'><b>Lunes a viernes:</b> 10:00 a 14:00 y 17:00 a 20:00 hs.</span><span class='hrow' data-d='6'><b>Sábados:</b> 10:00 a 14:00 hs.</span><span class='hrow' data-d='0'><b>Domingos:</b> Cerrado.</span>"],
-      ["Conservación", "Mantené las milanesas refrigeradas hasta el momento de prepararlas. Cocinalas completamente antes de consumirlas."],
-      ["Contacto", "Para consultas o pedidos, comunicate con nosotros por WhatsApp.<br><br><a href='https://wa.me/" + CONFIG.whatsapp + "' target='_blank'><b>WhatsApp:</b> " + CONFIG.telefono + "</a>"]
+      ["Cómo comprar", "Elegí tus milanesas, armá el carrito y completá tus datos. Podés elegir retiro en nuestro punto de venta. Al confirmar, se registrará tu pedido y podrás enviar el resumen por WhatsApp."],
+      ["Retiro", CONFIG.direccionRetiro + ". " + CONFIG.condicionesRetiro],
+      ["Horarios", CONFIG.hoursText],
+      ["Medios de pago", CONFIG.pagos.join(" y ")],
+      ["Conservación", CONFIG.storageNote]
     ];
 
     contenedor.innerHTML = b.map(function (x) {
-      return "<div><h3>" + esc(x[0]) + "</h3><p>" + x[1] + "</p></div>";
+      return '<div><h3>' + esc(x[0]) + '</h3><p>' +
+        esc(x[1]) + '</p></div>';
     }).join("");
   }
 
-  function ahoraAR() {
-    var cfg = CONFIG.orderHours || {};
+  function proximaApertura() {
+    var cfg = CONFIG.orderHours;
+    if (!cfg || !cfg.days) return "";
+
+    var ahora = new Date();
+    var timeZone = cfg.timezone || "America/Argentina/Buenos_Aires";
 
     var parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: cfg.timezone || "America/Argentina/Buenos_Aires",
+      timeZone: timeZone,
       weekday: "short",
       hour: "2-digit",
       minute: "2-digit",
       hourCycle: "h23"
-    }).formatToParts(new Date());
+    }).formatToParts(ahora);
 
-    var v = {};
-    parts.forEach(function (p) {
-      v[p.type] = p.value;
+    var values = {};
+    parts.forEach(function (part) {
+      values[part.type] = part.value;
     });
 
-    var days = {
+    var dias = {
       Sun: 0,
       Mon: 1,
       Tue: 2,
@@ -596,227 +576,176 @@
       Sat: 6
     };
 
-    return {
-      day: days[v.weekday],
-      min: Number(v.hour) * 60 + Number(v.minute)
-    };
-  }
+    var diaActual = dias[values.weekday];
+    var minutosActuales = Number(values.hour) * 60 + Number(values.minute);
 
-  function proximaApertura() {
-    var cfg = CONFIG.orderHours;
-    if (!cfg || !cfg.days) return "";
+    for (var i = 0; i < 8; i++) {
+      var dia = (diaActual + i) % 7;
+      var franjas = cfg.days[dia] || [];
 
-    var now = ahoraAR();
-    var nombres = [
-      "domingo",
-      "lunes",
-      "martes",
-      "miércoles",
-      "jueves",
-      "viernes",
-      "sábado"
-    ];
+      for (var j = 0; j < franjas.length; j++) {
+        var apertura = Number(franjas[j].from.slice(0, 2)) * 60 +
+          Number(franjas[j].from.slice(3, 5));
 
-    for (var k = 0; k <= 7; k++) {
-      var d = (now.day + k) % 7;
-      var slots = cfg.days[d] || [];
+        if (i === 0 && apertura <= minutosActuales) continue;
 
-      for (var i = 0; i < slots.length; i++) {
-        var from = Number(slots[i].from.slice(0, 2)) * 60 +
-          Number(slots[i].from.slice(3, 5));
+        var nombres = [
+          "domingo", "lunes", "martes", "miércoles",
+          "jueves", "viernes", "sábado"
+        ];
 
-        if (k > 0 || from > now.min) {
-          var cuando = k === 0
-            ? "hoy"
-            : k === 1
-              ? "mañana"
-              : "el " + nombres[d];
-
-          return cuando + " " + slots[i].from;
-        }
+        return nombres[dia] + " a las " + franjas[j].from;
       }
     }
 
     return "";
   }
 
-  function marcarHoy() {
-    var hoy = String(ahoraAR().day);
-
-    document.querySelectorAll(".hrow").forEach(function (el) {
-      el.classList.toggle(
-        "hoy",
-        el.getAttribute("data-d").split(",").indexOf(hoy) > -1
-      );
-    });
-  }
-
   function renderBar() {
+    var nav = $(".bottom-nav");
+    var txt = $("#barTxt");
+    var tot = $("#barTot");
+    var count = $("#barCount");
+    var cnt = $("#cnt");
+
+    if (!nav || !txt || !tot) return;
+
     var c = calcularTotales();
-    var n = S.cart.length;
-    var kg = S.cart.reduce(function (a, l) {
+    var cantidad = S.cart.reduce(function (a, l) {
       return a + l.n;
     }, 0);
 
-    var abierto = horarioPedidosAbierto();
+    nav.hidden = !S.cart.length;
 
-    var cnt = $("#cnt");
-    var barCount = $("#barCount");
-    var barTxt = $("#barTxt");
-    var barTot = $("#barTot");
-    var bottomNav = $(".bottom-nav");
-    var pill = $("#openPill");
+    if (cnt) cnt.textContent = cantidad;
+    if (count) count.textContent = cantidad;
 
-    if (cnt) cnt.textContent = n;
-    if (barCount) barCount.textContent = n;
-
-    if (barTxt) {
-      barTxt.innerHTML = esc("Programá tu retiro · " + kg + " kg") +
-        (abierto
-          ? ""
-          : '<small class="bn-sub">' +
-            esc(mensajeHorarioPedidos()).replace(/\n/g, "<br>") +
-            "</small>");
-    }
-
-    if (barTot) barTot.textContent = money(c.total);
-    if (bottomNav) bottomNav.hidden = n === 0 || S.open;
-
-    if (pill) {
-      pill.innerHTML = abierto
-        ? "Abierto ahora"
-        : esc(mensajeHorarioPedidos()).replace(/\n/g, "<br>");
-
-      pill.classList.toggle("off", !abierto);
-    }
-
-    marcarHoy();
+    txt.innerHTML = esc("Programá tu retiro · " + cantidad + " kg");
+    tot.textContent = money(c.total);
   }
 
   function refrescar() {
     renderLista();
     renderBar();
-
-    if (S.open) {
-      renderPanel();
-    }
+    renderPanel();
+    renderEstado();
   }
 
-  var STEPS = ["Tu carrito", "Programá tu retiro", "Resumen"];
+  function renderEstado() {
+    var pill = $("#openPill");
+    if (!pill) return;
 
-  function totHtml(c) {
-    var h = '<div class="tot"><div class="row"><span>Subtotal</span><span>' +
-      money(c.sub) + "</span></div>";
+    var abierto = horarioPedidosAbierto();
 
-    h += '<div class="row t"><span>Total</span><b>' +
-      money(c.total) + "</b></div></div>";
-
-    return h;
-  }
-
-  function itemsHtml(c, edit) {
-    return c.L.map(function (x) {
-      return '<div class="row"><span>' + esc(x.txt) + " · " + esc(x.q) +
-        "</span>" +
-        (edit
-          ? '<span><button type="button" class="ib" data-a="line" data-i="' + x.idx +
-            '" data-d="-1" aria-label="Restar">−</button> ' +
-            '<button type="button" class="ib" data-a="line" data-i="' + x.idx +
-            '" data-d="1" aria-label="Sumar">+</button> ' +
-            '<button type="button" class="ib" data-a="del" data-i="' + x.idx +
-            '" aria-label="Eliminar">' + IC.x + "</button></span>"
-          : "<b>" + money(x.m) + "</b>") +
-        "</div>";
-    }).join("");
+    pill.classList.toggle("off", !abierto);
+    pill.textContent = abierto
+      ? "Tomando pedidos"
+      : "Pedidos cerrados";
   }
 
   function waUrl(id, c) {
-    var f = S.f;
-    var t = [
-      "*NUEVO PEDIDO · MIGAJA*",
-      "*Pedido:* " + id,
+    var texto = [
+      "Hola MIGAJA, confirmo mi pedido.",
+      "Pedido #" + id,
+      "Nombre: " + S.f.nombre,
+      "Teléfono: " + S.f.tel,
+      "Modalidad: Retiro",
+      "Dirección de retiro: " + CONFIG.direccionRetiro,
+      "Pago: " + S.f.pago,
       "",
-      "*Cliente:* " + f.nombre,
-      "*Teléfono:* " + f.tel,
-      "",
-      "*RETIRO*",
-      "Dirección: " + CONFIG.direccionRetiro,
-      "Horario: A coordinar al confirmar",
-      "",
-      "*PEDIDO*"
+      "Detalle:"
     ];
 
-    c.L.forEach(function (x) {
-      t.push("• " + x.q + " de " + x.txt + " — " + money(x.m));
+    c.L.forEach(function (l) {
+      texto.push("- " + l.txt + " · " + l.q + " · " + money(l.m));
     });
 
-    t.push("", "*TOTAL: " + money(c.total) + "*", "", "*PAGO*", "Método: " + f.pago);
+    texto.push("");
+    texto.push("Total: " + money(c.total));
 
-    if (f.pago === "Transferencia") {
-      t.push(
-        "Alias: " + CONFIG.alias,
-        "Titular: " + CONFIG.titular,
-        "Enviá el comprobante por este medio."
-      );
-    } else {
-      t.push("Abonás en efectivo al retirar el pedido.");
+    if (S.f.obs) {
+      texto.push("Observaciones: " + S.f.obs);
     }
 
-    if (f.obs.trim()) t.push("", "*OBSERVACIONES*", f.obs.trim());
-
-    t.push("", "*ESTADO*", "Pedido registrado. Pendiente de confirmación.", "", "*Gracias por elegir Migaja.*");
+    if (S.f.pago === "Transferencia") {
+      texto.push("Alias: " + CONFIG.alias);
+      texto.push("Titular: " + CONFIG.titular);
+    }
 
     return "https://wa.me/" + CONFIG.whatsapp +
-      "?text=" + encodeURIComponent(t.join("\n"));
+      "?text=" + encodeURIComponent(texto.join("\n"));
   }
 
   function validar(step) {
     var f = S.f;
-    var c = calcularTotales();
 
-    if (!horarioPedidosAbierto()) {
-      return mensajeHorarioPedidos();
-    }
-
-    if (step === 0 && !c.L.length) {
-      return "Tu carrito está vacío.";
+    if (step === 0 && !S.cart.length) {
+      return "Agregá al menos un producto.";
     }
 
     if (step === 1) {
-      if (!f.nombre.trim()) return "Escribí tu nombre y apellido.";
-      if (f.tel.replace(/\D/g, "").length < 8) {
-        return "Escribí un teléfono válido.";
+      if (!f.nombre.trim()) return "Ingresá tu nombre y apellido.";
+      if (!/^[0-9+\s()-]{8,20}$/.test(f.tel.trim())) {
+        return "Ingresá un teléfono válido.";
       }
-
     }
 
     return "";
   }
 
+  function itemsHtml(c, editable) {
+    return '<div class="items">' + c.L.map(function (l) {
+      return '<div class="item">' +
+        '<div><b>' + esc(l.txt) + '</b><small>' +
+        esc(l.q) + ' · ' + money(l.pu) + '/kg</small></div>' +
+        '<strong>' + money(l.m) + '</strong>' +
+        (editable
+          ? '<div class="item-actions">' +
+            '<button type="button" data-a="line" data-i="' + l.idx +
+            '" data-d="-1">−</button>' +
+            '<button type="button" data-a="line" data-i="' + l.idx +
+            '" data-d="1">+</button>' +
+            '<button type="button" data-a="del" data-i="' + l.idx +
+            '">Eliminar</button></div>'
+          : '') +
+        '</div>';
+    }).join("") + '</div>';
+  }
+
+  function totHtml(c) {
+    return '<div class="total">' +
+      '<span>Total</span><strong>' + money(c.total) + '</strong>' +
+      '</div>';
+  }
+
   function renderPanel() {
     var pb = $("#pb");
-    if (!pb) return;
-
     var pt = $("#pt");
-    var f = S.f;
-    var c = calcularTotales();
-    var h = "";
 
-    if (pt) {
-      pt.textContent = S.done ? "Pedido listo" : STEPS[S.step];
-    }
+    if (!pb || !pt || !S.open) return;
+
+    pt.textContent = S.done ? "Pedido registrado" : "Tu pedido";
 
     if (S.done) {
-      h = "<p><b>" + esc(S.done.id) + "</b></p>" +
-        "<p>El pedido fue registrado en el sistema. Abrí WhatsApp y tocá <b>Enviar</b> para comunicarlo al negocio. La confirmación comercial queda pendiente.</p>" +
-        '<a class="btn y" target="_blank" rel="noopener" href="' +
-        esc(S.done.url) + '">Abrir WhatsApp</a> ' +
-        '<button type="button" class="btn r" data-a="fin">Volver al catálogo</button>';
+      pb.innerHTML = '<div class="success">' +
+        '<h3>¡Gracias por elegir MIGAJA!</h3>' +
+        '<p>Tu pedido quedó registrado.</p>' +
+        '<p>Número de pedido: <b>#' + esc(S.done.id) + '</b></p>' +
+        '<p>Coordiná el horario de retiro por WhatsApp.</p>' +
+        '<a class="btn r" href="' + esc(S.done.url) +
+        '" target="_blank" rel="noopener noreferrer">Enviar pedido por WhatsApp</a>' +
+        '<button type="button" class="btn o" data-a="fin">Seguir comprando</button>' +
+        '</div>';
+      return;
+    }
 
-    } else if (S.step === 0) {
+    var c = calcularTotales();
+    var f = S.f;
+    var h = "";
+
+    if (S.step === 0) {
       if (!c.L.length) {
-        h = '<p>Tu carrito está vacío.</p>' +
-          '<button type="button" class="btn y" data-a="fin">Explorar productos</button>';
+        h = '<div class="empty">Tu carrito está vacío.</div>';
       } else {
         h = itemsHtml(c, true) + totHtml(c) +
           '<div class="nav">' +
@@ -840,8 +769,7 @@
         '<p><b>' + esc(CONFIG.direccionRetiro) + '</b></p>' +
         '<p>' + esc(CONFIG.condicionesRetiro) + '</p>' +
         '<div class="pickup-card-hours"><b>Horarios</b><br>' +
-        'Lunes a viernes: 10:00 a 14:00 y 17:00 a 20:00 hs.<br>' +
-        'Sábados: 10:00 a 14:00 hs.<br>' +
+        'Lunes a sábado: 10:00 a 22:00 hs.<br>' +
         'Domingos: cerrado.</div>' +
         '</div>';
 
