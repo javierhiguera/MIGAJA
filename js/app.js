@@ -30,7 +30,10 @@
   var IC = {
     cart: '<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg>',
     heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
-    x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    left: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+    right: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'
   };
 
   var catalogo = PRODUCTOS.slice();
@@ -184,6 +187,8 @@
     cat: "Todas",
     open: false,
     step: 0,
+    calIdx: 0,
+    confirmVaciar: false,
     done: null,
     busy: false,
     error: "",
@@ -535,7 +540,8 @@
           money(kgProducto * p.precio) + "</div>"
         : "";
 
-      return '<article class="card">' +
+      return '<article class="card' +
+        ((off || !opcionesDisponibles.length) ? ' is-off' : '') + '">' +
         foto(currentFoto, p.nombre) +
         '<div class="cb"><h3>' + esc(p.nombre) +
         '<button type="button" class="fav' + (fav ? " on" : "") +
@@ -715,19 +721,52 @@
   }
 
   function itemsHtml(c, edit) {
+    if (!edit) {
+      return c.L.map(function (x) {
+        return '<div class="row"><span>' + esc(x.txt) + " · " + esc(x.q) +
+          "</span><b>" + money(x.m) + "</b></div>";
+      }).join("");
+    }
+
     return c.L.map(function (x) {
-      return '<div class="row"><span>' + esc(x.txt) + " · " + esc(x.q) +
-        "</span>" +
-        (edit
-          ? '<span><button type="button" class="ib" data-a="line" data-i="' + x.idx +
-            '" data-d="-1" aria-label="Restar">−</button> ' +
-            '<button type="button" class="ib" data-a="line" data-i="' + x.idx +
-            '" data-d="1" aria-label="Sumar">+</button> ' +
-            '<button type="button" class="ib" data-a="del" data-i="' + x.idx +
-            '" aria-label="Eliminar">' + IC.x + "</button></span>"
-          : "<b>" + money(x.m) + "</b>") +
-        "</div>";
+      return '<div class="cart-item">' +
+        '<div class="ci-top">' +
+        '<div class="ci-info"><b>' + esc(x.txt) + '</b></div>' +
+        '<b class="ci-price">' + money(x.m) + '</b>' +
+        '</div>' +
+        '<div class="ci-actions">' +
+        '<div class="st">' +
+        '<button type="button" data-a="line" data-i="' + x.idx +
+        '" data-d="-1" aria-label="Restar">−</button>' +
+        '<span>' + esc(x.q) + '</span>' +
+        '<button type="button" data-a="line" data-i="' + x.idx +
+        '" data-d="1" aria-label="Sumar">+</button>' +
+        '</div>' +
+        '<button type="button" class="ci-del" data-a="del" data-i="' + x.idx +
+        '" aria-label="Quitar ' + esc(x.txt) + ' del pedido">' +
+        IC.trash + 'Quitar</button>' +
+        '</div></div>';
     }).join("");
+  }
+
+  var NOMBRES_DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  var NOMBRES_MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+  function etiquetaDia(fecha) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || "")) return "";
+    var p = fecha.split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    return NOMBRES_DIA[d.getUTCDay()] + " " + p[2] + "/" + String(p[1]).padStart(2, "0");
+  }
+
+  function stepBar(n) {
+    return '<div class="stepbar" aria-hidden="true"><i class="on"></i><i class="' +
+      (n >= 2 ? "on" : "") + '"></i></div>' +
+      '<p class="steps">Paso ' + n + " de 2</p>";
+  }
+
+  function sumRow(label, value) {
+    return "<div><span>" + esc(label) + "</span><b>" + esc(value) + "</b></div>";
   }
 
   function waUrl(id, c) {
@@ -840,18 +879,92 @@
   }
 
   function renderSelectorRetiro() {
-    var fechas = opcionesFechasRetiro();
-    var fecha = S.f.fechaRetiro;
-    if (!fecha || !fechas.some(function (x) { return x.value === fecha; })) fecha = "";
-    var horas = fecha ? opcionesHorasRetiro(fecha) : [];
-    if (S.f.horaRetiro && horas.indexOf(S.f.horaRetiro) < 0) S.f.horaRetiro = "";
+    var hoy = fechaLocalAR(0);
+    var disponibles = {};
+    var meses = [];
+
+    opcionesFechasRetiro().forEach(function (x) {
+      if (!opcionesHorasRetiro(x.value).length) return;
+
+      disponibles[x.value] = true;
+
+      var ym = x.value.slice(0, 7);
+      if (meses.indexOf(ym) < 0) meses.push(ym);
+    });
+
     var h = '<div class="pickup-schedule"><h3>¿Cuándo pasás a retirar?</h3>';
-    h += '<label class="fld">Día de retiro<select data-f="fechaRetiro"><option value="">Elegí un día</option>';
-    h += fechas.map(function (x) { return '<option value="' + x.value + '"' + (fecha === x.value ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join("");
-    h += '</select></label>';
-    h += '<label class="fld">Horario de retiro<select data-f="horaRetiro"' + (!fecha ? ' disabled' : '') + '><option value="">' + (fecha ? 'Elegí un horario' : 'Primero elegí el día') + '</option>';
-    h += horas.map(function (x) { return '<option value="' + x + '"' + (S.f.horaRetiro === x ? ' selected' : '') + '>' + x + ' hs.</option>'; }).join("");
-    h += '</select></label><small>Retiros de lunes a sábado, de 10:00 a 22:00. Programá con al menos ' + Number((CONFIG.schedule || {}).leadHours || 2) + ' horas de anticipación.</small></div>';
+
+    if (!meses.length) {
+      return h + '<p class="cal-empty">No hay días disponibles para retirar por ahora.</p></div>';
+    }
+
+    if (S.f.fechaRetiro && !disponibles[S.f.fechaRetiro]) S.f.fechaRetiro = "";
+
+    var fecha = S.f.fechaRetiro;
+    var horas = fecha ? opcionesHorasRetiro(fecha) : [];
+
+    if (S.f.horaRetiro && horas.indexOf(S.f.horaRetiro) < 0) S.f.horaRetiro = "";
+
+    S.calIdx = Math.max(0, Math.min(S.calIdx || 0, meses.length - 1));
+
+    var ym = meses[S.calIdx];
+    var y = Number(ym.slice(0, 4));
+    var m = Number(ym.slice(5, 7)) - 1;
+    var primero = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7;
+    var total = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+
+    h += '<div class="cal"><div class="cal-head">' +
+      '<button type="button" class="cal-nav" data-a="mes" data-v="-1" aria-label="Mes anterior"' +
+      (S.calIdx <= 0 ? " disabled" : "") + ">" + IC.left + "</button>" +
+      "<b>" + NOMBRES_MES[m] + " " + y + "</b>" +
+      '<button type="button" class="cal-nav" data-a="mes" data-v="1" aria-label="Mes siguiente"' +
+      (S.calIdx >= meses.length - 1 ? " disabled" : "") + ">" + IC.right + "</button>" +
+      "</div>";
+
+    h += '<div class="cal-grid">';
+
+    ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"].forEach(function (d) {
+      h += '<span class="cal-dow">' + d + "</span>";
+    });
+
+    for (var i = 0; i < primero; i++) h += "<span></span>";
+
+    for (var d = 1; d <= total; d++) {
+      var key = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+
+      h += '<button type="button" class="cal-day' +
+        (key === fecha ? " on" : "") +
+        (key === hoy ? " today" : "") +
+        '" data-a="dia" data-v="' + key + '"' +
+        (disponibles[key] ? "" : " disabled") +
+        (key === fecha ? ' aria-pressed="true"' : "") +
+        ">" + d + "</button>";
+    }
+
+    h += "</div></div>";
+
+    if (fecha) {
+      h += '<p class="cal-label">Horario de retiro</p><div class="hours">' +
+        horas.map(function (x) {
+          return '<button type="button" class="hour' +
+            (S.f.horaRetiro === x ? " on" : "") +
+            '" data-a="hora" data-v="' + x + '"' +
+            (S.f.horaRetiro === x ? ' aria-pressed="true"' : "") +
+            ">" + x + "</button>";
+        }).join("") + "</div>";
+    } else {
+      h += '<p class="cal-hint">Elegí un día para ver los horarios disponibles.</p>';
+    }
+
+    if (fecha && S.f.horaRetiro) {
+      h += '<div class="cal-sel">Retiro: ' + esc(etiquetaDia(fecha)) +
+        " · " + esc(S.f.horaRetiro) + " hs.</div>";
+    }
+
+    h += "<small>Retiros de lunes a sábado, de 10:00 a 22:00. Programá con al menos " +
+      Number((CONFIG.schedule || {}).leadHours || 2) +
+      " horas de anticipación.</small></div>";
+
     return h;
   }
 
@@ -903,14 +1016,17 @@
           '<button type="button" class="btn y" data-a="fin">Explorar productos</button>';
       } else {
         h = itemsHtml(c, true) + totHtml(c) +
-          '<div class="nav">' +
+          '<button type="button" class="btn r btn-block" data-a="next">Finalizar pedido</button>' +
+          '<div class="nav2">' +
           '<button type="button" class="btn o" data-a="fin">Seguir comprando</button>' +
-          '<button type="button" class="btn r" data-a="next">Finalizar pedido</button>' +
-          '</div><button type="button" class="btn o" data-a="vaciar">Vaciar carrito</button>';
+          '<button type="button" class="btn danger' + (S.confirmVaciar ? " confirm" : "") +
+          '" data-a="vaciar">' + IC.trash +
+          (S.confirmVaciar ? "¿Seguro?" : "Vaciar carrito") + '</button>' +
+          '</div>';
       }
 
     } else if (S.step === 1) {
-      h = '<p class="steps">Paso ' + S.step + " de 2</p>";
+      h = stepBar(S.step);
 
       h += '<label class="fld">Nombre y apellido<input data-f="nombre" autocomplete="name" value="' +
         esc(f.nombre) + '"></label>';
@@ -952,14 +1068,16 @@
         "</div>";
 
     } else if (S.step === 2) {
-      h = '<p class="steps">Paso ' + S.step + " de 2</p>";
+      h = stepBar(S.step);
 
-      h += "<p><b>" + esc(f.nombre) + "</b>" +
-        "<br>Retiro en: " + esc(CONFIG.direccionRetiro) +
-        "<br>Día de retiro: " + esc((f.fechaRetiro || "").split("-").reverse().join("/")) +
-        "<br>Horario: " + esc(f.horaRetiro) + " hs.<br>Pago: " +
-        esc(f.pago) + (f.obs ? "<br>Obs.: " + esc(f.obs) : "") +
-        "</p>" + itemsHtml(c, false);
+      h += '<div class="sum">' +
+        sumRow("A nombre de", f.nombre) +
+        sumRow("Retiro en", CONFIG.direccionRetiro) +
+        sumRow("Día", etiquetaDia(f.fechaRetiro)) +
+        sumRow("Horario", f.horaRetiro + " hs.") +
+        sumRow("Pago", f.pago) +
+        (f.obs ? sumRow("Observaciones", f.obs) : "") +
+        "</div>" + itemsHtml(c, false);
 
       h += totHtml(c);
 
@@ -1173,9 +1291,40 @@
       }
 
     } else if (a === "vaciar") {
-      S.cart = [];
-      save();
-      refrescar();
+      if (!S.confirmVaciar) {
+        S.confirmVaciar = true;
+        renderPanel();
+
+        clearTimeout(S.confirmVaciarTimer);
+        S.confirmVaciarTimer = setTimeout(function () {
+          S.confirmVaciar = false;
+          if (S.open && !S.done && S.step === 0) renderPanel();
+        }, 3500);
+
+      } else {
+        clearTimeout(S.confirmVaciarTimer);
+        S.confirmVaciar = false;
+        S.cart = [];
+        save();
+        refrescar();
+      }
+
+    } else if (a === "mes") {
+      S.calIdx = (S.calIdx || 0) + Number(v);
+      renderPanel();
+
+    } else if (a === "dia") {
+      if (fechaValidaRetiro(v)) {
+        S.f.fechaRetiro = v;
+        S.f.horaRetiro = "";
+        renderPanel();
+      }
+
+    } else if (a === "hora") {
+      if (opcionesHorasRetiro(S.f.fechaRetiro).indexOf(v) > -1) {
+        S.f.horaRetiro = v;
+        renderPanel();
+      }
 
     } else if (a === "pago") {
       S.f.pago = v;
