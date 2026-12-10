@@ -1665,20 +1665,14 @@ function addLinea() {
 
         <div class="field">
             <label>Peso (kg)</label>
-            <input class="kg" type="text" inputmode="decimal"
-                value="0,500" placeholder="Ej. 890 g o 0,890 kg" required>
-
-            <details class="peso-dropdown">
-                <summary>Pesos rápidos</summary>
-                <div class="peso-atajos">
-                    <button type="button" class="secondary" data-peso="0,500">½ kg</button>
-                    <button type="button" class="secondary" data-peso="1,000">1 kg</button>
-                    <button type="button" class="secondary" data-peso="1,500">1½ kg</button>
-                    <button type="button" class="secondary" data-peso="2,000">2 kg</button>
-                    <button type="button" class="secondary" data-peso="2,500">2½ kg</button>
-                    <button type="button" class="secondary" data-peso="3,000">3 kg</button>
-                </div>
-            </details>
+            <select class="kg">
+                <option value="0,500">½ kg</option>
+                <option value="1,000">1 kg</option>
+                <option value="1,500">1½ kg</option>
+                <option value="2,000">2 kg</option>
+                <option value="2,500">2½ kg</option>
+                <option value="3,000">3 kg</option>
+            </select>
         </div>
 
         <div class="field precio-field hidden">
