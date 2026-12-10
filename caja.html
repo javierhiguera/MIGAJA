@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es-AR">
 <head>
@@ -69,6 +70,17 @@
             border-radius: 9px;
             background: var(--input-bg);
             color: var(--input-text);
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            appearance: textfield;
+            -moz-appearance: textfield;
         }
 
         input:focus, select:focus, textarea:focus {
