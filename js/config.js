@@ -14,7 +14,7 @@ const CONFIG = {
   titular: "Pedro Javier Higuera Marin",
 
   direccionRetiro: "Av. Obispo Jorge Novak 2076",
-  condicionesRetiro: "Retiro sin cargo. Coordiná el horario al confirmar el pedido.",
+  condicionesRetiro: "Retiro sin cargo. Elegí el día y horario disponible antes de confirmar.",
 
   hoursText: "Lun a Sáb: 10:00–22:00 | Dom: Cerrado",
 
@@ -41,6 +41,7 @@ const CONFIG = {
     },
     leadHours: 2,
     daysAhead: 14,
+    slotMinutes: 30,
     blocked: []
   }
 };
@@ -109,15 +110,18 @@ const PRODUCTOS = [
     descripcion: "Milanesa de pollo rellena.",
     precio: 12000,
     foto: "assets/img/rellena_jq.webp",
+    fotos_opciones: {
+      "De Jamón y Queso": "assets/img/rellena_jq.webp",
+      "De Espinaca y Ricota": "assets/img/rellena_er.webp"
+    },
     venta: {
       unidad: "kg",
       etiqueta: "el kilo"
     },
-    opciones: ["Jamón y queso", "Espinaca y ricota"],
-    disponible: true,
-    fotos_opciones: {
-      "Jamón y queso": "assets/img/rellena_jq.webp",
-      "Espinaca y ricota": "assets/img/rellena_er.webp"
-    }
+    opciones: [
+      "De jamón y queso",
+      "De espinaca y ricota"
+    ],
+    disponible: true
   }
 ];
