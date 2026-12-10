@@ -16,35 +16,17 @@ const CONFIG = {
   direccionRetiro: "Av. Obispo Jorge Novak 2076",
   condicionesRetiro: "Retiro sin cargo. Coordiná el horario al confirmar el pedido.",
 
-  hoursText: "Lun a Sáb: 10:00–14:00 y 17:00–20:00 | Dom: Cerrado",
+  hoursText: "Lun a Sáb: 10:00–22:00 | Dom: Cerrado",
 
   orderHours: {
     timezone: "America/Argentina/Buenos_Aires",
     days: {
-      1: [
-        { from: "10:00", to: "14:00" },
-        { from: "17:00", to: "20:00" }
-      ],
-      2: [
-        { from: "10:00", to: "14:00" },
-        { from: "17:00", to: "20:00" }
-      ],
-      3: [
-        { from: "10:00", to: "14:00" },
-        { from: "17:00", to: "20:00" }
-      ],
-      4: [
-        { from: "10:00", to: "14:00" },
-        { from: "17:00", to: "20:00" }
-      ],
-      5: [
-        { from: "10:00", to: "14:00" },
-        { from: "17:00", to: "20:00" }
-      ],
-      6: [
-        { from: "10:00", to: "14:00" },
-        { from: "17:00", to: "20:00" }
-      ]
+      1: [{ from: "10:00", to: "22:00" }],
+      2: [{ from: "10:00", to: "22:00" }],
+      3: [{ from: "10:00", to: "22:00" }],
+      4: [{ from: "10:00", to: "22:00" }],
+      5: [{ from: "10:00", to: "22:00" }],
+      6: [{ from: "10:00", to: "22:00" }]
     }
   },
 
@@ -54,8 +36,7 @@ const CONFIG = {
     pickup: {
       days: [1, 2, 3, 4, 5, 6],
       slots: [
-        { from: "10:00", to: "14:00" },
-        { from: "17:00", to: "20:00" }
+        { from: "10:00", to: "22:00" }
       ]
     },
     leadHours: 2,
@@ -128,18 +109,15 @@ const PRODUCTOS = [
     descripcion: "Milanesa de pollo rellena.",
     precio: 12000,
     foto: "assets/img/rellena_jq.webp",
-    fotos_opciones: {
-      "De Jamón y Queso": "assets/img/rellena_jq.webp",
-      "De Espinaca y Ricota": "assets/img/rellena_er.webp"
-    },
     venta: {
       unidad: "kg",
       etiqueta: "el kilo"
     },
-    opciones: [
-      "De jamón y queso",
-      "De espinaca y ricota"
-    ],
-    disponible: true
+    opciones: ["Jamón y queso", "Espinaca y ricota"],
+    disponible: true,
+    fotos_opciones: {
+      "Jamón y queso": "assets/img/rellena_jq.webp",
+      "Espinaca y ricota": "assets/img/rellena_er.webp"
+    }
   }
 ];
