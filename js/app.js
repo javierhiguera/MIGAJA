@@ -189,8 +189,6 @@
     error: "",
     f: {
       nombre: "",
-      tel: "",
-      email: "",
       modo: "Retiro",
       fechaRetiro: "",
       horaRetiro: "",
@@ -559,11 +557,12 @@
     if (!contenedor) return;
 
     var b = [
-      ["Cómo comprar", "Elegí tus milanesas, armá el carrito, completá tus datos y confirmá. Se abrirá WhatsApp con el resumen de tu pedido para que puedas enviarlo."],
-      ["Retiro de pedidos", "Todos los pedidos se retiran sin cargo en <b>Av. Obispo Jorge Novak 2076, Florencio Varela</b>. Coordiná el horario al confirmar tu compra."],
-      ["Medios de pago", "Aceptamos transferencia y efectivo.<br><br><b>Alias:</b> migaja.com.ar<br><b>Titular:</b> Pedro Javier Higuera Marin.<br><button type='button' class='copy-btn' data-a='copy'>Copiar alias</button>"],
+      ["Cómo comprar", "Elegí tus milanesas, armá el carrito y confirmá el pedido. Se abrirá WhatsApp con el resumen para que lo envíes directamente."],
+      ["Retiro de pedidos", "Retiro sin cargo en <b>Av. Obispo Jorge Novak 2076, Florencio Varela</b>. Seleccioná el día y horario disponibles al finalizar la compra."],
+      ["Medios de pago", "Transferencia o efectivo.<br><b>Alias:</b> migaja.com.ar<br><b>Titular:</b> Pedro Javier Higuera Marin.<br><button type='button' class='copy-btn' data-a='copy'>Copiar alias</button>"],
       ["Horarios de retiro", "<span class='hrow' data-d='1,2,3,4,5,6'><b>Lunes a sábado:</b> 10:00 a 22:00 hs.</span><span class='hrow' data-d='0'><b>Domingos:</b> Cerrado.</span>"],
       ["Conservación", "Mantené las milanesas refrigeradas hasta el momento de prepararlas. Cocinalas completamente antes de consumirlas."],
+      ["Promociones y contacto", "Enterate de promociones, novedades y nuevos productos.<span class='info-social'><a class='info-social-link info-whatsapp' href='https://wa.me/5491173537313?text=Hola%20MIGAJA%2C%20quiero%20agendar%20su%20contacto%20para%20recibir%20promociones%20y%20novedades.' target='_blank' rel='noopener noreferrer'>WhatsApp · Agendar contacto</a><a class='info-social-link info-instagram' href='https://www.instagram.com/migaja.com.ar/' target='_blank' rel='noopener noreferrer'>Instagram · @migaja.com.ar</a></span>"]
     ];
 
     contenedor.innerHTML = b.map(function (x) {
@@ -738,7 +737,6 @@
       "*Pedido:* " + id,
       "",
       "*Cliente:* " + f.nombre,
-      "*Teléfono:* " + f.tel,
       "",
       "*RETIRO*",
       "Dirección: " + CONFIG.direccionRetiro,
@@ -871,9 +869,6 @@
 
     if (step === 1) {
       if (!f.nombre.trim()) return "Escribí tu nombre y apellido.";
-      if (f.tel.replace(/\D/g, "").length < 8) {
-        return "Escribí un teléfono válido.";
-      }
       if (!fechaValidaRetiro(f.fechaRetiro)) return "Elegí un día válido para retirar el pedido.";
       if (opcionesHorasRetiro(f.fechaRetiro).indexOf(f.horaRetiro) < 0) return "Elegí un horario disponible para retirar el pedido.";
 
@@ -920,17 +915,11 @@
       h += '<label class="fld">Nombre y apellido<input data-f="nombre" autocomplete="name" value="' +
         esc(f.nombre) + '"></label>';
 
-      h += '<label class="fld">Teléfono<input data-f="tel" type="tel" autocomplete="tel" value="' +
-        esc(f.tel) + '"></label>';
-
       h += '<div class="pickup-card">' +
         '<span class="pickup-card-label">MODALIDAD DE COMPRA</span>' +
         '<h3>Retiro en nuestro punto de venta</h3>' +
         '<p><b>' + esc(CONFIG.direccionRetiro) + '</b></p>' +
         '<p>' + esc(CONFIG.condicionesRetiro) + '</p>' +
-        '<div class="pickup-card-hours"><b>Horarios</b><br>' +
-        'Lunes a sábado: 10:00 a 22:00 hs.<br>' +
-        'Domingos: cerrado.</div>' +
         '</div>';
 
       h += renderSelectorRetiro();
@@ -965,7 +954,7 @@
     } else if (S.step === 2) {
       h = '<p class="steps">Paso ' + S.step + " de 2</p>";
 
-      h += "<p><b>" + esc(f.nombre) + "</b> · " + esc(f.tel) +
+      h += "<p><b>" + esc(f.nombre) + "</b>" +
         "<br>Retiro en: " + esc(CONFIG.direccionRetiro) +
         "<br>Día de retiro: " + esc((f.fechaRetiro || "").split("-").reverse().join("/")) +
         "<br>Horario: " + esc(f.horaRetiro) + " hs.<br>Pago: " +
@@ -1057,7 +1046,7 @@
 
       var resultado = await db.rpc("crear_pedido_completo", {
         p_cliente_nombre: S.f.nombre.trim(),
-        p_cliente_telefono: S.f.tel.trim(),
+        p_cliente_telefono: "",
         p_metodo_pago: S.f.pago,
         p_modalidad: S.f.modo,
         p_observaciones: [
