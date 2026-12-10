@@ -16,27 +16,6 @@ const CONFIG = {
   direccionRetiro: "Av. Obispo Jorge Novak 2076",
   condicionesRetiro: "Retiro sin cargo. Coordiná el horario al confirmar el pedido.",
 
-  envio: {
-    habilitado: true,
-    zonas: [
-      {
-        nombre: "La Esmeralda",
-        costo: 1500,
-        minAmount: 0
-      },
-      {
-        nombre: "Villa Vatteone",
-        costo: 1500,
-        minAmount: 0
-      },
-      {
-        nombre: "San Jorge",
-        costo: 1500,
-        minAmount: 0
-      }
-    ]
-  },
-
   hoursText: "Lun a Sáb: 10:00–14:00 y 17:00–20:00 | Dom: Cerrado",
 
   orderHours: {
@@ -73,13 +52,6 @@ const CONFIG = {
 
   schedule: {
     pickup: {
-      days: [1, 2, 3, 4, 5, 6],
-      slots: [
-        { from: "10:00", to: "14:00" },
-        { from: "17:00", to: "20:00" }
-      ]
-    },
-    delivery: {
       days: [1, 2, 3, 4, 5, 6],
       slots: [
         { from: "10:00", to: "14:00" },
