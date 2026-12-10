@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="es-AR">
 <head>
@@ -238,11 +237,29 @@
             cursor: not-allowed;
         }
 
+        .peso-dropdown {
+            position: relative;
+            margin-top: 6px;
+        }
+
+        .peso-dropdown summary {
+            cursor: pointer;
+            color: var(--primary);
+            font-size: .8rem;
+            font-weight: 800;
+            padding: 5px 0;
+            user-select: none;
+        }
+
         .peso-atajos {
             display: flex;
             gap: 4px;
             flex-wrap: wrap;
-            margin-top: 6px;
+            padding: 8px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-top: 5px;
         }
 
         .peso-atajos button {
@@ -386,9 +403,17 @@
 
         .payment-summary strong { color: var(--primary); }
 
+        .payment-controls {
+            display: grid;
+            grid-template-columns: minmax(160px, 1fr) auto;
+            gap: 12px;
+            align-items: end;
+        }
+
         @media (max-width: 600px) {
             .edit-detail { grid-template-columns: 1fr 1fr; }
             .edit-detail .edit-product { grid-column: 1 / -1; }
+            .payment-controls { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 750px) {
@@ -504,18 +529,35 @@
 
                     <div class="grid" style="margin-top:12px">
                         <div class="field">
-                            <label for="efectivoVenta">Efectivo recibido ($)</label>
-                            <input id="efectivoVenta" type="number" min="0" step=".01" value="0">
+                            <label for="medioPagoVenta">Medio de pago</label>
+                            <select id="medioPagoVenta">
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Transferencia">Transferencia</option>
+                            </select>
                         </div>
 
                         <div class="field">
-                            <label for="transferenciaVenta">Transferencia recibida ($)</label>
-                            <input id="transferenciaVenta" type="number" min="0" step=".01" value="0">
+                            <label>Pago combinado</label>
+                            <button id="togglePagoCombinado" type="button" class="secondary">
+                                Pagar con dos medios de pago
+                            </button>
                         </div>
 
                         <div class="field">
                             <label for="obsVenta">Observaciones</label>
                             <input id="obsVenta" placeholder="Opcional">
+                        </div>
+                    </div>
+
+                    <div id="pagosCombinadosVenta" class="grid hidden" style="margin-top:12px">
+                        <div class="field">
+                            <label for="efectivoVenta">Importe en efectivo ($)</label>
+                            <input id="efectivoVenta" type="number" min="0" step=".01" value="0">
+                        </div>
+
+                        <div class="field">
+                            <label for="transferenciaVenta">Importe por transferencia ($)</label>
+                            <input id="transferenciaVenta" type="number" min="0" step=".01" value="0">
                         </div>
                     </div>
 
@@ -708,18 +750,35 @@
 
         <div class="grid" style="margin-bottom:14px">
             <div class="field">
-                <label for="editEfectivoVenta">Efectivo recibido ($)</label>
-                <input id="editEfectivoVenta" type="number" min="0" step=".01">
+                <label for="editMedioPagoVenta">Medio de pago</label>
+                <select id="editMedioPagoVenta">
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="Transferencia">Transferencia</option>
+                </select>
             </div>
 
             <div class="field">
-                <label for="editTransferenciaVenta">Transferencia recibida ($)</label>
-                <input id="editTransferenciaVenta" type="number" min="0" step=".01">
+                <label>Pago combinado</label>
+                <button id="editTogglePagoCombinado" type="button" class="secondary">
+                    Pagar con dos medios de pago
+                </button>
             </div>
 
             <div class="field">
                 <label for="editObsVenta">Observaciones</label>
                 <input id="editObsVenta" placeholder="Opcional">
+            </div>
+        </div>
+
+        <div id="editPagosCombinadosVenta" class="grid hidden" style="margin-bottom:14px">
+            <div class="field">
+                <label for="editEfectivoVenta">Importe en efectivo ($)</label>
+                <input id="editEfectivoVenta" type="number" min="0" step=".01" value="0">
+            </div>
+
+            <div class="field">
+                <label for="editTransferenciaVenta">Importe por transferencia ($)</label>
+                <input id="editTransferenciaVenta" type="number" min="0" step=".01" value="0">
             </div>
         </div>
 
@@ -818,6 +877,60 @@ function mostrarResumenPago(target, total, efectivo, transferencia) {
     `;
 
     return r;
+}
+
+function obtenerPagoVenta(total) {
+    if (!$('pagosCombinadosVenta').classList.contains('hidden')) {
+        const efectivo = parseMoney($('efectivoVenta').value);
+        const transferencia = parseMoney($('transferenciaVenta').value);
+
+        if (efectivo === null || transferencia === null) {
+            throw Error('Ingresá importes válidos para ambos medios de pago.');
+        }
+
+        const pago = resumenPagos(total, efectivo, transferencia);
+
+        if (!pago.valido) {
+            throw Error(
+                pago.diferencia > 0
+                    ? 'Falta cobrar ' + money(pago.diferencia / 100) + '.'
+                    : 'Hay un excedente de ' + money(Math.abs(pago.diferencia) / 100) + '.'
+            );
+        }
+
+        return { efectivo, transferencia };
+    }
+
+    return $('medioPagoVenta').value === 'Efectivo'
+        ? { efectivo: total, transferencia: 0 }
+        : { efectivo: 0, transferencia: total };
+}
+
+function obtenerPagoEdicion(total) {
+    if (!$('editPagosCombinadosVenta').classList.contains('hidden')) {
+        const efectivo = parseMoney($('editEfectivoVenta').value);
+        const transferencia = parseMoney($('editTransferenciaVenta').value);
+
+        if (efectivo === null || transferencia === null) {
+            throw Error('Ingresá importes válidos para ambos medios de pago.');
+        }
+
+        const pago = resumenPagos(total, efectivo, transferencia);
+
+        if (!pago.valido) {
+            throw Error(
+                pago.diferencia > 0
+                    ? 'Falta cobrar ' + money(pago.diferencia / 100) + '.'
+                    : 'Hay un excedente de ' + money(Math.abs(pago.diferencia) / 100) + '.'
+            );
+        }
+
+        return { efectivo, transferencia };
+    }
+
+    return $('editMedioPagoVenta').value === 'Efectivo'
+        ? { efectivo: total, transferencia: 0 }
+        : { efectivo: 0, transferencia: total };
 }
 
 let caja = null;
@@ -1179,12 +1292,75 @@ function totalEdicion() {
         .reduce((s, row) => s + num(row.querySelector('.edit-importe').value), 0);
 }
 
+function actualizarModoPagoVenta() {
+    const combinado = !$('pagosCombinadosVenta').classList.contains('hidden');
+    $('pagosCombinadosVenta').classList.toggle('hidden', !combinado);
+    $('medioPagoVenta').disabled = combinado;
+
+    $('togglePagoCombinado').textContent = combinado
+        ? 'Usar un solo medio de pago'
+        : 'Pagar con dos medios de pago';
+
+    calcular();
+}
+
+function actualizarModoPagoEdicion() {
+    const combinado = !$('editPagosCombinadosVenta').classList.contains('hidden');
+    $('editPagosCombinadosVenta').classList.toggle('hidden', !combinado);
+    $('editMedioPagoVenta').disabled = combinado;
+
+    $('editTogglePagoCombinado').textContent = combinado
+        ? 'Usar un solo medio de pago'
+        : 'Pagar con dos medios de pago';
+
+    actualizarTotalEdicion();
+}
+
+$('togglePagoCombinado').onclick = () => {
+    const combinado = $('pagosCombinadosVenta').classList.contains('hidden');
+
+    $('pagosCombinadosVenta').classList.toggle('hidden', !combinado);
+
+    if (combinado) {
+        $('efectivoVenta').value = '0';
+        $('transferenciaVenta').value = '0';
+    } else {
+        $('efectivoVenta').value = '0';
+        $('transferenciaVenta').value = '0';
+    }
+
+    actualizarModoPagoVenta();
+};
+
+$('editTogglePagoCombinado').onclick = () => {
+    const combinado = $('editPagosCombinadosVenta').classList.contains('hidden');
+
+    $('editPagosCombinadosVenta').classList.toggle('hidden', !combinado);
+
+    if (combinado) {
+        $('editEfectivoVenta').value = '0';
+        $('editTransferenciaVenta').value = '0';
+    }
+
+    actualizarModoPagoEdicion();
+};
+
+$('medioPagoVenta').onchange = calcular;
+
 function actualizarTotalEdicion() {
     const total = totalEdicion();
     $('editVentaTotal').textContent = 'Total: ' + money(total);
 
-    const efectivo = parseMoney($('editEfectivoVenta').value);
-    const transferencia = parseMoney($('editTransferenciaVenta').value);
+    let efectivo;
+    let transferencia;
+
+    if (!$('editPagosCombinadosVenta').classList.contains('hidden')) {
+        efectivo = parseMoney($('editEfectivoVenta').value);
+        transferencia = parseMoney($('editTransferenciaVenta').value);
+    } else {
+        efectivo = $('editMedioPagoVenta').value === 'Efectivo' ? total : 0;
+        transferencia = $('editMedioPagoVenta').value === 'Transferencia' ? total : 0;
+    }
 
     if (efectivo !== null && transferencia !== null) {
         mostrarResumenPago('editResumenPago', total, efectivo, transferencia);
@@ -1202,10 +1378,24 @@ function abrirEdicionVenta(id) {
 
     ventaEnEdicion = venta;
 
-    $('editEfectivoVenta').value = efectivoVenta(venta).toFixed(2);
-    $('editTransferenciaVenta').value = transferenciaVenta(venta).toFixed(2);
+    const efectivoActual = efectivoVenta(venta);
+    const transferenciaActual = transferenciaVenta(venta);
+    const esCombinado = efectivoActual > 0 && transferenciaActual > 0;
+
+    $('editEfectivoVenta').value = efectivoActual.toFixed(2);
+    $('editTransferenciaVenta').value = transferenciaActual.toFixed(2);
     $('editObsVenta').value = venta.observaciones || '';
     $('editVentaError').textContent = '';
+
+    $('editMedioPagoVenta').value = transferenciaActual > 0 && efectivoActual === 0
+        ? 'Transferencia'
+        : 'Efectivo';
+
+    $('editPagosCombinadosVenta').classList.toggle('hidden', !esCombinado);
+    $('editMedioPagoVenta').disabled = esCombinado;
+    $('editTogglePagoCombinado').textContent = esCombinado
+        ? 'Usar un solo medio de pago'
+        : 'Pagar con dos medios de pago';
 
     $('editVentaDetalles').innerHTML = (venta.ventas_local_detalles || []).map(d => {
         const kg = d.cantidad_kg == null ? '' : num(d.cantidad_kg);
@@ -1287,6 +1477,7 @@ function abrirEdicionVenta(id) {
 
     $('editEfectivoVenta').oninput = actualizarTotalEdicion;
     $('editTransferenciaVenta').oninput = actualizarTotalEdicion;
+    $('editMedioPagoVenta').onchange = actualizarTotalEdicion;
 
     $('editVentaModal').classList.remove('hidden');
 }
@@ -1343,23 +1534,8 @@ $('saveEditVenta').onclick = async () => {
 
         if (!detalles.length) throw Error('La venta no tiene detalles para editar.');
 
-        const efectivo = parseMoney($('editEfectivoVenta').value);
-        const transferencia = parseMoney($('editTransferenciaVenta').value);
-
-        if (efectivo === null || transferencia === null) {
-            throw Error('Ingresá importes de pago válidos.');
-        }
-
         const total = detalles.reduce((s, d) => s + d.subtotal, 0);
-        const pago = resumenPagos(total, efectivo, transferencia);
-
-        if (!pago.valido) {
-            throw Error(
-                pago.diferencia > 0
-                    ? 'Falta cobrar ' + money(pago.diferencia / 100) + '.'
-                    : 'Hay un excedente de ' + money(Math.abs(pago.diferencia) / 100) + '.'
-            );
-        }
+        const { efectivo, transferencia } = obtenerPagoEdicion(total);
 
         $('saveEditVenta').disabled = true;
         $('editVentaError').textContent = '';
@@ -1491,14 +1667,18 @@ function addLinea() {
             <label>Peso (kg)</label>
             <input class="kg" type="text" inputmode="decimal"
                 value="0,500" placeholder="Ej. 890 g o 0,890 kg" required>
-            <div class="peso-atajos">
-                <button type="button" class="secondary" data-peso="0,500">½</button>
-                <button type="button" class="secondary" data-peso="1,000">1</button>
-                <button type="button" class="secondary" data-peso="1,500">1½</button>
-                <button type="button" class="secondary" data-peso="2,000">2</button>
-                <button type="button" class="secondary" data-peso="2,500">2½</button>
-                <button type="button" class="secondary" data-peso="3,000">3</button>
-            </div>
+
+            <details class="peso-dropdown">
+                <summary>Pesos rápidos</summary>
+                <div class="peso-atajos">
+                    <button type="button" class="secondary" data-peso="0,500">½ kg</button>
+                    <button type="button" class="secondary" data-peso="1,000">1 kg</button>
+                    <button type="button" class="secondary" data-peso="1,500">1½ kg</button>
+                    <button type="button" class="secondary" data-peso="2,000">2 kg</button>
+                    <button type="button" class="secondary" data-peso="2,500">2½ kg</button>
+                    <button type="button" class="secondary" data-peso="3,000">3 kg</button>
+                </div>
+            </details>
         </div>
 
         <div class="field precio-field hidden">
@@ -1531,6 +1711,7 @@ function addLinea() {
             d.querySelector('.kg').value = btn.dataset.peso;
             actualizarImportePorPeso(d);
             calcular();
+            d.querySelector('.peso-dropdown').open = false;
         };
     });
 
@@ -1686,11 +1867,21 @@ function calcular() {
 
         $('totalVenta').innerHTML = '<strong>Total: ' + money(total) + '</strong>';
 
-        const efectivo = parseMoney($('efectivoVenta').value);
-        const transferencia = parseMoney($('transferenciaVenta').value);
+        let efectivo;
+        let transferencia;
+
+        if (!$('pagosCombinadosVenta').classList.contains('hidden')) {
+            efectivo = parseMoney($('efectivoVenta').value);
+            transferencia = parseMoney($('transferenciaVenta').value);
+        } else {
+            efectivo = $('medioPagoVenta').value === 'Efectivo' ? total : 0;
+            transferencia = $('medioPagoVenta').value === 'Transferencia' ? total : 0;
+        }
 
         if (efectivo !== null && transferencia !== null) {
             mostrarResumenPago('resumenPagoVenta', total, efectivo, transferencia);
+        } else {
+            $('resumenPagoVenta').textContent = 'Ingresá los importes de ambos medios de pago.';
         }
 
         $('ventaError').textContent = '';
@@ -1714,23 +1905,7 @@ $('guardarVenta').onclick = async () => {
 
         const detalles = lineasValidas();
         const total = detalles.reduce((s, d) => s + d.subtotal, 0);
-
-        const efectivo = parseMoney($('efectivoVenta').value);
-        const transferencia = parseMoney($('transferenciaVenta').value);
-
-        if (efectivo === null || transferencia === null) {
-            throw Error('Ingresá importes de pago válidos.');
-        }
-
-        const pago = resumenPagos(total, efectivo, transferencia);
-
-        if (!pago.valido) {
-            throw Error(
-                pago.diferencia > 0
-                    ? 'Falta cobrar ' + money(pago.diferencia / 100) + '.'
-                    : 'Hay un excedente de ' + money(Math.abs(pago.diferencia) / 100) + '.'
-            );
-        }
+        const { efectivo, transferencia } = obtenerPagoVenta(total);
 
         $('guardarVenta').disabled = true;
 
@@ -1765,6 +1940,10 @@ $('guardarVenta').onclick = async () => {
         $('lineas').replaceChildren();
         addLinea();
 
+        $('medioPagoVenta').value = 'Efectivo';
+        $('pagosCombinadosVenta').classList.add('hidden');
+        $('medioPagoVenta').disabled = false;
+        $('togglePagoCombinado').textContent = 'Pagar con dos medios de pago';
         $('efectivoVenta').value = '0';
         $('transferenciaVenta').value = '0';
         $('obsVenta').value = '';
