@@ -237,6 +237,11 @@
             cursor: not-allowed;
         }
 
+        .linea .peso-rapido {
+            margin-top: 6px;
+            font-size: .85rem;
+        }
+
         .peso-dropdown {
             position: relative;
             margin-top: 6px;
@@ -1665,7 +1670,15 @@ function addLinea() {
 
         <div class="field">
             <label>Peso (kg)</label>
-            <select class="kg">
+            <input class="kg"
+                type="text"
+                inputmode="decimal"
+                value="0,500"
+                placeholder="Ej. 890 g o 0,890 kg"
+                required>
+
+            <select class="peso-rapido" aria-label="Seleccionar peso rápido">
+                <option value="">Pesos rápidos...</option>
                 <option value="0,500">½ kg</option>
                 <option value="1,000">1 kg</option>
                 <option value="1,500">1½ kg</option>
@@ -1693,21 +1706,29 @@ function addLinea() {
     d.querySelector('.prod').onchange = () => actualizarLinea(d, true);
     d.querySelector('.modalidad').onchange = () => cambiarModalidad(d);
 
-    d.querySelector('.kg').oninput = () => {
-        const modalidad = d.querySelector('.modalidad').value;
+    const inputPeso = d.querySelector('.kg');
+    const pesoRapido = d.querySelector('.peso-rapido');
 
-        if (modalidad === 'peso') actualizarImportePorPeso(d);
+    inputPeso.oninput = () => {
+        if (d.querySelector('.modalidad').value === 'peso') {
+            actualizarImportePorPeso(d);
+        }
+
         calcular();
     };
 
-    d.querySelectorAll('[data-peso]').forEach(btn => {
-        btn.onclick = () => {
-            d.querySelector('.kg').value = btn.dataset.peso;
+    pesoRapido.onchange = () => {
+        if (!pesoRapido.value) return;
+
+        inputPeso.value = pesoRapido.value;
+        pesoRapido.value = '';
+
+        if (d.querySelector('.modalidad').value === 'peso') {
             actualizarImportePorPeso(d);
-            calcular();
-            d.querySelector('.peso-dropdown').open = false;
-        };
-    });
+        }
+
+        calcular();
+    };
 
     d.querySelector('.quitar').onclick = () => {
         d.remove();
@@ -1747,6 +1768,7 @@ function cambiarModalidad(d) {
     const mod = d.querySelector('.modalidad').value;
     const pSel = d.querySelector('.prod');
     const kg = d.querySelector('.kg');
+    const pesoRapido = d.querySelector('.peso-rapido');
     const imp = d.querySelector('.importe');
 
     d.querySelector('.precio-field').classList.add('hidden');
@@ -1762,19 +1784,27 @@ function cambiarModalidad(d) {
 
         pSel.value = 'clasica';
         pSel.disabled = true;
+
         kg.value = '2,000';
         kg.disabled = true;
+        pesoRapido.disabled = true;
+
         imp.value = '12000';
         imp.readOnly = true;
 
     } else {
         pSel.disabled = false;
-        kg.disabled = false;
 
-        if (!parsePesoKg(kg.value)) kg.value = '0,500';
+        kg.disabled = false;
+        pesoRapido.disabled = false;
+
+        if (!parsePesoKg(kg.value)) {
+            kg.value = '0,500';
+        }
 
         imp.readOnly = true;
         imp.placeholder = '';
+
         actualizarImportePorPeso(d);
     }
 
