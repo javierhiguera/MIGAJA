@@ -573,7 +573,7 @@
     if (!contenedor) return;
 
     var b = [
-      ["Cómo comprar", "Elegí tus milanesas, armá el carrito, completá tus datos y confirmá. Se abrirá WhatsApp con el resumen de tu pedido para que puedas enviarlo."],
+      ["Cómo comprar", "Elegí tus milanesas, armá tu carrito y completá tus datos. Podés elegir retiro o envío. Al confirmar, se registrará tu pedido y podrás enviar el resumen por WhatsApp."],
       ["Entregas y retiros", "Retiro sin cargo en <b>Av. Obispo Jorge Novak 2076</b>.<br><br>Envíos únicamente en <b>La Esmeralda, Villa Vatteone y San Jorge</b>, con un costo de <b>$1.500</b>."],
       ["Medios de pago", "Aceptamos transferencia y efectivo.<br><br><b>Alias:</b> migaja.com.ar<br><b>Titular:</b> Pedro Javier Higuera Marin.<br><button type='button' class='copy-btn' data-a='copy'>Copiar alias</button>"],
       ["Horarios de pedidos, entregas y retiros", "<span class='hrow' data-d='1,2,3,4,5'><b>Lunes a viernes:</b> 10:00 a 14:00 y 17:00 a 20:00 hs.</span><span class='hrow' data-d='6'><b>Sábados:</b> 10:00 a 14:00 hs.</span><span class='hrow' data-d='0'><b>Domingos:</b> Cerrado.</span>"],
@@ -687,7 +687,7 @@
     if (barCount) barCount.textContent = n;
 
     if (barTxt) {
-      barTxt.innerHTML = esc("Ver pedido · " + kg + " kg") +
+      barTxt.innerHTML = esc("Programá tu retiro · " + kg + " kg") +
         (abierto
           ? ""
           : '<small class="bn-sub">' +
