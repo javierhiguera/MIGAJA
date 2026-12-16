@@ -1659,7 +1659,7 @@ function addLinea() {
 
         <div class="field">
             <label>Importe calculado ($)</label>
-            <input class="importe" type="number" min=".01" step=".01" readonly>
+            <input class="importe" type="number" min=".01" step=".01">
         </div>
 
         <button class="danger quitar" type="button">Quitar</button>
@@ -1675,6 +1675,25 @@ function addLinea() {
     inputPeso.oninput = () => {
         if (d.querySelector('.modalidad').value === 'peso') {
             actualizarImportePorPeso(d);
+        }
+
+        calcular();
+    };
+
+    const inputImporte = d.querySelector('.importe');
+
+    inputImporte.oninput = () => {
+        if (d.querySelector('.modalidad').value === 'peso') {
+            const p = catalogo.find(x => x.id === d.querySelector('.prod').value);
+            const importe = Number(inputImporte.value);
+
+            if (p && Number.isFinite(p.precio) && p.precio > 0 &&
+                Number.isFinite(importe) && importe > 0) {
+                const kg = importe / p.precio;
+                inputPeso.value = kg.toFixed(6).replace('.', ',');
+            } else {
+                inputPeso.value = '';
+            }
         }
 
         calcular();
@@ -1749,7 +1768,7 @@ function cambiarModalidad(d) {
             kg.value = '0,500';
         }
 
-        imp.readOnly = true;
+        imp.readOnly = false;
         imp.placeholder = '';
 
         actualizarImportePorPeso(d);
